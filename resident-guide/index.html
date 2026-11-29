@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#143846">
+  <title>West End Property Guide</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root{--ink:#193944;--muted:#526b73;--navy:#143846;--teal:#087f83;--teal-light:#e8f4f2;--paper:#f6f8f7;--line:#d5e0df;--white:#fff;--green:#23865b;--grey:#77868a;--gold:#a66a12;--shadow:0 8px 24px rgba(19,51,62,.08)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input{font:inherit}
+    button,a{touch-action:manipulation}
+    a{color:#006c70}
+    .site-header{background:var(--navy);color:#fff;padding:18px max(20px,calc((100vw - 1440px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .brand-mark{height:38px;width:38px;border:2px solid #87cfca;border-radius:50%;display:grid;place-items:center;color:#a8e0dc;font-weight:800;font-size:18px;flex:none}
+    .brand-name{font-weight:750;letter-spacing:.01em;font-size:16px}
+    .brand-kicker{font-size:12px;color:#c0d4d7;margin-top:1px}
+    .header-link{color:#d8efed;text-decoration:none;font-weight:650;font-size:14px;white-space:nowrap}
+    main{max-width:1440px;margin:0 auto;padding:24px 24px 44px}
+    .intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:20px}
+    h1{font-size:clamp(27px,3vw,38px);line-height:1.08;letter-spacing:-.03em;margin:0 0 8px;color:#163642}
+    .intro p{color:var(--muted);margin:0;max-width:780px}
+    .intro-note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--muted);font-size:13px;max-width:270px;box-shadow:var(--shadow)}
+    .intro-note strong{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+    .step-label{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#46666c;margin:0 0 10px}
+    .path-question-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .guide-index-button{border:0;background:transparent;color:#08767a;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0}
+    .paths{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:18px;box-shadow:var(--shadow)}
+    .path-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .path-card{position:relative;display:flex;align-items:flex-start;gap:11px;text-align:left;background:#fff;border:1px solid #cbd8d8;border-radius:12px;padding:13px 12px;min-height:96px;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+    .path-card:hover{border-color:#4b9998;background:#f8fcfb}
+    .path-card[aria-pressed="true"]{background:var(--teal-light);border:2px solid var(--teal);padding:12px 11px;box-shadow:inset 0 0 0 1px rgba(8,127,131,.08)}
+    .path-number{height:28px;width:28px;border-radius:50%;background:#edf2f1;color:#35555c;display:grid;place-items:center;font-weight:800;flex:none}
+    .path-card[aria-pressed="true"] .path-number{background:var(--teal);color:#fff}
+    .path-title{display:block;font-weight:750;font-size:14px;line-height:1.25;margin:1px 0 4px}
+    .path-short{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+    .path-start{display:block;color:#08767a;font-size:11px;font-weight:800;margin-top:8px}
+    .quest-card{margin-top:14px;padding:14px 15px 13px;border:1px solid #d6e3e0;border-radius:12px;background:linear-gradient(105deg,#f1f8f6,#fbfdfc)}
+    .quest-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .quest-kicker{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:850;color:#08767a}
+    .quest-title{font-size:15px;font-weight:780;margin:2px 0 0}
+    .quest-badge{border-radius:99px;background:#e4edeb;color:#52696d;font-size:11px;font-weight:800;padding:6px 9px;white-space:nowrap}
+    .quest-badge.complete{background:#dff1e7;color:#1e6948}
+    .quest-track{height:7px;background:#dce7e4;border-radius:99px;margin:12px 0 10px;overflow:hidden}
+    .quest-fill{height:100%;width:0;background:linear-gradient(90deg,#078588,#45a773);border-radius:99px;transition:width .25s ease}
+    .quest-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;list-style:none;margin:0;padding:0}
+    .quest-step{display:flex;align-items:center;gap:7px;color:#65787c;font-size:11px;font-weight:650}
+    .quest-step-mark{width:20px;height:20px;border:1px solid #b8c9c6;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:850;flex:none;background:#fff}
+    .quest-step.done{color:#1d6457}
+    .quest-step.done .quest-step-mark{background:#087f83;color:#fff;border-color:#087f83}
+    .quest-hint{font-size:11px;color:#63767a;margin:8px 0 0}
+    .path-info{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:16px;margin-top:14px;padding:15px 16px;background:#f7faf9;border-radius:12px;border:1px solid #e0e9e7}
+    .path-info h2{font-size:18px;line-height:1.25;margin:0 0 4px}
+    .path-info p{margin:0;color:var(--muted);font-size:14px}
+    .path-info .program-name{color:#08767a;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+    .prep{border-left:3px solid #86bebb;padding-left:13px}
+    .prep strong{font-size:13px;display:block;margin-bottom:4px}
+    .prep p{font-size:13px}
+    .portal-link{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:13px;font-weight:750;text-decoration:none}
+    .portal-link:hover{text-decoration:underline}
+    .map-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0 10px}
+    .map-heading{min-width:180px}
+    .map-heading h2{font-size:21px;margin:0;letter-spacing:-.02em}
+    .map-heading p{font-size:12px;color:var(--muted);margin:2px 0 0}
+    .search-box{position:relative;flex:1;max-width:460px}
+    .search-box label{position:absolute;left:-10000px}
+    .search-box input{width:100%;height:46px;border:1px solid #b8caca;border-radius:10px;padding:0 14px 0 42px;background:#fff;color:var(--ink);outline:none}
+    .search-box input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,127,131,.15)}
+    .search-icon{position:absolute;left:14px;top:11px;color:#52727a;font-size:18px;pointer-events:none}
+    .map-mode{display:flex;gap:6px;background:#e9efee;border-radius:11px;padding:4px;flex:none}
+    .mode-button{border:0;border-radius:8px;background:transparent;padding:9px 11px;color:#49646a;font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap}
+    .mode-button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,48,57,.15)}
+    .map-stats{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;color:var(--muted);font-size:12px}
+    .map-stats strong{color:var(--ink)}
+    .freshness{display:flex;align-items:center;gap:7px}
+    .fresh-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+    .map-layout{display:grid;grid-template-columns:minmax(280px,350px) minmax(0,1fr);min-height:570px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+    .property-panel{display:flex;flex-direction:column;min-height:570px;border-right:1px solid var(--line);background:#fff}
+    .panel-head{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .panel-head strong{font-size:14px}
+    .panel-head span{color:var(--muted);font-size:12px}
+    .property-list{overflow:auto;max-height:calc(78vh - 52px);min-height:500px}
+    .property-row{width:100%;border:0;border-bottom:1px solid #e6eceb;background:#fff;color:var(--ink);text-align:left;padding:12px 14px;cursor:pointer;display:block}
+    .property-row:hover,.property-row:focus-visible{background:#f5faf9;outline:none}
+    .property-row.selected{background:#eaf5f3;box-shadow:inset 4px 0 var(--teal)}
+    .row-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .row-address{font-size:14px;font-weight:750;line-height:1.25}
+    .row-neighborhood{font-size:12px;color:var(--muted);margin-top:3px}
+    .status-pill{font-size:10px;font-weight:750;line-height:1.2;padding:4px 7px;border-radius:99px;background:#eef1f1;color:#475b60;white-space:nowrap;flex:none}
+    .status-pill.available{background:#e7f4ed;color:#1b6a47}
+    .status-pill.program{background:#e6f2f2;color:#116b70}
+    .status-pill.approved{background:#fbf2e2;color:#875916}
+    .row-counts{font-size:11px;color:#536a71;margin-top:7px}
+    .no-results{padding:22px 16px;color:var(--muted);font-size:14px}
+    #map{min-height:570px;height:78vh;max-height:820px;background:#e5ebea}
+    .map-canvas{position:relative;min-width:0}
+    .map-legend{position:absolute;z-index:500;left:14px;bottom:15px;background:rgba(255,255,255,.96);border:1px solid #d1dcdb;border-radius:10px;padding:8px 10px;box-shadow:0 2px 10px rgba(25,50,56,.13);display:flex;gap:11px;flex-wrap:wrap;font-size:11px;color:#3b565d;max-width:calc(100% - 28px)}
+    .legend-item{display:flex;align-items:center;gap:5px;white-space:nowrap}
+    .legend-dot{width:9px;height:9px;border-radius:50%;border:1px solid #29454d;display:inline-block;flex:none}
+    .legend-dot.available{background:#23865b}.legend-dot.program{background:#0b8790}.legend-dot.other{background:#8b999c}
+    .map-message{padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+    .education{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:19px}
+    .education-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}
+    .education-card h2{font-size:17px;margin:0 0 8px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .step{font-size:13px;color:var(--muted)}
+    .step strong{display:block;color:var(--ink);font-size:13px;margin-bottom:3px}
+    .education-card p{font-size:13px;color:var(--muted);margin:0}
+    .education-card a{font-weight:700}
+    footer{max-width:1440px;margin:0 auto;padding:0 24px 24px;color:#5b7076;font-size:12px}
+    footer p{margin:4px 0}
+    .leaflet-popup-content-wrapper{border-radius:12px}
+    .leaflet-popup-content{margin:14px 15px;line-height:1.4;max-height:60vh;overflow:auto;min-width:230px}
+    .popup-address{display:block;font-size:16px;line-height:1.25;margin:0 20px 3px 0}
+    .popup-area{font-size:12px;color:var(--muted);margin-bottom:9px}
+    .popup-status{font-size:13px;font-weight:750;padding:8px 9px;border-radius:7px;background:#f0f3f3;margin:0 0 7px}
+    .popup-status.available{background:#e8f4ec;color:#205e42}.popup-status.program{background:#e8f3f3;color:#12666b}.popup-status.approved{background:#fbf3e5;color:#78531c}
+    .popup-note{font-size:12px;color:var(--muted);margin:6px 0}
+    .popup-link{display:inline-block;font-size:13px;font-weight:750;margin:3px 0 8px}
+    .popup-counts{font-size:13px;font-weight:750;background:#eef6f6;border-left:3px solid #087f83;padding:8px 9px;border-radius:5px;margin:7px 0}
+    .popup-education{display:inline-flex;align-items:center;gap:6px;border:1px solid #91bcb8;background:#f1f8f6;color:#075f64;border-radius:7px;padding:7px 9px;font-size:12px;font-weight:800;cursor:pointer;margin-top:8px}
+    .popup-education:hover{background:#e3f2ef}
+    .popup-details{border-top:1px solid #dce5e3;margin-top:8px;padding-top:7px}
+    .popup-details summary{cursor:pointer;font-size:13px;color:#165e65;font-weight:750;list-style:none;display:flex;align-items:center;gap:7px}
+    .popup-details summary::-webkit-details-marker{display:none}
+    .popup-details summary:before{content:"›";font-size:20px;line-height:12px;transition:transform .12s}
+    .popup-details[open] summary:before{transform:rotate(90deg)}
+    .history-record{border-top:1px solid #e2e9e8;padding:7px 0;font-size:12px}
+    .history-record strong{display:block;color:#29464d}
+    .history-list{max-height:220px;overflow:auto;margin-top:5px;padding-right:5px}
+    .education-dialog{width:min(780px,calc(100vw - 28px));max-width:none;max-height:min(88vh,900px);padding:0;border:0;border-radius:18px;box-shadow:0 28px 90px rgba(9,32,39,.3);color:var(--ink);overflow:hidden}
+    .education-dialog::backdrop{background:rgba(12,37,44,.62);backdrop-filter:blur(3px)}
+    .dialog-frame{max-height:min(88vh,900px);overflow:auto;background:#f8fbfa}
+    .dialog-top{position:relative;background:var(--navy);color:#fff;padding:23px 26px 20px}
+    .dialog-top .quest-kicker{color:#a4dcd6}
+    .dialog-close{position:absolute;right:14px;top:12px;width:38px;height:38px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:transparent;color:#fff;font-size:23px;line-height:1;cursor:pointer}
+    .dialog-close:hover{background:rgba(255,255,255,.12)}
+    .briefing-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-right:35px}
+    .briefing-heading h2{font-size:clamp(23px,4vw,32px);line-height:1.12;margin:7px 0 7px;letter-spacing:-.03em}
+    .briefing-heading p{font-size:14px;color:#d6e8e8;margin:0;max-width:580px}
+    .briefing-emblem{width:54px;height:54px;display:grid;place-items:center;border-radius:16px;background:#e3f2ef;color:#0b676b;font-weight:900;font-size:23px;flex:none}
+    .dialog-body{padding:18px 24px 20px}
+    .route-switcher-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:850;color:#526b73;margin:0 0 8px}
+    .route-switcher{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:16px}
+    .route-tab{min-height:44px;text-align:left;border:1px solid #cad8d6;border-radius:9px;background:#fff;color:#39555c;padding:8px;font-size:11px;font-weight:750;cursor:pointer}
+    .route-tab[aria-pressed="true"]{border:2px solid var(--teal);padding:7px;background:#eaf5f3;color:#075f64}
+    .briefing-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .briefing-card{padding:14px;border:1px solid #d8e4e1;border-radius:12px;background:#fff}
+    .briefing-card h3{font-size:14px;margin:0 0 6px}
+    .briefing-card p{font-size:13px;color:var(--muted);margin:0}
+    .timeline-chip{display:inline-flex;margin-top:9px;border-radius:99px;padding:5px 8px;background:#eef4f2;color:#42625f;font-size:11px;font-weight:800}
+    .briefing-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px}
+    .briefing-list li{display:flex;gap:8px;color:#536b71;font-size:12px;line-height:1.4}
+    .briefing-list li:before{content:"✓";color:#087f83;font-weight:900;flex:none}
+    .application-pack{margin-top:12px;background:#eaf4f2;border-left:4px solid #168589;border-radius:9px;padding:13px 14px}
+    .application-pack h3{font-size:14px;margin:0 0 4px}
+    .application-pack p{font-size:12px;color:#496267;margin:0}
+    .application-pack p+p{margin-top:5px}
+    .dialog-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid #dce6e4}
+    .dialog-progress-copy{font-size:11px;color:#526b73}
+    .dialog-progress-copy strong{display:block;color:var(--ink);font-size:12px;margin-bottom:2px}
+    .dialog-buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .dialog-button{border:1px solid #9bbfbb;border-radius:8px;padding:9px 11px;background:#fff;color:#145b60;font-size:12px;font-weight:800;cursor:pointer;text-decoration:none}
+    .dialog-button.primary{background:#087f83;border-color:#087f83;color:#fff}
+    .dialog-button.primary:hover{background:#066d71}
+    .dialog-button:disabled{background:#e6f2ec;border-color:#bad8c7;color:#286346;cursor:default}
+    .dialog-intro{color:var(--muted);font-size:14px;margin:0 0 12px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:980px){main{padding:20px 18px 34px}.intro{grid-template-columns:1fr}.intro-note{max-width:none}.path-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.map-layout{grid-template-columns:minmax(245px,310px) minmax(0,1fr)}.education{grid-template-columns:1fr}}
+    @media(max-width:900px){.map-layout{display:flex;flex-direction:column-reverse;min-height:0}.property-panel{min-height:0;border-right:0}.property-list{min-height:160px;max-height:34vh}.map-canvas{height:58vh;min-height:380px}#map{height:100%;min-height:380px;max-height:none}}
+    @media(max-width:700px){.site-header{padding:13px 16px;flex-wrap:wrap}.header-link{font-size:12px;margin-left:50px}main{padding:18px 12px 28px}.intro{margin-bottom:15px}.intro-note{padding:9px 11px}.paths{padding:13px;margin-bottom:14px}.path-question-row{align-items:flex-start;flex-wrap:wrap;gap:2px}.step-label{margin-bottom:5px}.path-grid{grid-template-columns:1fr 1fr;gap:8px}.path-card{min-height:88px;padding:10px 9px;gap:8px}.path-card[aria-pressed="true"]{padding:9px 8px}.path-title{font-size:13px}.path-short{font-size:11px}.quest-card{padding:12px}.quest-heading{align-items:flex-start;flex-wrap:wrap}.quest-badge{margin-left:auto}.quest-steps{gap:5px}.quest-step{font-size:10px;align-items:flex-start}.quest-step-mark{width:18px;height:18px}.map-tools{align-items:stretch;flex-direction:column;gap:9px}.map-heading{display:flex;align-items:baseline;justify-content:space-between}.map-heading h2{font-size:19px}.search-box{max-width:none}.map-mode{align-self:flex-start;max-width:100%}.mode-button{font-size:11px;padding:8px 9px}.map-stats{align-items:flex-start;flex-direction:column;gap:3px}.map-layout{display:flex;flex-direction:column-reverse;min-height:0}.property-panel{min-height:0;border-right:0}.property-list{min-height:170px;max-height:30vh}.map-canvas{height:54vh;min-height:350px}#map{height:100%;min-height:350px;max-height:none}.map-legend{left:8px;bottom:8px;padding:6px 7px;gap:7px;font-size:10px}.panel-head{padding:10px 12px}.property-row{padding:10px 12px}.education{margin-top:14px}.steps{grid-template-columns:1fr;gap:10px}.education-card{padding:13px}footer{padding:0 12px 18px}.education-dialog{width:calc(100vw - 16px);max-height:94vh;border-radius:14px}.dialog-frame{max-height:94vh}.dialog-top{padding:20px 17px 17px}.dialog-body{padding:14px}.briefing-emblem{width:42px;height:42px;border-radius:12px;font-size:19px}.route-switcher{grid-template-columns:repeat(2,1fr)}.route-tab{min-height:39px}.briefing-grid{grid-template-columns:1fr}.dialog-actions{align-items:flex-start;flex-direction:column}.dialog-buttons{justify-content:flex-start}.dialog-button{padding:9px 10px}}
+    @media(max-width:380px){.site-header{align-items:flex-start}.header-link{margin-left:50px}.path-grid{grid-template-columns:1fr}.path-card{min-height:0}.brand-name{font-size:14px}.brand-kicker{font-size:11px}.path-short{font-size:12px}.quest-steps{grid-template-columns:1fr}.quest-step{align-items:center}.map-mode{width:100%}.mode-button{flex:1;white-space:normal}.briefing-heading{padding-right:30px}.dialog-buttons{width:100%}.dialog-button{flex:1;text-align:center}}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand" aria-label="West End Property Guide">
+      <div class="brand-mark" aria-hidden="true">W</div>
+      <div><div class="brand-name">West End Property Guide</div><div class="brand-kicker">Louisville property map and application guide</div></div>
+    </div>
+    <a class="header-link" href="https://public-lky.epropertyplus.com/landmgmtpub/app/base/propertySearch" target="_blank" rel="noopener noreferrer">Official property listings ↗</a>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Find a property. Choose your path.</h1>
+        <p>Use the map to explore West End properties, then pick the project path that fits what you want to do. These opportunities involve renovation, demolition, or new construction; they are not finished homes.</p>
+      </div>
+      <div class="intro-note"><strong>Start with your project</strong>Choose one of the four application paths. You can change it any time.</div>
+    </section>
+
+    <section class="paths" aria-labelledby="path-question">
+      <div class="path-question-row"><p class="step-label" id="path-question">Choose your mission · What are you hoping to do?</p><button class="guide-index-button" id="open-all-guides" type="button">Read the four application guides ↗</button></div>
+      <div class="path-grid" role="group" aria-label="Choose an application path">
+        <button class="path-card" type="button" data-path="build" aria-pressed="false"><span class="path-number">1</span><span><span class="path-title">Build on a vacant lot</span><span class="path-short">Create new residential housing</span><span class="path-start">Start this mission →</span></span></button>
+        <button class="path-card" type="button" data-path="home" aria-pressed="false"><span class="path-number">2</span><span><span class="path-title">Renovate a home to live in</span><span class="path-short">Make it your primary residence</span><span class="path-start">Start this mission →</span></span></button>
+        <button class="path-card" type="button" data-path="restore" aria-pressed="false"><span class="path-number">3</span><span><span class="path-title">Fully renovate a property</span><span class="path-short">Restore an existing structure</span><span class="path-start">Start this mission →</span></span></button>
+        <button class="path-card" type="button" data-path="demo" aria-pressed="false"><span class="path-number">4</span><span><span class="path-title">Demolish and rebuild</span><span class="path-short">Clear a structure and redevelop</span><span class="path-start">Start this mission →</span></span></button>
+      </div>
+      <div class="quest-card" aria-labelledby="quest-title">
+        <div class="quest-heading"><div><div class="quest-kicker">Your West End quest</div><div class="quest-title" id="quest-title">Choose a path to begin</div></div><div class="quest-badge" id="quest-badge">0 of 3 checkpoints</div></div>
+        <div class="quest-track" role="progressbar" aria-label="Quest progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><div class="quest-fill" id="quest-fill"></div></div>
+        <ol class="quest-steps">
+          <li class="quest-step" data-checkpoint="path"><span class="quest-step-mark">1</span><span>Choose a project path</span></li>
+          <li class="quest-step" data-checkpoint="property"><span class="quest-step-mark">2</span><span>Explore a property</span></li>
+          <li class="quest-step" data-checkpoint="briefing"><span class="quest-step-mark">3</span><span>Review its guide</span></li>
+        </ol>
+        <p class="quest-hint" id="quest-hint">Your progress stays on this device for this visit.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="map-title">
+      <div class="map-tools">
+        <div class="map-heading"><h2 id="map-title">Explore the map</h2><p>Tap a point or address for details</p></div>
+        <div class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><label for="search">Search by address or neighborhood</label><input id="search" type="search" placeholder="Search an address or neighborhood" autocomplete="off"></div>
+        <div class="map-mode" role="group" aria-label="Map properties shown">
+          <button class="mode-button" type="button" data-mode="all" aria-pressed="true">All mapped properties</button>
+          <button class="mode-button" type="button" data-mode="current" aria-pressed="false">Current listings</button>
+        </div>
+      </div>
+      <div class="map-stats"><span id="map-count"><strong>Loading West End properties…</strong></span><span class="freshness" id="freshness"><i class="fresh-dot" aria-hidden="true"></i><span>Checking listing snapshot…</span></span></div>
+      <div class="map-layout">
+        <aside class="property-panel" aria-label="Properties shown on the map">
+          <div class="panel-head"><strong>Properties</strong><span id="result-count">Loading…</span></div>
+          <div class="property-list" id="property-list" role="listbox" aria-label="Property addresses"><div class="no-results">Loading the West End property map…</div></div>
+        </aside>
+        <div class="map-canvas">
+          <div id="map" role="application" aria-label="Interactive map of West End properties"></div>
+          <div class="map-legend" aria-label="Map status legend">
+            <span class="legend-item"><i class="legend-dot available"></i>Available listing verified</span>
+            <span class="legend-item"><i class="legend-dot program"></i>Official program listing</span>
+            <span class="legend-item"><i class="legend-dot other"></i>Availability not confirmed</span>
+          </div>
+        </div>
+      </div>
+      <div class="map-message" id="status-message" role="status">Loading property data…</div>
+    </section>
+
+    <section class="education" aria-label="Application preparation">
+      <article class="education-card">
+        <h2>Three steps to get started</h2>
+        <div class="steps">
+          <div class="step"><strong>1. Choose a property</strong>Read its current official listing and attachments.</div>
+          <div class="step"><strong>2. Plan the project</strong>Prepare the work scope, budget, timeline, and intended use. Proof of funds may be required.</div>
+          <div class="step"><strong>3. Apply through the portal</strong>Follow the property-specific instructions. A preliminary plan review is encouraged in the playbook.</div>
+        </div>
+      </article>
+      <article class="education-card">
+        <h2>Planning more than one property?</h2>
+        <p>The development playbook recommends contacting Landbank staff before applying for five or more properties. Requirements can change, so use the official listing and current program rules for your final checklist.</p>
+        <p style="margin-top:9px"><a href="https://public-lky.epropertyplus.com/landmgmtpub/app/base/propertySearch" target="_blank" rel="noopener noreferrer">Open the official property portal ↗</a></p>
+      </article>
+    </section>
+  </main>
+  <dialog class="education-dialog" id="education-dialog" aria-labelledby="briefing-title">
+    <div class="dialog-frame">
+      <div class="dialog-top">
+        <button class="dialog-close" id="close-education" type="button" aria-label="Close education guide">×</button>
+        <div class="briefing-heading">
+          <div><div class="quest-kicker">Mission briefing · West End property guide</div><h2 id="briefing-title">Choose your project path</h2><p id="briefing-lede">Pick the kind of work you want to do. The guide will show what each application path is for and what to check before you apply.</p></div>
+          <div class="briefing-emblem" id="briefing-emblem" aria-hidden="true">✦</div>
+        </div>
+      </div>
+      <div class="dialog-body">
+        <p class="route-switcher-label">Choose a project path</p>
+        <div class="route-switcher" role="group" aria-label="Switch project guide">
+          <button class="route-tab" type="button" data-guide-path="build" aria-pressed="false">Build on a vacant lot</button>
+          <button class="route-tab" type="button" data-guide-path="home" aria-pressed="false">Renovate and live there</button>
+          <button class="route-tab" type="button" data-guide-path="restore" aria-pressed="false">Fully renovate</button>
+          <button class="route-tab" type="button" data-guide-path="demo" aria-pressed="false">Demolish and rebuild</button>
+        </div>
+        <div class="briefing-grid" id="briefing-grid">
+          <article class="briefing-card"><h3>Your project</h3><p id="briefing-project">Select a path above to see what it supports.</p><span class="timeline-chip" id="briefing-timeline" hidden></span></article>
+          <article class="briefing-card"><h3>Your checklist</h3><ul class="briefing-list" id="briefing-checklist"><li>Choose a project path above.</li></ul></article>
+        </div>
+        <section class="application-pack">
+          <h3>Application prep kit</h3>
+          <p>Read the selected property’s official listing and attachments. Requirements vary by property.</p>
+          <p>Be ready to describe the work, budget including contingency, timeline, and intended use. Proof of funds for the full project budget may be required. A preliminary plan review is encouraged in the playbook, but it is not required to apply.</p>
+        </section>
+        <div class="dialog-actions">
+          <div class="dialog-progress-copy"><strong id="briefing-progress-title">Checkpoint 1 of 3</strong><span id="briefing-progress-copy">Choose a path, explore a property, then review this briefing.</span></div>
+          <div class="dialog-buttons"><a class="dialog-button" href="https://public-lky.epropertyplus.com/landmgmtpub/app/base/propertySearch" target="_blank" rel="noopener noreferrer">Open official listings ↗</a><button class="dialog-button primary" id="complete-briefing" type="button">I’ve reviewed this guide</button></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <footer>
+    <p>Property status is shown from the available map and listing snapshot. Availability can change; confirm details and requirements in the official listing. A map record does not confirm eligibility, approval, ownership, or program fit.</p>
+    <p>Work-order and lien records are shown as supplied in available city data. A missing record does not confirm that no work occurred. “Awaiting payment” does not establish forgiveness or eligibility.</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    'use strict';
+    const neighborhoodNames=['RUSSELL','SHAWNEE','PORTLAND','CHICKASAW','PARKLAND','CALIFORNIA','PARK HILL','ALGONQUIN','TAYLOR BERRY'];
+    const state={work:[],metro:[],polys:[],rows:[],audit:null,history:new Map(),awaiting:new Map(),mode:'all',query:'',selected:'',selectedPath:'',quest:{property:false,briefing:false},ready:false,historyState:'loading',auditState:'loading'};
+    const pathCopy={
+      build:{name:'Build Back Our Blocks',title:'Build new residential housing on a vacant lot',description:'This path supports new residential housing on a vacant lot.',timeline:'12-month completion target in the playbook',emblem:'01',checks:['Choose a vacant lot and confirm the proposed residential use is allowed.','Prepare the construction scope, complete budget, timeline, and intended use.','Confirm the property-specific terms and attachments before applying.']},
+      home:{name:'Homeowners First',title:'Renovate an existing home and live there',description:'This path is for renovating an existing structure that you plan to occupy as your primary residence for five years.',timeline:'5-year primary-residence commitment',emblem:'02',checks:['Plan to renovate an existing structure.','Plan to live in the property as your primary residence for five years.','Confirm the owner-occupancy terms and renovation requirements in the listing.']},
+      restore:{name:'Save Our Structures',title:'Fully renovate an existing structure',description:'This path supports a full renovation. The playbook calls for experienced developers or contractors; first-time applicants may team with an experienced contractor.',timeline:'12-month completion target in the playbook',emblem:'03',checks:['Plan a full renovation of an existing structure.','Bring experienced developer or contractor capacity; first-time applicants may partner with an experienced contractor.','Prepare the work scope, full budget, timeline, and proof of funds.']},
+      demo:{name:'Demo for Deed',title:'Demolish a structure and redevelop the lot',description:'This path is for a structure that needs demolition, followed by redevelopment of the lot.',timeline:'12-month completion target in the playbook',emblem:'04',checks:['Confirm the structure and parcel fit the demolition and redevelopment path.','Plan the demolition and what will be built on the cleared lot.','Prepare the full project plan, budget, timeline, and proof of funds.']}
+    };
+    const statusEl=document.getElementById('status-message');
+    const listEl=document.getElementById('property-list');
+    const searchEl=document.getElementById('search');
+    const educationDialog=document.getElementById('education-dialog');
+    const map=L.map('map',{zoomControl:true,scrollWheelZoom:true}).setView([38.25,-85.8],12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+    const borderLayer=L.geoJSON(null,{style:{color:'#177f83',weight:2,fillColor:'#177f83',fillOpacity:.035,opacity:.72}}).addTo(map);
+    const markerLayer=L.layerGroup().addTo(map);
+    const normalizeAddress=function(address){return String(address||'').toUpperCase().replace(/\b(SAINT|STREET|AVENUE|ROAD|BOULEVARD|DRIVE|ALLEY|LANE|PLACE|COURT)\b/g,function(word){return {SAINT:'ST',STREET:'ST',AVENUE:'AVE',ROAD:'RD',BOULEVARD:'BLVD',DRIVE:'DR',ALLEY:'ALY',LANE:'LN',PLACE:'PL',COURT:'CT'}[word]}).replace(/[^A-Z0-9]/g,'')};
+    const pointRing=function(point,ring){let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if((a[1]>point[1])!==(b[1]>point[1])&&point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside}return inside};
+    const pointInGeometry=function(point,geometry){if(!geometry)return false;const polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.type==='MultiPolygon'?geometry.coordinates:[];return polygons.some(function(poly){return poly.length&&pointRing(point,poly[0])&&!poly.slice(1).some(function(ring){return pointRing(point,ring)})})};
+    const sourceData=function(html,key){const token='const '+key+' = ';const start=html.indexOf(token);if(start<0)throw new Error('Missing '+key+' in the source map');const from=start+token.length;const end=html.indexOf(';\n',from);if(end<0)throw new Error('Could not read '+key+' from the source map');return JSON.parse(html.slice(from,end))};
+    const auditFor=function(row){return state.audit&&state.audit.records?state.audit.records[normalizeAddress(row.props.address)]||null:null};
+    const isApproved=function(audit){return /^approved\s+application$/i.test(String(audit&&audit.portal_status||'').trim())};
+    const isFresh=function(){return !!(state.audit&&state.audit.checked_at&&Date.now()-Date.parse(state.audit.checked_at)<=72*60*60*1000)};
+    const rowStatus=function(row){const audit=auditFor(row);if(!audit)return 'unknown';if(isApproved(audit))return 'approved';if(!isFresh())return 'unknown';if(audit.status==='verified')return 'available';if(audit.status==='program')return 'program';return 'unknown'};
+    const statusText=function(row){const status=rowStatus(row);const audit=auditFor(row);if(status==='available')return 'Available · listing verified';if(status==='program')return String(audit.portal_status||'Official program listing');if(status==='approved')return 'Approved application · not listed as available';return 'Availability not confirmed'};
+    const statusClass=function(row){return rowStatus(row)};
+    const addressKey=function(row){return normalizeAddress(row.props.address)};
+    const workFor=function(row){const key=addressKey(row);return state.work.filter(function(item){return normalizeAddress(item.props.address)===key&&key})};
+    const resolvedFor=function(row){return state.history.get(addressKey(row))||[]};
+    const awaitingFor=function(row){return state.awaiting.get(addressKey(row))||[]};
+    const recordDate=function(record){return record.STATUS_DATE||record.DATE_OPENED||record.DATE_CREATED||record.OPEN_DATE||record.DATE||''};
+    const niceDate=function(value){if(!value)return 'Date unavailable';const date=typeof value==='number'?new Date(value):new Date(String(value));return Number.isNaN(date.getTime())?'Date unavailable':date.toLocaleDateString()};
+    const addText=function(parent,tag,className,text){const node=document.createElement(tag);if(className)node.className=className;node.textContent=text;parent.append(node);return node};
+    const countLabel=function(count,singular,plural){return count+' '+(count===1?singular:plural)};
+    const currentStatusCount=function(){return state.rows.filter(function(row){return ['available','program'].includes(rowStatus(row))}).length};
+    const mapColor=function(row){const status=rowStatus(row);return status==='available'?'#23865b':status==='program'?'#0b8790':'#8b999c'};
+
+    function questScore(){return (state.selectedPath?1:0)+(state.quest.property?1:0)+(state.quest.briefing?1:0)}
+    function updateQuest(){
+      const score=questScore();
+      document.getElementById('quest-badge').textContent=score===3?'Badge earned · Pathfinder':score+' of 3 checkpoints';
+      document.getElementById('quest-badge').classList.toggle('complete',score===3);
+      document.getElementById('quest-fill').style.width=((score/3)*100)+'%';
+      document.querySelector('.quest-track').setAttribute('aria-valuenow',String(score));
+      document.getElementById('quest-title').textContent=score===3?'Quest complete · You’re ready for the official listing':state.selectedPath?pathCopy[state.selectedPath].name+' mission in progress':'Choose a path to begin';
+      const hint=!state.selectedPath?'Choose a mission above to start your quest.':!state.quest.property?'Next checkpoint: tap a property on the map.':!state.quest.briefing?'Next checkpoint: review the education briefing.':'Your guide is reviewed. Use the official listing to confirm current terms.';
+      document.getElementById('quest-hint').textContent=hint;
+      document.querySelectorAll('[data-checkpoint]').forEach(function(step){
+        const checkpoint=step.dataset.checkpoint,done=checkpoint==='path'?!!state.selectedPath:!!state.quest[checkpoint];
+        step.classList.toggle('done',done);step.querySelector('.quest-step-mark').textContent=done?'✓':checkpoint==='path'?'1':checkpoint==='property'?'2':'3';
+      });
+      updateBriefingProgress();
+    }
+    function updateBriefingProgress(){
+      if(!educationDialog)return;
+      const score=questScore();
+      document.getElementById('briefing-progress-title').textContent=score===3?'All 3 checkpoints complete': 'Checkpoint '+Math.max(1,score)+' of 3';
+      document.getElementById('briefing-progress-copy').textContent=score===3?'Your project path, property, and education guide are all reviewed.':'Choose a path, explore a property, and review its education guide.';
+      const button=document.getElementById('complete-briefing');
+      button.disabled=!state.selectedPath||state.quest.briefing;
+      button.textContent=state.quest.briefing?'Guide reviewed ✓':'I’ve reviewed this guide';
+    }
+    function renderBriefing(){
+      const key=state.selectedPath,path=pathCopy[key];
+      document.querySelectorAll('[data-guide-path]').forEach(function(button){button.setAttribute('aria-pressed',button.dataset.guidePath===key?'true':'false')});
+      if(!path){
+        document.getElementById('briefing-title').textContent='Choose your project path';
+        document.getElementById('briefing-lede').textContent='Pick the kind of work you want to do. The guide will show what each application path is for and what to check before you apply.';
+        document.getElementById('briefing-emblem').textContent='✦';
+        document.getElementById('briefing-project').textContent='Select a path above to see what it supports.';
+        document.getElementById('briefing-timeline').hidden=true;
+        const checks=document.getElementById('briefing-checklist');checks.replaceChildren();addText(checks,'li','','Choose a project path above.');
+      }else{
+        document.getElementById('briefing-title').textContent=path.name;
+        document.getElementById('briefing-lede').textContent='Mission briefing: '+path.title.toLowerCase()+'. Use this guide while exploring the map, then confirm details in the official property listing.';
+        document.getElementById('briefing-emblem').textContent=path.emblem;
+        document.getElementById('briefing-project').textContent=path.description;
+        const timeline=document.getElementById('briefing-timeline');timeline.textContent=path.timeline;timeline.hidden=!path.timeline;
+        const checks=document.getElementById('briefing-checklist');checks.replaceChildren();path.checks.forEach(function(item){addText(checks,'li','',item)});
+      }
+      updateBriefingProgress();
+    }
+    function openEducation(pathKey){
+      if(pathKey&&pathCopy[pathKey])state.selectedPath=pathKey;
+      renderBriefing();updateQuest();
+      if(!educationDialog.open)educationDialog.showModal();
+    }
+    function choosePath(pathKey){
+      if(!pathCopy[pathKey])return;
+      if(state.selectedPath!==pathKey)state.quest.briefing=false;
+      state.selectedPath=pathKey;
+      document.querySelectorAll('[data-path]').forEach(function(button){button.setAttribute('aria-pressed',button.dataset.path===pathKey?'true':'false')});
+      renderBriefing();updateQuest();
+      if(!educationDialog.open)educationDialog.showModal();
+    }
+
+    function addHistoryItem(parent,title,detail){const item=document.createElement('div');item.className='history-record';addText(item,'strong','',title);if(detail)addText(item,'div','',detail);parent.append(item)}
+    function addRecordGroup(parent,heading,records,kind){
+      if(!records.length)return;
+      const group=document.createElement('div');group.className='history-list';
+      records.forEach(function(record){
+        let title='',detail='';
+        if(kind==='resolved'){
+          title=niceDate(record.STATUS_DATE||record.DATE_OPENED);
+          detail=[record.RECORD_TYPE,record.RECORD_STATUS].filter(Boolean).join(' · ');
+        }else if(kind==='work'){
+          const props=record.props||{};
+          title=niceDate(props.DATE_OPENED||props.DATE_CREATED||props.CREATED_DATE||props.OPEN_DATE||props.date_opened||props.date);
+          detail=[props.record_type||props.RECORD_TYPE||props.WORK_TYPE||props.type||props.description||props.DESCRIPTION,props.record_status||props.RECORD_STATUS||props.STATUS||props.status].filter(Boolean).join(' · ');
+          if(!detail){const values=Object.entries(props).filter(function(entry){return !/address|latitude|longitude|(^|_)(lat|long)($|_)/i.test(entry[0])&&entry[1]!==null&&String(entry[1]).trim()}).map(function(entry){return entry[0].replaceAll('_',' ')+': '+entry[1]});detail=values.slice(0,2).join(' · ')}
+        }else{
+          title=niceDate(record.STATUS_DATE||record.DATE_OPENED);
+          detail=[record.RECORD_TYPE,record.RECORD_STATUS].filter(Boolean).join(' · ');
+        }
+        addHistoryItem(group,title,detail||'City record details unavailable');
+      });
+      parent.append(group);
+    }
+    function buildPopup(row){
+      const wrapper=document.createElement('div');
+      addText(wrapper,'strong','popup-address',row.props.address||'Address unavailable');
+      addText(wrapper,'div','popup-area',row.neighborhood||'West End');
+      const status=addText(wrapper,'div','popup-status '+statusClass(row),statusText(row));
+      if(rowStatus(row)==='unknown')addText(wrapper,'p','popup-note','No current exact listing match was confirmed in the available snapshot. Check the official portal for the latest listing.');
+      if(rowStatus(row)==='approved')addText(wrapper,'p','popup-note','The map snapshot shows an approved application. This is not a current available listing for a new application.');
+      const audit=auditFor(row);
+      const listingUrl=isFresh()&&audit&&(audit.current_property_url||audit.listing_url)&&['available','program'].includes(rowStatus(row))?(audit.current_property_url||audit.listing_url):'https://public-lky.epropertyplus.com/landmgmtpub/app/base/propertySearch';
+      const link=document.createElement('a');link.className='popup-link';link.href=listingUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent=rowStatus(row)==='available'||rowStatus(row)==='program'?'Open this official listing ↗':'Search official listings ↗';wrapper.append(link);
+      const work=workFor(row),history=resolvedFor(row),awaiting=awaitingFor(row);
+      let summary='Awaiting-payment liens: '+(state.historyState==='loading'?'checking…':state.historyState==='error'?'unavailable':countLabel(awaiting.length,'record','records'))+' · Other lien/work-order history: '+(state.historyState==='loading'?'checking…':state.historyState==='error'?'unavailable':countLabel(work.length+history.length,'record','records'));
+      addText(wrapper,'div','popup-counts',summary);
+      if(awaiting.length)addText(wrapper,'p','popup-note','City data labels these liens as awaiting payment. Any forgiveness depends on applicable program terms; this map does not confirm eligibility or approval.');
+      const details=document.createElement('details');details.className='popup-details';
+      const total=awaiting.length+work.length+history.length;
+      const summaryEl=document.createElement('summary');summaryEl.textContent=total?'View lien and work-order history ('+total+' records)':'View lien and work-order history';details.append(summaryEl);
+      if(awaiting.length){addText(details,'strong','','Awaiting-payment lien records');addRecordGroup(details,'',awaiting,'awaiting')}
+      if(work.length){addText(details,'strong','','Open work-order records');addRecordGroup(details,'',work,'work')}
+      if(history.length){addText(details,'strong','','Other work-order history');addRecordGroup(details,'',history,'resolved')}
+      if(!total&&state.historyState==='ready')addText(details,'p','popup-note','No records were found in the available history snapshot for this address. A missing record does not confirm that no work occurred.');
+      if(state.historyState==='loading')addText(details,'p','popup-note','Loading the available city history…');
+      if(state.historyState==='error')addText(details,'p','popup-note','The available city history could not be loaded.');
+      wrapper.append(details);
+      addText(wrapper,'p','popup-note','Property availability and project requirements can change. Confirm them in the official listing.');
+      const guideButton=document.createElement('button');guideButton.type='button';guideButton.className='popup-education';guideButton.textContent=state.selectedPath?'Read '+pathCopy[state.selectedPath].name+' guide':'Choose a project path and read its guide';
+      guideButton.addEventListener('click',function(event){event.preventDefault();L.DomEvent.stopPropagation(event);openEducation(state.selectedPath)});wrapper.append(guideButton);
+      return wrapper;
+    }
+    function visibleRows(){
+      const query=state.query.trim().toUpperCase();
+      return state.rows.filter(function(row){
+        if(state.mode==='current'&&!['available','program'].includes(rowStatus(row)))return false;
+        if(!query)return true;
+        return String(row.props.address||'').toUpperCase().includes(query)||String(row.neighborhood||'').toUpperCase().includes(query)||Object.values(row.props).some(function(value){return String(value||'').toUpperCase().includes(query)});
+      });
+    }
+    function render(){
+      if(!state.ready)return;
+      const rows=visibleRows();
+      const unique=new Map();rows.forEach(function(row){const key=addressKey(row)||row.id;if(!unique.has(key))unique.set(key,row)});
+      const grouped=Array.from(unique.values());
+      document.getElementById('result-count').textContent=grouped.length.toLocaleString()+' shown';
+      document.getElementById('map-count').innerHTML='<strong>'+grouped.length.toLocaleString()+' properties shown</strong> of '+state.rows.length.toLocaleString()+' mapped addresses';
+      const fresh=document.querySelector('#freshness span');
+      if(state.audit&&state.audit.checked_at){fresh.textContent=(isFresh()?'Listing snapshot checked ':'Last listing check ')+new Date(state.audit.checked_at).toLocaleString()+(isFresh()?'':' · recheck on official portal');document.querySelector('.fresh-dot').style.background=isFresh()?'#23865b':'#b1782e'}else{fresh.textContent='Current listing status could not be checked';document.querySelector('.fresh-dot').style.background='#8b999c'}
+      statusEl.textContent='Current Landbank listings verified in this snapshot: '+currentStatusCount().toLocaleString()+'. Map records are for discovery; verify availability and terms in the official property listing.';
+      listEl.replaceChildren();markerLayer.clearLayers();
+      if(!grouped.length){addText(listEl,'div','no-results','No properties match that search. Try a street address or neighborhood name.');return}
+      const fragment=document.createDocumentFragment();
+      grouped.forEach(function(row){
+        const key=addressKey(row),pillStatus=rowStatus(row),waiting=awaitingFor(row).length,historyCount=workFor(row).length+resolvedFor(row).length;
+        const button=document.createElement('button');button.type='button';button.className='property-row'+(state.selected===key?' selected':'');button.setAttribute('role','option');button.setAttribute('aria-selected',state.selected===key?'true':'false');
+        const top=document.createElement('div');top.className='row-top';
+        const titlebox=document.createElement('div');addText(titlebox,'div','row-address',row.props.address||'Address unavailable');addText(titlebox,'div','row-neighborhood',row.neighborhood||'West End');top.append(titlebox);
+        addText(top,'span','status-pill '+pillStatus,statusText(row));button.append(top);
+        addText(button,'div','row-counts',state.historyState==='loading'?'Checking lien and work-order history…':countLabel(waiting,'awaiting-payment lien record','awaiting-payment lien records')+' · '+countLabel(historyCount,'other lien/work-order record','other lien/work-order records'));
+        button.addEventListener('click',function(){selectRow(row,true)});fragment.append(button);
+        const marker=L.circleMarker([row.lat,row.lng],{radius:7,color:'#24444b',weight:1.5,fillColor:mapColor(row),fillOpacity:.92}).addTo(markerLayer);
+        marker.bindPopup(buildPopup(row),{maxWidth:370,minWidth:285,maxHeight:Math.min(window.innerHeight*.68,620)});
+        marker.on('click',function(){state.selected=key;state.quest.property=true;updateQuest();listEl.querySelectorAll('.property-row').forEach(function(item){const selected=item.querySelector('.row-address')&&normalizeAddress(item.querySelector('.row-address').textContent)===key;item.classList.toggle('selected',!!selected);item.setAttribute('aria-selected',selected?'true':'false');if(selected)item.scrollIntoView({block:'nearest'})})});
+      });
+      listEl.append(fragment);
+      if(state.query){const matches=grouped.map(function(row){return [row.lat,row.lng]});if(matches.length===1)map.setView(matches[0],16,{animate:true})}
+    }
+    function selectRow(row,open){
+      const key=addressKey(row);state.selected=key;state.quest.property=true;updateQuest();render();
+      map.setView([row.lat,row.lng],16,{animate:true});
+      if(open){const marker=markerLayer.getLayers().find(function(item){const ll=item.getLatLng();return Math.abs(ll.lat-row.lat)<1e-8&&Math.abs(ll.lng-row.lng)<1e-8});if(marker)marker.openPopup()}
+    }
+    async function loadAudit(){
+      try{const response=await fetch('../data/landbank-verification.json?resident='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('Listing snapshot unavailable');state.audit=await response.json();state.auditState='ready'}catch(error){console.warn('Landbank listing snapshot unavailable',error);state.audit=null;state.auditState='error'}
+    }
+    async function loadHistory(){
+      try{
+        const files=Array.from({length:10},function(_,index){return '../data/vap-closed-'+String(index).padStart(2,'0')+'.txt'});
+        const batches=await Promise.all(files.map(async function(file){const response=await fetch(file);if(!response.ok)throw new Error(file+' HTTP '+response.status);const encoded=(await response.text()).replace(/\s/g,'');const binary=Uint8Array.from(atob(encoded),function(character){return character.charCodeAt(0)});const stream=new Blob([binary]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(stream).text())}));
+        const groups=new Map();
+        batches.forEach(function(batch){batch.forEach(function(record){const [id,address,recordStatus,statusDate,recordType,dateOpened,lat,lng]=record;const key=normalizeAddress(address);if(!key||!Number.isFinite(lat)||!Number.isFinite(lng))return;let group=groups.get(key);if(!group){const area=state.polys.find(function(poly){return pointInGeometry([lng,lat],poly.geometry)});group={area:area,lat:lat,lng:lng,records:new Map()};groups.set(key,group)}if(!group.area)return;group.records.set(String(id||group.records.size),{RECORD_ID:id,ADDRESS:address,RECORD_STATUS:recordStatus,STATUS_DATE:statusDate,RECORD_TYPE:recordType,DATE_OPENED:dateOpened,LATITUDE:lat,LONGITUDE:lng})})});
+        groups.forEach(function(group,key){if(!group.area||!group.records.size)return;const records=Array.from(group.records.values());state.history.set(key,records.filter(function(record){return !/^(?:awaiting\s+payment|waiting\s+for\s+payment)$/i.test(String(record.RECORD_STATUS||'').trim())}));const pending=records.filter(function(record){return /^(?:awaiting\s+payment|waiting\s+for\s+payment)$/i.test(String(record.RECORD_STATUS||'').trim())});if(pending.length)state.awaiting.set(key,pending)});
+        state.historyState='ready';
+      }catch(error){console.warn('Lien and work-order history unavailable',error);state.historyState='error'}
+      render();
+    }
+    async function loadMapData(){
+      try{
+        statusEl.textContent='Loading West End property records…';
+        const response=await fetch('../west-end-map.html',{cache:'no-store'});if(!response.ok)throw new Error('Map source HTTP '+response.status);const html=await response.text();
+        const raw={work:sourceData(html,'DATA_WORK'),metro:sourceData(html,'DATA_METRO')};const neighborhoods=sourceData(html,'DATA_NEIGHBORHOODS');
+        state.polys=neighborhoods.features.filter(function(feature){return neighborhoodNames.includes(String(feature.properties.name||'').toUpperCase())});
+        if(state.polys.length!==9)throw new Error('The West End neighborhood boundaries could not be read');
+        borderLayer.addData({type:'FeatureCollection',features:state.polys});
+        ['work','metro'].forEach(function(kind){state[kind]=raw[kind].features.filter(function(feature){return feature.geometry&&feature.geometry.type==='Point'&&Array.isArray(feature.geometry.coordinates)}).map(function(feature,index){const [lng,lat]=feature.geometry.coordinates;const area=state.polys.find(function(poly){return pointInGeometry([lng,lat],poly.geometry)});return {id:kind+'-'+index,kind:kind,lng:lng,lat:lat,neighborhood:area&&area.properties.name||'',props:feature.properties||{}}}).filter(function(row){return row.neighborhood&&Number.isFinite(row.lat)&&Number.isFinite(row.lng)})});
+        const byAddress=new Map();state.metro.forEach(function(row){const key=addressKey(row);if(key&&!byAddress.has(key))byAddress.set(key,row)});state.rows=Array.from(byAddress.values());
+        await loadAudit();state.ready=true;render();
+        const bounds=L.geoJSON({type:'FeatureCollection',features:state.polys}).getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[18,18]});setTimeout(function(){map.invalidateSize()},120);
+        loadHistory();
+      }catch(error){console.error('Resident map failed to load',error);statusEl.textContent='The map could not load. Please reload this page or open the official property portal.';listEl.innerHTML='';addText(listEl,'div','no-results','West End property records are temporarily unavailable.');document.getElementById('map-count').innerHTML='<strong>Property map unavailable</strong>';document.querySelector('#freshness span').textContent='Unable to load listing data'}
+    }
+    document.querySelectorAll('[data-path]').forEach(function(button){button.addEventListener('click',function(){choosePath(button.dataset.path)})});
+    document.querySelectorAll('[data-guide-path]').forEach(function(button){button.addEventListener('click',function(){choosePath(button.dataset.guidePath)})});
+    document.getElementById('open-all-guides').addEventListener('click',function(){openEducation(state.selectedPath)});
+    document.getElementById('close-education').addEventListener('click',function(){educationDialog.close()});
+    document.getElementById('complete-briefing').addEventListener('click',function(){if(!state.selectedPath)return;state.quest.briefing=true;updateQuest();educationDialog.close()});
+    educationDialog.addEventListener('click',function(event){if(event.target===educationDialog)educationDialog.close()});
+    document.querySelectorAll('[data-mode]').forEach(function(button){button.addEventListener('click',function(){state.mode=button.dataset.mode;document.querySelectorAll('[data-mode]').forEach(function(item){item.setAttribute('aria-pressed',item===button?'true':'false')});render()})});
+    searchEl.addEventListener('input',function(){state.query=searchEl.value;render()});
+    window.addEventListener('resize',function(){map.invalidateSize()});
+    updateQuest();renderBriefing();
+    loadMapData();
+  </script>
+</body>
+</html>
