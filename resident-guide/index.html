@@ -219,8 +219,8 @@
         <div class="map-heading"><h2 id="map-title">Explore the map</h2><p>Tap a point or address for details</p></div>
         <div class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><label for="search">Search by address or neighborhood</label><input id="search" type="search" placeholder="Search an address or neighborhood" autocomplete="off"></div>
         <div class="map-mode" role="group" aria-label="Map properties shown">
-          <button class="mode-button" type="button" data-mode="all" aria-pressed="true">All mapped properties</button>
-          <button class="mode-button" type="button" data-mode="current" aria-pressed="false">Current City listings</button>
+          <button class="mode-button" type="button" data-mode="current" aria-pressed="true">Available properties</button>
+          <button class="mode-button" type="button" data-mode="all" aria-pressed="false">All properties</button>
         </div>
       </div>
       <div class="map-stats"><span id="map-count"><strong>Loading West End properties…</strong></span><span class="freshness" id="freshness"><i class="fresh-dot" aria-hidden="true"></i><span>Checking City listings…</span></span></div>
@@ -295,7 +295,7 @@
   <script>
     'use strict';
     const neighborhoodNames=['RUSSELL','SHAWNEE','PORTLAND','CHICKASAW','PARKLAND','CALIFORNIA','PARK HILL','ALGONQUIN','TAYLOR BERRY'];
-    const state={work:[],metro:[],polys:[],rows:[],audit:null,history:new Map(),awaiting:new Map(),mode:'all',query:'',selected:'',selectedPath:'',quest:{property:false,briefing:false},ready:false,historyState:'loading',auditState:'loading'};
+    const state={work:[],metro:[],polys:[],rows:[],audit:null,history:new Map(),awaiting:new Map(),mode:'current',query:'',selected:'',selectedPath:'',quest:{property:false,briefing:false},ready:false,historyState:'loading',auditState:'loading'};
     const pathCopy={
       build:{name:'Build Back Our Blocks',title:'Build homes on an empty lot',description:'Use this option to build new homes on an empty lot.',timeline:'Plan to finish within 12 months',emblem:'01',checks:['Choose an empty lot for new homes.','Plan to finish the work within 12 months.','Write down what you plan to build and your estimated costs.']},
       home:{name:'Homeowners First',title:'Fix up a house and live there',description:'Use this option to fix up an existing house and live there as your main home for five years.',timeline:'Plan to live there for 5 years',emblem:'02',checks:['Choose a house that needs repairs.','Plan to live there as your main home for five years.','Write down your repair plan and estimated costs.']},
@@ -352,15 +352,15 @@
       document.getElementById('briefing-progress-title').textContent=score+' of 4 steps complete';
       document.getElementById('briefing-progress-copy').textContent='Choose a path and property, read the guide, then prepare your packet.';
       const button=document.getElementById('complete-briefing');button.disabled=!state.selectedPath||state.quest.briefing;button.textContent=state.quest.briefing?'Guide read ✓':'I’ve read this guide';
-      document.getElementById('packet-property').textContent=row?(row.props.address||'Address unavailable')+' · '+statusText(row):'Choose a property on the map first.';
+      document.getElementById('packet-property').textContent=row?(row.props.address||'Address unavailable')+' · '+statusText(row)+(rowStatus(row)==='unknown'?' · Ask CTCT to confirm availability before preparing a packet.':''):'Choose a property on the map first.';
       const checks=document.getElementById('packet-checks');checks.replaceChildren();
       packetItems.forEach((item,i)=>{const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=packetChecks.has(i);input.disabled=!row||!state.selectedPath;input.onchange=()=>{if(input.checked)packetChecks.add(i);else packetChecks.delete(i);downloaded=false;updateQuest()};label.append(input,document.createTextNode(item));checks.append(label)});
-      document.getElementById('download-packet').disabled=!row||!state.selectedPath||!state.quest.briefing||packetChecks.size!==packetItems.length;
+      document.getElementById('download-packet').disabled=!row||!['available','program'].includes(rowStatus(row))||!state.selectedPath||!state.quest.briefing||packetChecks.size!==packetItems.length;
       document.getElementById('apply-stage').hidden=!downloaded;
-      const link=document.getElementById('apply-city'),audit=row&&auditFor(row);link.hidden=!row||rowStatus(row)==='approved';link.href=row&&isFresh()&&audit&&(audit.current_property_url||audit.listing_url)||'https://public-lky.epropertyplus.com/landmgmtpub/app/base/propertySearch';
+      const link=document.getElementById('apply-city'),audit=row&&auditFor(row);link.hidden=!row||!['available','program'].includes(rowStatus(row));link.href=row&&isFresh()&&audit&&(audit.current_property_url||audit.listing_url)||'https://public-lky.epropertyplus.com/landmgmtpub/app/base/propertySearch';
     }
     function downloadPacket(){
-      const row=selectedRow(),path=pathCopy[state.selectedPath];if(!row||!path||!window.jspdf){alert('PDF generator unavailable. Please try again.');return}
+      const row=selectedRow(),path=pathCopy[state.selectedPath];if(!row||!['available','program'].includes(rowStatus(row))||!path||!window.jspdf){alert('PDF generator unavailable. Please try again.');return}
       const doc=new window.jspdf.jsPDF();let y=20;
       function line(t){const lines=doc.splitTextToSize(String(t),175);for(const l of lines){if(y>275){doc.addPage();y=20}doc.text(l,18,y);y+=7}y+=2}
       doc.setFontSize(19);line('West End application packet');doc.setFontSize(11);line('PREVIEW - Not an official application');line(row.props.address||'Address unavailable');const a=auditFor(row)||{};line('Parcel: '+(a.parcel_number||a.parcelNumber||row.props.parcel||row.props.parcel_number||'Not available'));line(statusText(row));line(path.name);line(path.description);line(path.timeline);path.checks.forEach(line);line('Preparation checklist');packetItems.forEach((t,i)=>line((packetChecks.has(i)?'[x] ':'[ ] ')+t));line('Official forms and exact requirements: pending LBA/VAP integration.');line('CTCT assistance: contact details pending. Confirm availability and eligibility before submitting.');doc.save('west-end-application-packet.pdf');downloaded=true;updateQuest();
@@ -444,13 +444,14 @@
       wrapper.append(details);
       addText(wrapper,'p','popup-note','Prepare your packet here before applying.');
       const guideButton=document.createElement('button');guideButton.type='button';guideButton.className='popup-education';guideButton.textContent=state.selectedPath?'Read the '+pathCopy[state.selectedPath].name+' guide':'Choose what you want to do';
-      guideButton.addEventListener('click',function(event){event.preventDefault();L.DomEvent.stopPropagation(event);if(state.selected!==addressKey(row))resetPacket();state.selected=addressKey(row);state.quest.property=true;openEducation(state.selectedPath)});wrapper.append(guideButton);const help=document.createElement('button');help.className='popup-education';help.textContent='Need help? CTCT';help.onclick=function(){openEducation(state.selectedPath);document.getElementById('help-note').hidden=false;document.getElementById('dialog-help').scrollIntoView({block:'center'})};wrapper.append(help);
+      guideButton.addEventListener('click',function(event){event.preventDefault();L.DomEvent.stopPropagation(event);if(state.selected!==addressKey(row))resetPacket();state.selected=addressKey(row);state.quest.property=true;openEducation(state.selectedPath)});if(['available','program'].includes(rowStatus(row)))wrapper.append(guideButton);const help=document.createElement('button');help.className='popup-education';help.textContent=rowStatus(row)==='unknown'?'Ask CTCT about this property':'Need help? CTCT';help.onclick=function(){openEducation(state.selectedPath);document.getElementById('help-note').hidden=false;document.getElementById('dialog-help').scrollIntoView({block:'center'})};wrapper.append(help);
       return wrapper;
     }
     function visibleRows(){
       const query=state.query.trim().toUpperCase();
       return state.rows.filter(function(row){
-        if(state.mode==='current'&&!['available','program'].includes(rowStatus(row)))return false;
+        if(rowStatus(row)==='approved')return false;
+        if(state.mode==='current'&&rowStatus(row)!=='available')return false;
         if(!query)return true;
         return String(row.props.address||'').toUpperCase().includes(query)||String(row.neighborhood||'').toUpperCase().includes(query)||Object.values(row.props).some(function(value){return String(value||'').toUpperCase().includes(query)});
       });
@@ -462,11 +463,12 @@
       const grouped=Array.from(unique.values());
       document.getElementById('result-count').textContent=grouped.length.toLocaleString()+' shown';
       document.getElementById('map-count').innerHTML='<strong>'+grouped.length.toLocaleString()+' properties shown</strong> of '+state.rows.length.toLocaleString()+' mapped addresses';
+      document.querySelectorAll('.map-legend .legend-item').forEach((el,i)=>el.hidden=state.mode==='current'&&i>0);
       const fresh=document.querySelector('#freshness span');
       if(state.audit&&state.audit.checked_at){fresh.textContent=(isFresh()?'City listings checked ':'Last checked ')+new Date(state.audit.checked_at).toLocaleString()+(isFresh()?'':' · availability not confirmed');document.querySelector('.fresh-dot').style.background=isFresh()?'#23865b':'#b1782e'}else{fresh.textContent='Could not check City listings';document.querySelector('.fresh-dot').style.background='#8b999c'}
       statusEl.textContent='Properties marked available or listed in a Landbank program: '+currentStatusCount().toLocaleString()+'. Availability may change.';
       listEl.replaceChildren();markerLayer.clearLayers();
-      if(!grouped.length){addText(listEl,'div','no-results','No properties match that search. Try a street address or neighborhood name.');return}
+      if(!grouped.length){addText(listEl,'div','no-results','No matching properties in this view. Try another search or switch to All properties.');return}
       const fragment=document.createDocumentFragment();
       grouped.forEach(function(row){
         const key=addressKey(row),pillStatus=rowStatus(row),waiting=awaitingFor(row).length,historyCount=workFor(row).length+resolvedFor(row).length;
@@ -513,7 +515,7 @@
         ['work','metro'].forEach(function(kind){state[kind]=raw[kind].features.filter(function(feature){return feature.geometry&&feature.geometry.type==='Point'&&Array.isArray(feature.geometry.coordinates)}).map(function(feature,index){const [lng,lat]=feature.geometry.coordinates;const area=state.polys.find(function(poly){return pointInGeometry([lng,lat],poly.geometry)});return {id:kind+'-'+index,kind:kind,lng:lng,lat:lat,neighborhood:area&&area.properties.name||'',props:feature.properties||{}}}).filter(function(row){return row.neighborhood&&Number.isFinite(row.lat)&&Number.isFinite(row.lng)})});
         const byAddress=new Map();state.metro.forEach(function(row){const key=addressKey(row);if(key&&!byAddress.has(key))byAddress.set(key,row)});state.rows=Array.from(byAddress.values());
         await loadAudit();state.ready=true;render();
-        const bounds=L.geoJSON({type:'FeatureCollection',features:state.polys}).getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[18,18]});setTimeout(function(){map.invalidateSize()},120);
+        const available=visibleRows();const bounds=available.length?L.latLngBounds(available.map(row=>[row.lat,row.lng])):L.geoJSON({type:'FeatureCollection',features:state.polys}).getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[18,18],maxZoom:15});setTimeout(function(){map.invalidateSize()},120);
         loadHistory();
       }catch(error){console.error('Resident map failed to load',error);statusEl.textContent='The map could not load. Please refresh or ask CTCT for help.';listEl.innerHTML='';addText(listEl,'div','no-results','West End properties are temporarily unavailable.');document.getElementById('map-count').innerHTML='<strong>Property map unavailable</strong>';document.querySelector('#freshness span').textContent='Could not load listing details'}
     }
