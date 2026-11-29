@@ -189,7 +189,7 @@
     <section class="intro" aria-labelledby="page-title">
       <div>
         <h1 id="page-title">Find a property. Choose your path.</h1>
-        <p>Explore West End properties on the map. Pick what you want to do to learn which program to explore. These properties need work: fix up a house, tear down a building, or build on an empty lot. They are not ready-to-move-in homes.</p>
+        <p>Explore West End properties listed as available or in a Landbank program. Pick what you want to do to learn which program to explore. These properties need work: fix up a house, tear down a building, or build on an empty lot. They are not ready-to-move-in homes.</p>
       </div>
       <div class="intro-note"><strong>Start with your plan</strong>Choose what you want to do. A short guide will pop up.</div>
     </section>
@@ -218,10 +218,7 @@
       <div class="map-tools">
         <div class="map-heading"><h2 id="map-title">Explore the map</h2><p>Tap a point or address for details</p></div>
         <div class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><label for="search">Search by address or neighborhood</label><input id="search" type="search" placeholder="Search an address or neighborhood" autocomplete="off"></div>
-        <div class="map-mode" role="group" aria-label="Map properties shown">
-          <button class="mode-button" type="button" data-mode="current" aria-pressed="true">Available properties</button>
-          <button class="mode-button" type="button" data-mode="all" aria-pressed="false">All properties</button>
-        </div>
+        
       </div>
       <div class="map-stats"><span id="map-count"><strong>Loading West End properties…</strong></span><span class="freshness" id="freshness"><i class="fresh-dot" aria-hidden="true"></i><span>Checking City listings…</span></span></div>
       <div class="map-layout">
@@ -234,7 +231,7 @@
           <div class="map-legend" aria-label="Map status legend">
             <span class="legend-item"><i class="legend-dot available"></i>Listed as available</span>
             <span class="legend-item"><i class="legend-dot program"></i>Listed in a program</span>
-            <span class="legend-item"><i class="legend-dot other"></i>Status not confirmed</span>
+            
           </div>
         </div>
       </div>
@@ -450,8 +447,7 @@
     function visibleRows(){
       const query=state.query.trim().toUpperCase();
       return state.rows.filter(function(row){
-        if(rowStatus(row)==='approved')return false;
-        if(state.mode==='current'&&rowStatus(row)!=='available')return false;
+        if(!['available','program'].includes(rowStatus(row)))return false;
         if(!query)return true;
         return String(row.props.address||'').toUpperCase().includes(query)||String(row.neighborhood||'').toUpperCase().includes(query)||Object.values(row.props).some(function(value){return String(value||'').toUpperCase().includes(query)});
       });
@@ -462,13 +458,13 @@
       const unique=new Map();rows.forEach(function(row){const key=addressKey(row)||row.id;if(!unique.has(key))unique.set(key,row)});
       const grouped=Array.from(unique.values());
       document.getElementById('result-count').textContent=grouped.length.toLocaleString()+' shown';
-      document.getElementById('map-count').innerHTML='<strong>'+grouped.length.toLocaleString()+' properties shown</strong> of '+state.rows.length.toLocaleString()+' mapped addresses';
-      document.querySelectorAll('.map-legend .legend-item').forEach((el,i)=>el.hidden=state.mode==='current'&&i>0);
+      document.getElementById('map-count').innerHTML='<strong>'+grouped.length.toLocaleString()+' properties shown</strong> of '+currentStatusCount().toLocaleString()+' listed properties';
+      
       const fresh=document.querySelector('#freshness span');
       if(state.audit&&state.audit.checked_at){fresh.textContent=(isFresh()?'City listings checked ':'Last checked ')+new Date(state.audit.checked_at).toLocaleString()+(isFresh()?'':' · availability not confirmed');document.querySelector('.fresh-dot').style.background=isFresh()?'#23865b':'#b1782e'}else{fresh.textContent='Could not check City listings';document.querySelector('.fresh-dot').style.background='#8b999c'}
       statusEl.textContent='Properties marked available or listed in a Landbank program: '+currentStatusCount().toLocaleString()+'. Availability may change.';
       listEl.replaceChildren();markerLayer.clearLayers();
-      if(!grouped.length){addText(listEl,'div','no-results','No matching properties in this view. Try another search or switch to All properties.');return}
+      if(!grouped.length){addText(listEl,'div','no-results','No confirmed listings match this search. Try another address or ask CTCT for help.');return}
       const fragment=document.createDocumentFragment();
       grouped.forEach(function(row){
         const key=addressKey(row),pillStatus=rowStatus(row),waiting=awaitingFor(row).length,historyCount=workFor(row).length+resolvedFor(row).length;
