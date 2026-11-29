@@ -47,7 +47,7 @@
     .quest-badge.complete{background:#dff1e7;color:#1e6948}
     .quest-track{height:7px;background:#dce7e4;border-radius:99px;margin:12px 0 10px;overflow:hidden}
     .quest-fill{height:100%;width:0;background:linear-gradient(90deg,#078588,#45a773);border-radius:99px;transition:width .25s ease}
-    .quest-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;list-style:none;margin:0;padding:0}
+    .quest-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;margin:0;padding:0}
     .quest-step{display:flex;align-items:center;gap:7px;color:#65787c;font-size:11px;font-weight:650}
     .quest-step-mark{width:20px;height:20px;border:1px solid #b8c9c6;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:850;flex:none;background:#fff}
     .quest-step.done{color:#1d6457}
@@ -174,7 +174,7 @@
     @media(max-width:900px){.map-layout{display:flex;flex-direction:column-reverse;min-height:0}.property-panel{min-height:0;border-right:0}.property-list{min-height:160px;max-height:34vh}.map-canvas{height:58vh;min-height:380px}#map{height:100%;min-height:380px;max-height:none}}
     @media(max-width:700px){.site-header{padding:13px 16px;flex-wrap:wrap}.header-link{font-size:12px;margin-left:50px}main{padding:18px 12px 28px}.intro{margin-bottom:15px}.intro-note{padding:9px 11px}.paths{padding:13px;margin-bottom:14px}.path-question-row{align-items:flex-start;flex-wrap:wrap;gap:2px}.step-label{margin-bottom:5px}.path-grid{grid-template-columns:1fr 1fr;gap:8px}.path-card{min-height:88px;padding:10px 9px;gap:8px}.path-card[aria-pressed="true"]{padding:9px 8px}.path-title{font-size:13px}.path-short{font-size:11px}.quest-card{padding:12px}.quest-heading{align-items:flex-start;flex-wrap:wrap}.quest-badge{margin-left:auto}.quest-steps{gap:5px}.quest-step{font-size:10px;align-items:flex-start}.quest-step-mark{width:18px;height:18px}.map-tools{align-items:stretch;flex-direction:column;gap:9px}.map-heading{display:flex;align-items:baseline;justify-content:space-between}.map-heading h2{font-size:19px}.search-box{max-width:none}.map-mode{align-self:flex-start;max-width:100%}.mode-button{font-size:11px;padding:8px 9px}.map-stats{align-items:flex-start;flex-direction:column;gap:3px}.map-layout{display:flex;flex-direction:column-reverse;min-height:0}.property-panel{min-height:0;border-right:0}.property-list{min-height:170px;max-height:30vh}.map-canvas{height:54vh;min-height:350px}#map{height:100%;min-height:350px;max-height:none}.map-legend{left:8px;bottom:8px;padding:6px 7px;gap:7px;font-size:10px}.panel-head{padding:10px 12px}.property-row{padding:10px 12px}.education{margin-top:14px}.steps{grid-template-columns:1fr;gap:10px}.education-card{padding:13px}footer{padding:0 12px 18px}.education-dialog{width:calc(100vw - 16px);max-height:94vh;border-radius:14px}.dialog-frame{max-height:94vh}.dialog-top{padding:20px 17px 17px}.dialog-body{padding:14px}.briefing-emblem{width:42px;height:42px;border-radius:12px;font-size:19px}.route-switcher{grid-template-columns:repeat(2,1fr)}.route-tab{min-height:39px}.briefing-grid{grid-template-columns:1fr}.dialog-actions{align-items:flex-start;flex-direction:column}.dialog-buttons{justify-content:flex-start}.dialog-button{padding:9px 10px}}
     @media(max-width:380px){.site-header{align-items:flex-start}.header-link{margin-left:50px}.path-grid{grid-template-columns:1fr}.path-card{min-height:0}.brand-name{font-size:14px}.brand-kicker{font-size:11px}.path-short{font-size:12px}.quest-steps{grid-template-columns:1fr}.quest-step{align-items:center}.map-mode{width:100%}.mode-button{flex:1;white-space:normal}.briefing-heading{padding-right:30px}.dialog-buttons{width:100%}.dialog-button{flex:1;text-align:center}}
-  </style>
+  [hidden]{display:none!important}.application-pack label{display:flex;gap:9px;align-items:flex-start;margin:10px 0;font-size:14px}.application-pack input{width:20px;height:20px;flex:none}.application-pack button{margin-top:10px}.application-pack #apply-stage{margin-top:14px;padding-top:12px;border-top:1px solid #9bbfbb}.quest-card #resume-packet{margin-top:12px}</style>
 </head>
 <body>
   <header class="site-header">
@@ -182,7 +182,7 @@
       <div class="brand-mark" aria-hidden="true">W</div>
       <div><div class="brand-name">West End Property Guide</div><div class="brand-kicker">Louisville property map and application guide</div></div>
     </div>
-    <a class="header-link" href="https://public-lky.epropertyplus.com/landmgmtpub/app/base/propertySearch" target="_blank" rel="noopener noreferrer">City property listings ↗</a>
+    <button class="dialog-button" id="header-help">Need help? CTCT</button>
   </header>
 
   <main>
@@ -203,14 +203,14 @@
         <button class="path-card" type="button" data-path="demo" aria-pressed="false"><span class="path-number">4</span><span><span class="path-title">Tear down and rebuild</span><span class="path-short">Clear a building and build new</span><span class="path-start">Choose this path →</span></span></button>
       </div>
       <div class="quest-card" aria-labelledby="quest-title">
-        <div class="quest-heading"><div><div class="quest-kicker">Your West End quest</div><div class="quest-title" id="quest-title">Choose what you want to do</div></div><div class="quest-badge" id="quest-badge">0 of 3 steps</div></div>
-        <div class="quest-track" role="progressbar" aria-label="Quest progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><div class="quest-fill" id="quest-fill"></div></div>
+        <div class="quest-heading"><div><div class="quest-kicker">Your West End quest</div><div class="quest-title" id="quest-title">Choose what you want to do</div></div><div class="quest-badge" id="quest-badge">0 of 4 steps</div></div>
+        <div class="quest-track" role="progressbar" aria-label="Quest progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="quest-fill" id="quest-fill"></div></div>
         <ol class="quest-steps">
           <li class="quest-step" data-checkpoint="path"><span class="quest-step-mark">1</span><span>Choose what you plan to do</span></li>
           <li class="quest-step" data-checkpoint="property"><span class="quest-step-mark">2</span><span>Pick a property</span></li>
           <li class="quest-step" data-checkpoint="briefing"><span class="quest-step-mark">3</span><span>Read your guide</span></li>
-        </ol>
-        <p class="quest-hint" id="quest-hint">Your progress stays on this device while you explore.</p>
+        <li class="quest-step" data-checkpoint="packet"><span class="quest-step-mark">4</span><span>Prepare your packet</span></li></ol>
+        <button class="dialog-button primary" id="resume-packet" type="button">Open my application guide</button><p class="quest-hint" id="quest-hint">Complete your steps while you explore.</p>
       </div>
     </section>
 
@@ -245,15 +245,15 @@
       <article class="education-card">
         <h2>Three steps to get started</h2>
         <div class="steps">
-          <div class="step"><strong>1. Choose a property</strong>Read the City’s page for the property and any files it includes.</div>
+          <div class="step"><strong>1. Choose a property</strong>Choose an address and review its details here.</div>
           <div class="step"><strong>2. Make a simple plan</strong>Write down what you’ll fix or build, what it may cost, and how long it may take.</div>
-          <div class="step"><strong>3. Apply online</strong>The City’s property page explains what to send with your application.</div>
+          <div class="step"><strong>3. Apply online</strong>Download your packet, then open the official application.</div>
         </div>
       </article>
       <article class="education-card">
         <h2>Looking at five or more properties?</h2>
-        <p>Contact Landbank staff first. They can help you plan what to do next. Check the City’s page for each property before you apply.</p>
-        <p style="margin-top:9px"><a href="https://public-lky.epropertyplus.com/landmgmtpub/app/base/propertySearch" target="_blank" rel="noopener noreferrer">See City property listings ↗</a></p>
+        <p>Contact Landbank staff first. They can help you plan what to do next. CTCT can help you prepare.</p>
+        <p style="margin-top:9px"><button class="dialog-button" id="footer-help">Connect with CTCT</button></p>
       </article>
     </section>
   </main>
@@ -278,31 +278,27 @@
           <article class="briefing-card"><h3>What this option is for</h3><p id="briefing-project">Choose one of the options above to learn more.</p><span class="timeline-chip" id="briefing-timeline" hidden></span></article>
           <article class="briefing-card"><h3>Before you apply</h3><ul class="briefing-list" id="briefing-checklist"><li>Choose an option above to get started.</li></ul></article>
         </div>
-        <section class="application-pack">
-          <h3>Get ready to apply</h3>
-          <p>Read the City’s page for the property. Each property may ask for different things.</p>
-          <p>Make a simple plan: what you’ll fix or build, what it may cost, and how long it may take. The property’s page will tell you what else to send.</p>
-        </section>
+        <section class="application-pack"><h3>Build your application packet</h3><p id="packet-property">Choose a property on the map first.</p><p>Check each item as you prepare it. This is a preview; official forms and exact requirements will be added with LBA/VAP.</p><div id="packet-checks"></div><p><strong>Official forms:</strong> Pending partner integration. This preview is not an official application.</p><button class="dialog-button" id="download-packet" type="button" disabled>Download PDF packet ↓</button><div id="apply-stage" hidden><h3>Ready to apply!</h3><p>You've completed the preparation steps. Official forms are still pending; confirm with CTCT before submitting. This is not an eligibility approval.</p><a class="dialog-button primary" id="apply-city" target="_blank" rel="noopener noreferrer">Apply with the city ↗</a></div></section><section class="application-pack"><h3>Need a little help?</h3><p>CTCT can guide you at any point in your property journey.</p><button class="dialog-button" id="dialog-help" type="button">Connect with CTCT</button><p id="help-note" hidden>CTCT contact details will be added here once confirmed. No request has been sent.</p></section>
         <div class="dialog-actions">
           <div class="dialog-progress-copy"><strong id="briefing-progress-title">Checkpoint 1 of 3</strong><span id="briefing-progress-copy">Choose a path, explore a property, then review this briefing.</span></div>
-          <div class="dialog-buttons"><a class="dialog-button" href="https://public-lky.epropertyplus.com/landmgmtpub/app/base/propertySearch" target="_blank" rel="noopener noreferrer">See City property listings ↗</a><button class="dialog-button primary" id="complete-briefing" type="button">I’ve read this guide</button></div>
+          <div class="dialog-buttons"><button class="dialog-button primary" id="complete-briefing" type="button">I’ve read this guide</button></div>
         </div>
       </div>
     </div>
   </dialog>
   <footer>
-    <p>The map is a starting point. It may not show today’s status, and a pin does not mean a property is available or that your plan will be approved. Check the City’s page for the latest details.</p>
+    <p>The map is a starting point. It may not show today’s status, and a pin does not mean a property is available or that your plan will be approved. Confirm current availability when you apply.</p>
     <p>City history may be incomplete. A missing record does not mean no work was done. A property debt (lien) marked “waiting for payment” may be forgiven if program rules are met. This map cannot tell whether they are met.</p>
   </footer>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
   <script>
     'use strict';
     const neighborhoodNames=['RUSSELL','SHAWNEE','PORTLAND','CHICKASAW','PARKLAND','CALIFORNIA','PARK HILL','ALGONQUIN','TAYLOR BERRY'];
     const state={work:[],metro:[],polys:[],rows:[],audit:null,history:new Map(),awaiting:new Map(),mode:'all',query:'',selected:'',selectedPath:'',quest:{property:false,briefing:false},ready:false,historyState:'loading',auditState:'loading'};
     const pathCopy={
-      build:{name:'Build Back Our Blocks',title:'Build homes on an empty lot',description:'Use this option to build new homes on an empty lot.',timeline:'Plan to finish within 12 months',emblem:'01',checks:['Choose an empty lot for new homes.','Plan to finish the work within 12 months.','Check the City’s page to see what can be built and what to send.']},
-      home:{name:'Homeowners First',title:'Fix up a house and live there',description:'Use this option to fix up an existing house and live there as your main home for five years.',timeline:'Plan to live there for 5 years',emblem:'02',checks:['Choose a house that needs repairs.','Plan to live there as your main home for five years.','Check the City’s page for the repair work and papers to send.']},
+      build:{name:'Build Back Our Blocks',title:'Build homes on an empty lot',description:'Use this option to build new homes on an empty lot.',timeline:'Plan to finish within 12 months',emblem:'01',checks:['Choose an empty lot for new homes.','Plan to finish the work within 12 months.','Write down what you plan to build and your estimated costs.']},
+      home:{name:'Homeowners First',title:'Fix up a house and live there',description:'Use this option to fix up an existing house and live there as your main home for five years.',timeline:'Plan to live there for 5 years',emblem:'02',checks:['Choose a house that needs repairs.','Plan to live there as your main home for five years.','Write down your repair plan and estimated costs.']},
       restore:{name:'Save Our Structures',title:'Restore a house that needs major repairs',description:'Use this option for a house that needs major repairs. You’ll need repair experience or a contractor with experience to work with you.',timeline:'Plan to finish within 12 months',emblem:'03',checks:['Plan to make major repairs to the house.','Have repair experience, or team up with a contractor who has it.','Write down what you’ll fix, what it may cost, and how long it may take.']},
       demo:{name:'Demo for Deed',title:'Tear down a building and build new',description:'Use this option when a building needs to come down and you plan to build on the lot.',timeline:'Plan to finish within 12 months',emblem:'04',checks:['Check that the building needs to be torn down.','Plan what you will build on the empty lot.','Write down the work, likely cost, and how long it may take.']}
     };
@@ -335,30 +331,39 @@
     const currentStatusCount=function(){return state.rows.filter(function(row){return ['available','program'].includes(rowStatus(row))}).length};
     const mapColor=function(row){const status=rowStatus(row);return status==='available'?'#23865b':status==='program'?'#0b8790':'#8b999c'};
 
-    function questScore(){return (state.selectedPath?1:0)+(state.quest.property?1:0)+(state.quest.briefing?1:0)}
+    const packetItems=['I have reviewed the project guide.','I have written down my plans for the property.','I have estimated costs and how long the work may take.','I have reviewed what paperwork is still missing.'];
+    let packetChecks=new Set(),downloaded=false;
+    function selectedRow(){return state.rows.find(row=>addressKey(row)===state.selected)}
+    function resetPacket(){packetChecks.clear();downloaded=false}
+    function questScore(){return (state.selectedPath?1:0)+(state.quest.property?1:0)+(state.quest.briefing?1:0)+(downloaded?1:0)}
     function updateQuest(){
       const score=questScore();
-      document.getElementById('quest-badge').textContent=score===3?'Badge earned · Property Explorer':score+' of 3 steps';
-      document.getElementById('quest-badge').classList.toggle('complete',score===3);
-      document.getElementById('quest-fill').style.width=((score/3)*100)+'%';
+      document.getElementById('quest-badge').textContent=score===4?'Preparation complete':score+' of 4 steps';
+      document.getElementById('quest-badge').classList.toggle('complete',score===4);
+      document.getElementById('quest-fill').style.width=(score/4*100)+'%';
       document.querySelector('.quest-track').setAttribute('aria-valuenow',String(score));
-      document.getElementById('quest-title').textContent=score===3?'You’re ready to check the City’s page':state.selectedPath?pathCopy[state.selectedPath].name+' path in progress':'Choose what you want to do';
-      const hint=!state.selectedPath?'Choose an option above to start.':!state.quest.property?'Next step: tap a property on the map.':!state.quest.briefing?'Next step: read the project guide.':'You’ve read the guide. Check the City’s page for the latest details.';
-      document.getElementById('quest-hint').textContent=hint;
-      document.querySelectorAll('[data-checkpoint]').forEach(function(step){
-        const checkpoint=step.dataset.checkpoint,done=checkpoint==='path'?!!state.selectedPath:!!state.quest[checkpoint];
-        step.classList.toggle('done',done);step.querySelector('.quest-step-mark').textContent=done?'✓':checkpoint==='path'?'1':checkpoint==='property'?'2':'3';
-      });
+      document.getElementById('quest-title').textContent=score===4?'Ready to apply!':state.selectedPath?pathCopy[state.selectedPath].name+' path in progress':'Choose what you want to do';
+      document.getElementById('quest-hint').textContent=!state.selectedPath?'Choose your path.':!state.quest.property?'Pick a property on the map.':!state.quest.briefing?'Read your guide.':!downloaded?'Prepare and download your packet.':'Preview packet downloaded. Official forms still pending.';
+      document.querySelectorAll('[data-checkpoint]').forEach((el,i)=>{const done=[!!state.selectedPath,state.quest.property,state.quest.briefing,downloaded][i];el.classList.toggle('done',done);el.querySelector('.quest-step-mark').textContent=done?'✓':String(i+1)});
       updateBriefingProgress();
     }
     function updateBriefingProgress(){
-      if(!educationDialog)return;
-      const score=questScore();
-      document.getElementById('briefing-progress-title').textContent=score===3?'All 3 steps complete': 'Step '+Math.max(1,score)+' of 3';
-      document.getElementById('briefing-progress-copy').textContent=score===3?'You picked a plan, explored a property, and read the guide.':'Pick a plan, explore a property, and read the guide.';
-      const button=document.getElementById('complete-briefing');
-      button.disabled=!state.selectedPath||state.quest.briefing;
-      button.textContent=state.quest.briefing?'Guide read ✓':'I’ve read this guide';
+      const score=questScore(),row=selectedRow();
+      document.getElementById('briefing-progress-title').textContent=score+' of 4 steps complete';
+      document.getElementById('briefing-progress-copy').textContent='Choose a path and property, read the guide, then prepare your packet.';
+      const button=document.getElementById('complete-briefing');button.disabled=!state.selectedPath||state.quest.briefing;button.textContent=state.quest.briefing?'Guide read ✓':'I’ve read this guide';
+      document.getElementById('packet-property').textContent=row?(row.props.address||'Address unavailable')+' · '+statusText(row):'Choose a property on the map first.';
+      const checks=document.getElementById('packet-checks');checks.replaceChildren();
+      packetItems.forEach((item,i)=>{const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=packetChecks.has(i);input.disabled=!row||!state.selectedPath;input.onchange=()=>{if(input.checked)packetChecks.add(i);else packetChecks.delete(i);downloaded=false;updateQuest()};label.append(input,document.createTextNode(item));checks.append(label)});
+      document.getElementById('download-packet').disabled=!row||!state.selectedPath||!state.quest.briefing||packetChecks.size!==packetItems.length;
+      document.getElementById('apply-stage').hidden=!downloaded;
+      const link=document.getElementById('apply-city'),audit=row&&auditFor(row);link.hidden=!row||rowStatus(row)==='approved';link.href=row&&isFresh()&&audit&&(audit.current_property_url||audit.listing_url)||'https://public-lky.epropertyplus.com/landmgmtpub/app/base/propertySearch';
+    }
+    function downloadPacket(){
+      const row=selectedRow(),path=pathCopy[state.selectedPath];if(!row||!path||!window.jspdf){alert('PDF generator unavailable. Please try again.');return}
+      const doc=new window.jspdf.jsPDF();let y=20;
+      function line(t){const lines=doc.splitTextToSize(String(t),175);for(const l of lines){if(y>275){doc.addPage();y=20}doc.text(l,18,y);y+=7}y+=2}
+      doc.setFontSize(19);line('West End application packet');doc.setFontSize(11);line('PREVIEW - Not an official application');line(row.props.address||'Address unavailable');const a=auditFor(row)||{};line('Parcel: '+(a.parcel_number||a.parcelNumber||row.props.parcel||row.props.parcel_number||'Not available'));line(statusText(row));line(path.name);line(path.description);line(path.timeline);path.checks.forEach(line);line('Preparation checklist');packetItems.forEach((t,i)=>line((packetChecks.has(i)?'[x] ':'[ ] ')+t));line('Official forms and exact requirements: pending LBA/VAP integration.');line('CTCT assistance: contact details pending. Confirm availability and eligibility before submitting.');doc.save('west-end-application-packet.pdf');downloaded=true;updateQuest();
     }
     function renderBriefing(){
       const key=state.selectedPath,path=pathCopy[key];
@@ -372,7 +377,7 @@
         const checks=document.getElementById('briefing-checklist');checks.replaceChildren();addText(checks,'li','','Choose an option above to get started.');
       }else{
         document.getElementById('briefing-title').textContent=path.name;
-        document.getElementById('briefing-lede').textContent='Here’s how '+path.name+' works. Use this guide while you explore, then check the City’s page for the property.';
+        document.getElementById('briefing-lede').textContent='Here’s how '+path.name+' works. Use this guide to prepare your application packet.';
         document.getElementById('briefing-emblem').textContent=path.emblem;
         document.getElementById('briefing-project').textContent=path.description;
         const timeline=document.getElementById('briefing-timeline');timeline.textContent=path.timeline;timeline.hidden=!path.timeline;
@@ -387,7 +392,7 @@
     }
     function choosePath(pathKey){
       if(!pathCopy[pathKey])return;
-      if(state.selectedPath!==pathKey)state.quest.briefing=false;
+      if(state.selectedPath!==pathKey){state.quest.briefing=false;resetPacket()}
       state.selectedPath=pathKey;
       document.querySelectorAll('[data-path]').forEach(function(button){button.setAttribute('aria-pressed',button.dataset.path===pathKey?'true':'false')});
       renderBriefing();updateQuest();
@@ -421,11 +426,8 @@
       addText(wrapper,'strong','popup-address',row.props.address||'Address unavailable');
       addText(wrapper,'div','popup-area',row.neighborhood||'West End');
       addText(wrapper,'div','popup-status '+statusClass(row),statusText(row));
-      if(rowStatus(row)==='unknown')addText(wrapper,'p','popup-note','We couldn’t match this address to a current City listing. Check the City’s page to see if it is still available.');
+      if(rowStatus(row)==='unknown')addText(wrapper,'p','popup-note','We couldn’t match this address to a current City listing. Ask CTCT for help confirming availability.');
       if(rowStatus(row)==='approved')addText(wrapper,'p','popup-note','The City’s page shows an application has already been approved. This property is not open for new applications.');
-      const audit=auditFor(row);
-      const listingUrl=isFresh()&&audit&&(audit.current_property_url||audit.listing_url)&&['available','program'].includes(rowStatus(row))?(audit.current_property_url||audit.listing_url):'https://public-lky.epropertyplus.com/landmgmtpub/app/base/propertySearch';
-      const link=document.createElement('a');link.className='popup-link';link.href=listingUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent=rowStatus(row)==='available'||rowStatus(row)==='program'?'See this property on the City site ↗':'Search City property listings ↗';wrapper.append(link);
       const work=workFor(row),history=resolvedFor(row),awaiting=awaitingFor(row);
       let summary='Property debts waiting for payment: '+(state.historyState==='loading'?'checking…':state.historyState==='error'?'unavailable':countLabel(awaiting.length,'record','records'))+' · Other city records: '+(state.historyState==='loading'?'checking…':state.historyState==='error'?'unavailable':countLabel(work.length+history.length,'record','records'));
       addText(wrapper,'div','popup-counts',summary);
@@ -440,9 +442,9 @@
       if(state.historyState==='loading')addText(details,'p','popup-note','Loading city records…');
       if(state.historyState==='error')addText(details,'p','popup-note','City records could not be loaded.');
       wrapper.append(details);
-      addText(wrapper,'p','popup-note','The City’s page has the latest details about this property.');
+      addText(wrapper,'p','popup-note','Prepare your packet here before applying.');
       const guideButton=document.createElement('button');guideButton.type='button';guideButton.className='popup-education';guideButton.textContent=state.selectedPath?'Read the '+pathCopy[state.selectedPath].name+' guide':'Choose what you want to do';
-      guideButton.addEventListener('click',function(event){event.preventDefault();L.DomEvent.stopPropagation(event);openEducation(state.selectedPath)});wrapper.append(guideButton);
+      guideButton.addEventListener('click',function(event){event.preventDefault();L.DomEvent.stopPropagation(event);if(state.selected!==addressKey(row))resetPacket();state.selected=addressKey(row);state.quest.property=true;openEducation(state.selectedPath)});wrapper.append(guideButton);const help=document.createElement('button');help.className='popup-education';help.textContent='Need help? CTCT';help.onclick=function(){openEducation(state.selectedPath);document.getElementById('help-note').hidden=false;document.getElementById('dialog-help').scrollIntoView({block:'center'})};wrapper.append(help);
       return wrapper;
     }
     function visibleRows(){
@@ -461,8 +463,8 @@
       document.getElementById('result-count').textContent=grouped.length.toLocaleString()+' shown';
       document.getElementById('map-count').innerHTML='<strong>'+grouped.length.toLocaleString()+' properties shown</strong> of '+state.rows.length.toLocaleString()+' mapped addresses';
       const fresh=document.querySelector('#freshness span');
-      if(state.audit&&state.audit.checked_at){fresh.textContent=(isFresh()?'City listings checked ':'Last checked ')+new Date(state.audit.checked_at).toLocaleString()+(isFresh()?'':' · check the City’s page');document.querySelector('.fresh-dot').style.background=isFresh()?'#23865b':'#b1782e'}else{fresh.textContent='Could not check City listings';document.querySelector('.fresh-dot').style.background='#8b999c'}
-      statusEl.textContent='Properties marked available or listed in a Landbank program: '+currentStatusCount().toLocaleString()+'. Check the City’s page before making plans.';
+      if(state.audit&&state.audit.checked_at){fresh.textContent=(isFresh()?'City listings checked ':'Last checked ')+new Date(state.audit.checked_at).toLocaleString()+(isFresh()?'':' · availability not confirmed');document.querySelector('.fresh-dot').style.background=isFresh()?'#23865b':'#b1782e'}else{fresh.textContent='Could not check City listings';document.querySelector('.fresh-dot').style.background='#8b999c'}
+      statusEl.textContent='Properties marked available or listed in a Landbank program: '+currentStatusCount().toLocaleString()+'. Availability may change.';
       listEl.replaceChildren();markerLayer.clearLayers();
       if(!grouped.length){addText(listEl,'div','no-results','No properties match that search. Try a street address or neighborhood name.');return}
       const fragment=document.createDocumentFragment();
@@ -476,13 +478,13 @@
         button.addEventListener('click',function(){selectRow(row,true)});fragment.append(button);
         const marker=L.circleMarker([row.lat,row.lng],{radius:7,color:'#24444b',weight:1.5,fillColor:mapColor(row),fillOpacity:.92}).addTo(markerLayer);
         marker.bindPopup(buildPopup(row),{maxWidth:370,minWidth:285,maxHeight:Math.min(window.innerHeight*.68,620)});
-        marker.on('click',function(){state.selected=key;state.quest.property=true;updateQuest();listEl.querySelectorAll('.property-row').forEach(function(item){const selected=item.querySelector('.row-address')&&normalizeAddress(item.querySelector('.row-address').textContent)===key;item.classList.toggle('selected',!!selected);item.setAttribute('aria-selected',selected?'true':'false');if(selected)item.scrollIntoView({block:'nearest'})})});
+        marker.on('click',function(){if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;updateQuest();listEl.querySelectorAll('.property-row').forEach(function(item){const selected=item.querySelector('.row-address')&&normalizeAddress(item.querySelector('.row-address').textContent)===key;item.classList.toggle('selected',!!selected);item.setAttribute('aria-selected',selected?'true':'false');if(selected)item.scrollIntoView({block:'nearest'})})});
       });
       listEl.append(fragment);
       if(state.query){const matches=grouped.map(function(row){return [row.lat,row.lng]});if(matches.length===1)map.setView(matches[0],16,{animate:true})}
     }
     function selectRow(row,open){
-      const key=addressKey(row);state.selected=key;state.quest.property=true;updateQuest();render();
+      const key=addressKey(row);if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;updateQuest();render();
       map.setView([row.lat,row.lng],16,{animate:true});
       if(open){const marker=markerLayer.getLayers().find(function(item){const ll=item.getLatLng();return Math.abs(ll.lat-row.lat)<1e-8&&Math.abs(ll.lng-row.lng)<1e-8});if(marker)marker.openPopup()}
     }
@@ -513,17 +515,21 @@
         await loadAudit();state.ready=true;render();
         const bounds=L.geoJSON({type:'FeatureCollection',features:state.polys}).getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[18,18]});setTimeout(function(){map.invalidateSize()},120);
         loadHistory();
-      }catch(error){console.error('Resident map failed to load',error);statusEl.textContent='The map could not load. Please refresh or open the City’s property listings.';listEl.innerHTML='';addText(listEl,'div','no-results','West End properties are temporarily unavailable.');document.getElementById('map-count').innerHTML='<strong>Property map unavailable</strong>';document.querySelector('#freshness span').textContent='Could not load listing details'}
+      }catch(error){console.error('Resident map failed to load',error);statusEl.textContent='The map could not load. Please refresh or ask CTCT for help.';listEl.innerHTML='';addText(listEl,'div','no-results','West End properties are temporarily unavailable.');document.getElementById('map-count').innerHTML='<strong>Property map unavailable</strong>';document.querySelector('#freshness span').textContent='Could not load listing details'}
     }
     document.querySelectorAll('[data-path]').forEach(function(button){button.addEventListener('click',function(){choosePath(button.dataset.path)})});
     document.querySelectorAll('[data-guide-path]').forEach(function(button){button.addEventListener('click',function(){choosePath(button.dataset.guidePath)})});
     document.getElementById('open-all-guides').addEventListener('click',function(){openEducation(state.selectedPath)});
     document.getElementById('close-education').addEventListener('click',function(){educationDialog.close()});
-    document.getElementById('complete-briefing').addEventListener('click',function(){if(!state.selectedPath)return;state.quest.briefing=true;updateQuest();educationDialog.close()});
+    document.getElementById('complete-briefing').addEventListener('click',function(){if(!state.selectedPath)return;state.quest.briefing=true;updateQuest()});
     educationDialog.addEventListener('click',function(event){if(event.target===educationDialog)educationDialog.close()});
     document.querySelectorAll('[data-mode]').forEach(function(button){button.addEventListener('click',function(){state.mode=button.dataset.mode;document.querySelectorAll('[data-mode]').forEach(function(item){item.setAttribute('aria-pressed',item===button?'true':'false')});render()})});
     searchEl.addEventListener('input',function(){state.query=searchEl.value;render()});
     window.addEventListener('resize',function(){map.invalidateSize()});
+    document.getElementById('resume-packet').onclick=()=>openEducation(state.selectedPath);
+    document.getElementById('download-packet').onclick=downloadPacket;
+    function showHelp(){openEducation(state.selectedPath);document.getElementById('help-note').hidden=false;document.getElementById('dialog-help').scrollIntoView({block:'center'})}
+    ['header-help','footer-help','dialog-help'].forEach(id=>document.getElementById(id).onclick=showHelp);
     updateQuest();renderBriefing();
     loadMapData();
   </script>
