@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-04T21:07:43.595826+00:00",
+  "checked_at": "2026-12-05T20:49:58.690614+00:00",
   "source": "Louisville ePropertyPlus published inventory, exact property details and canonical listing pages",
   "inventory_endpoint": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedProperties",
   "source_rows": 332,
