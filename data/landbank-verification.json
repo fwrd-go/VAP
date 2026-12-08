@@ -1,27 +1,27 @@
 {
-  "checked_at": "2026-12-08T02:29:31.573155+00:00",
+  "checked_at": "2026-12-08T23:43:47.940167+00:00",
   "source": "Louisville ePropertyPlus published inventory, exact property details and canonical listing pages",
   "inventory_endpoint": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedProperties",
   "source_rows": 332,
   "unique_source_addresses": 331,
   "duplicate_source_rows": 1,
-  "published_total": 557,
+  "published_total": 550,
   "published_status_counts": {
-    "Available": 504,
+    "Available": 498,
     "Community Impact Solicitation": 3,
-    "Demo For Deed": 31,
+    "Demo For Deed": 30,
     "Approved Application": 1,
     "Save Our Structures": 15,
     "REVERT": 3
   },
   "counts": {
-    "verified": 101,
-    "pending": 228,
+    "verified": 100,
+    "pending": 229,
     "program": 2
   },
   "row_counts": {
-    "verified": 101,
-    "pending": 229,
+    "verified": 100,
+    "pending": 230,
     "program": 2
   },
   "records": {
@@ -2294,16 +2294,10 @@
       "address": "2622 W KENTUCKY ST",
       "owner": "Landbank Authority",
       "neighborhood": "PARKLAND",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "046D00960000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=046D00960000",
-      "portal_status": "Available",
-      "property_id": 1069439,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/046D00960000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=046D00960000",
-      "link_verified": true
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
     },
     "2622WMUHAMMADALIBLVD": {
       "address": "2622 W MUHAMMAD ALI BLVD",
