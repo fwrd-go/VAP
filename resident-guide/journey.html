@@ -414,7 +414,7 @@ const meaningRules=[
 [/within 1 mile/i,'The property is close to your home, business or another selected Landbank parcel.'],
 [/email and phone/i,'How someone can reach you.']
 ];
-function meaningOf(term){return meaningRules.find(([pattern])=>pattern.test(term))?.[1]||'Write down what applies to your project. Ask CTCT if you are unsure.'}
+function meaningOf(term){const exact={'Address':'The street address of the property.','Selected property':'The property you picked on the map.','Neighborhood':'The part of Louisville where the property is located.','Building area':'The size of the building, if recorded.','Lot area':'The size of the land, if recorded.','Year built':'The recorded year the building was constructed.','Listing status':'Whether the Landbank marked the property available at the last check.','Applicant or organization type':'Whether you are applying as an individual, business or organization.','Email and phone':'How someone can reach you.','Describe the new home and how it fits the lot':'Describe what you plan to build and how it will fit on the land.','If over 5,000 sq ft or saving: plan, assessment, funding, and 12-month timeline':'Larger lots or plans to save a building may need drawings, a condition assessment, proof of funding and a schedule. Confirm the rules.'};return exact[term]||meaningRules.find(([pattern])=>pattern.test(term))?.[1]||'Write down what applies to your project. Ask CTCT if you are unsure.'}
 const scoreMeanings=[
 'You intend to live in the home yourself.',
 'You have a qualifying housing-support partner. Confirm eligibility with CTCT.',
