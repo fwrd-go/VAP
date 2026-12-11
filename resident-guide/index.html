@@ -75,6 +75,7 @@
     .map-mode{display:flex;gap:6px;background:#e9efee;border-radius:11px;padding:4px;flex:none}
     .mode-button{border:0;border-radius:8px;background:transparent;padding:9px 11px;color:#49646a;font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap}
     .mode-button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,48,57,.15)}
+    .neighborhood-filter{margin:0 0 10px;border:1px solid #b8caca;border-radius:10px;background:#fff;overflow:hidden}.neighborhood-filter summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;min-height:44px;cursor:pointer;color:var(--ink);font-size:14px;font-weight:750;list-style:none}.neighborhood-filter summary::-webkit-details-marker{display:none}.neighborhood-filter summary::after{content:'▾';margin-left:auto;color:var(--teal)}.neighborhood-filter[open] summary::after{content:'▴'}.neighborhood-filter summary:focus-visible,.neighborhood-clear:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}.neighborhood-summary{color:var(--muted);font-size:12px;font-weight:600}.neighborhood-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;padding:0 12px 12px}.neighborhood-option{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid #d2dedd;border-radius:8px;padding:8px 10px;color:var(--ink);font-size:13px;cursor:pointer}.neighborhood-option:has(input:checked){border-color:var(--teal);background:#eaf4f2}.neighborhood-option input{width:17px;height:17px;margin:0;accent-color:#087f83;flex:none}.neighborhood-option .neighborhood-count{margin-left:auto;color:var(--muted);font-size:11px}.neighborhood-clear{margin:0 12px 12px;border:1px solid #b8caca;background:#fff;border-radius:8px;padding:9px 12px;min-height:44px;color:var(--ink);font:inherit;cursor:pointer}.neighborhood-clear:disabled{opacity:.5;cursor:default}@media(max-width:700px){.neighborhood-options{grid-template-columns:repeat(2,minmax(0,1fr))}.neighborhood-option{padding:8px;font-size:12px}}
     .map-stats{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;color:var(--muted);font-size:12px}
     .map-stats strong{color:var(--ink)}
     .freshness{display:flex;align-items:center;gap:7px}
@@ -222,6 +223,7 @@
         <div class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><label for="search">Search by address or neighborhood</label><input id="search" type="search" placeholder="Search an address or neighborhood" autocomplete="off"></div>
         
       </div>
+      <details class="neighborhood-filter" id="neighborhood-filter"><summary><span>Filter by neighborhood</span><span class="neighborhood-summary" id="neighborhood-summary">All neighborhoods</span></summary><div class="neighborhood-options" id="neighborhood-options" role="group" aria-label="Choose one or more neighborhoods"></div><button type="button" class="neighborhood-clear" id="neighborhood-clear" disabled>Show all neighborhoods</button></details>
       <div class="map-stats"><span id="map-count"><strong>Loading West End properties…</strong></span><span class="freshness" id="freshness"><i class="fresh-dot" aria-hidden="true"></i><span>Checking City listings…</span></span></div>
       <div class="map-layout">
         <aside class="property-panel" aria-label="Green properties marked available">
@@ -294,7 +296,7 @@
   <script>
     'use strict';
     const neighborhoodNames=['RUSSELL','SHAWNEE','PORTLAND','CHICKASAW','PARKLAND','CALIFORNIA','PARK HILL','ALGONQUIN','TAYLOR BERRY'];
-    const state={work:[],metro:[],polys:[],rows:[],audit:null,history:new Map(),awaiting:new Map(),mode:'current',query:'',selected:'',selectedPath:'',quest:{property:false,briefing:false},ready:false,historyState:'loading',auditState:'loading'};
+    const state={work:[],metro:[],polys:[],rows:[],audit:null,history:new Map(),awaiting:new Map(),mode:'current',query:'',neighborhoods:new Set(),selected:'',selectedPath:'',quest:{property:false,briefing:false},ready:false,historyState:'loading',auditState:'loading'};
     const pathCopy={
       build:{name:'Build Back Our Blocks',title:'Build homes on an empty lot',description:'For a vacant lot where you plan to build new housing. The listing and deed set the exact allowed use and deadline.',timeline:'The source guide calls for completion within 12 months',emblem:'01',checks:['Choose a vacant lot and read every document on its listing.','Decide whether the home will be owner-occupied, sold, or rented.','Prepare a budget, timeline, site plan, building plan, and proof of funds.'],notice:'The guide graphic calls for completion within 12 months. Confirm the exact deadline and any owner-occupancy or five-year transfer restriction in this property’s listing and deed.'},
       home:{name:'Homeowners First',title:'Renovate a home and live there',description:'For an existing home you will fully renovate and make your primary residence. This program is not designed for rentals.',timeline:'Plan for a 12-month renovation and 5 years of living there',emblem:'02',checks:['Plan to fully renovate the home.','Plan to live there as your primary home for five years.','Prepare a budget, timeline, proof of funds, and any required plans.'],notice:'Published rules include a 12-month renovation timeline and five years of primary-residence use. For the first 30 days of a program window, applications are limited to individual owner-occupants; read the current listing for eligibility and exceptions.'},
@@ -456,15 +458,23 @@ function downloadPacket(){makeGuide(true)}
       guideButton.addEventListener('click',function(event){event.preventDefault();L.DomEvent.stopPropagation(event);if(state.selected!==addressKey(row))resetPacket();state.selected=addressKey(row);state.quest.property=true;openEducation(state.selectedPath)});if(rowStatus(row)==='available')wrapper.append(guideButton);const help=document.createElement('button');help.className='popup-education';help.textContent=rowStatus(row)==='unknown'?'Ask CTCT about this property':'Need help? CTCT';help.onclick=function(){openEducation(state.selectedPath);document.getElementById('help-note').hidden=false;document.getElementById('dialog-help').scrollIntoView({block:'center'})};wrapper.append(help);
       return wrapper;
     }
+    const neighborhoodOptions=document.getElementById('neighborhood-options');
+    const neighborhoodClear=document.getElementById('neighborhood-clear');
+    const neighborhoodCounts=new Map();
+    neighborhoodNames.forEach(function(name){const label=document.createElement('label');label.className='neighborhood-option';const input=document.createElement('input');input.type='checkbox';input.value=name;const title=document.createElement('span');title.textContent=name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());const count=document.createElement('span');count.className='neighborhood-count';count.textContent='—';count.setAttribute('aria-hidden','true');neighborhoodCounts.set(name,count);label.append(input,title,count);neighborhoodOptions.append(label);input.addEventListener('change',function(){if(input.checked)state.neighborhoods.add(name);else state.neighborhoods.delete(name);render({preserveView:true})})});
+    neighborhoodClear.addEventListener('click',function(){state.neighborhoods.clear();neighborhoodOptions.querySelectorAll('input').forEach(input=>input.checked=false);render({preserveView:true})});
+    function updateNeighborhoodFilters(){const counts=new Map();if(state.ready){state.rows.forEach(row=>{if(rowStatus(row)==='available'){const n=String(row.neighborhood||'').trim().toUpperCase();counts.set(n,(counts.get(n)||0)+1)}});neighborhoodCounts.forEach((el,name)=>el.textContent=String(counts.get(name)||0))}const size=state.neighborhoods.size;document.getElementById('neighborhood-summary').textContent=size?size+' selected':'All neighborhoods';neighborhoodClear.disabled=!size}
     function visibleRows(){
       const query=state.query.trim().toUpperCase();
       return state.rows.filter(function(row){
         if(rowStatus(row)!=='available')return false;
+        if(state.neighborhoods.size&&!state.neighborhoods.has(String(row.neighborhood||'').trim().toUpperCase()))return false;
         if(!query)return true;
         return String(row.props.address||'').toUpperCase().includes(query)||String(row.neighborhood||'').toUpperCase().includes(query)||Object.values(row.props).some(function(value){return String(value||'').toUpperCase().includes(query)});
       });
     }
-    function render(){
+    function render({preserveView=false}={}){
+      updateNeighborhoodFilters();
       if(!state.ready)return;
       const rows=visibleRows();
       const unique=new Map();rows.forEach(function(row){const key=addressKey(row)||row.id;if(!unique.has(key))unique.set(key,row)});
@@ -476,7 +486,7 @@ function downloadPacket(){makeGuide(true)}
       if(state.audit&&state.audit.checked_at){fresh.textContent=(isFresh()?'City listings checked ':'Last checked ')+new Date(state.audit.checked_at).toLocaleString()+(isFresh()?'':' · availability not confirmed');document.querySelector('.fresh-dot').style.background=isFresh()?'#23865b':'#b1782e'}else{fresh.textContent='Could not check City listings';document.querySelector('.fresh-dot').style.background='#8b999c'}
       statusEl.textContent='Only recent listings marked available are shown in green. Other statuses are excluded. Check the official listing before you apply.';
       listEl.replaceChildren();markerLayer.clearLayers();
-      if(!grouped.length){addText(listEl,'div','no-results','No recently verified green listings match this search. Other property statuses are not shown here. Check the official portal for current listings.');return}
+      if(!grouped.length){addText(listEl,'div','no-results','No recently checked available properties match your search or neighborhood filters. Try another neighborhood or show all neighborhoods.');return}
       const fragment=document.createDocumentFragment();
       grouped.forEach(function(row){
         const key=addressKey(row),pillStatus=rowStatus(row),waiting=awaitingFor(row).length,historyCount=workFor(row).length+resolvedFor(row).length;
@@ -491,7 +501,7 @@ function downloadPacket(){makeGuide(true)}
         marker.on('click',function(){if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;updateQuest();listEl.querySelectorAll('.property-row').forEach(function(item){const selected=item.querySelector('.row-address')&&normalizeAddress(item.querySelector('.row-address').textContent)===key;item.classList.toggle('selected',!!selected);item.setAttribute('aria-selected',selected?'true':'false');if(selected)item.scrollIntoView({block:'nearest'})})});
       });
       listEl.append(fragment);
-      if(state.query){const matches=grouped.map(function(row){return [row.lat,row.lng]});if(matches.length===1)map.setView(matches[0],16,{animate:true})}
+      if(state.query&&!preserveView){const matches=grouped.map(function(row){return [row.lat,row.lng]});if(matches.length===1)map.setView(matches[0],16,{animate:true})}
     }
     function selectRow(row,open){
       const key=addressKey(row);if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;updateQuest();render();
