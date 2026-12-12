@@ -1,18 +1,18 @@
 {
-  "checked_at": "2026-12-11T06:05:54.510987+00:00",
+  "checked_at": "2026-12-12T06:04:32.967314+00:00",
   "source": "Louisville ePropertyPlus published inventory, exact property details and canonical listing pages",
   "inventory_endpoint": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedProperties",
   "source_rows": 332,
   "unique_source_addresses": 331,
   "duplicate_source_rows": 1,
-  "published_total": 550,
+  "published_total": 549,
   "published_status_counts": {
     "Available": 498,
     "Community Impact Solicitation": 3,
     "Demo For Deed": 30,
     "Approved Application": 1,
     "Save Our Structures": 15,
-    "REVERT": 3
+    "REVERT": 2
   },
   "counts": {
     "verified": 100,
