@@ -1,11 +1,11 @@
-name: Audit West End Landbank Listings
+name: Audit Metro Landbank Listings
 on:
   schedule:
-    - cron: '37 12 * * *'
+    - cron: '37 7 * * *'
   push:
     paths:
       - 'scripts/audit_landbank_listings.py'
-      - 'data/metro-landbank-west-master.csv'
+      - 'data/lba-master.csv'
   workflow_dispatch:
 permissions:
   contents: write

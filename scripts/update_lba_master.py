@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Regenerate both master CSVs from the VAP source used by the live maps."""
+"""Regenerate Metro LBA and West End master CSVs from the citywide map source."""
 import csv
 import json
 import re
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-html = (root / "west-end-map.html").read_text(encoding="utf-8")
+html = (root / "citywide-base.html").read_text(encoding="utf-8")
 
 def dataset(name):
     match = re.search(r"const " + re.escape(name) + r" = (\{.*?\});\s*\n", html, re.S)
@@ -49,7 +49,7 @@ for f in features:
                neighborhood=hood or p.get("neighborhood", ""), zoning=p.get("zone", ""),
                parcel_type=p.get("parcel_type", ""), latitude=xy[1], longitude=xy[0],
                link_label="VIEW Property", property_link=portal, link_type="portal_search",
-               source_snapshot="2026 VAP source snapshot")
+               source_snapshot="2026 Citywide Metro map snapshot")
     if p.get("owner") == "Landbank Authority":
         lba.append(row)
     if hood:
@@ -64,6 +64,6 @@ def write(path, rows):
 
 write("data/lba-master.csv", lba)
 write("data/metro-landbank-west-master.csv", west)
-print(f"LBA citywide: {len(lba)}; West End combined: {len(west)}")
+print(f"Metro LBA: {len(lba)}; West End combined: {len(west)}")
 if len(lba) < 200 or len(west) < 250:
     raise SystemExit("Unexpectedly low source counts; review before committing")

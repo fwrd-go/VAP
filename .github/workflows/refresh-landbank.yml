@@ -1,11 +1,11 @@
-name: Refresh Landbank master CSVs
+name: Refresh Metro Landbank master CSVs
 on:
   schedule:
-    - cron: '17 11 * * *'
+    - cron: '17 6 * * *'
   workflow_dispatch:
   push:
     paths:
-      - 'west-end-map.html'
+      - 'citywide-base.html'
       - 'scripts/update_lba_master.py'
 permissions:
   contents: write

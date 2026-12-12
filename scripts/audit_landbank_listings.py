@@ -14,7 +14,7 @@ def norm(value):
     return re.sub('[^A-Z0-9]', '', value)
 def get(url, params=None):
     if params: url += '?' + urllib.parse.urlencode(params)
-    request = urllib.request.Request(url, headers={'User-Agent':'VAP-West-Listing-Audit/2.0','Accept':'application/json,text/html'})
+    request = urllib.request.Request(url, headers={'User-Agent':'VAP-Metro-Listing-Audit/3.0','Accept':'application/json,text/html'})
     with urllib.request.urlopen(request, timeout=30) as response:
         return response.read().decode('utf-8'), response.geturl()
 def published():
@@ -64,7 +64,7 @@ def verify(pair):
     return key, item
 
 def main():
-    sources = list(csv.DictReader((ROOT/'data/metro-landbank-west-master.csv').open(newline='',encoding='utf-8')))
+    sources = list(csv.DictReader((ROOT/'data/lba-master.csv').open(newline='',encoding='utf-8')))
     rows = published()
     index = defaultdict(list)
     for row in rows: index[norm(row['propertyAddress1'])].append(row)
