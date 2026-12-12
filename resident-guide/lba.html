@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#143846">
+  <title>Louisville Property Guide</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root{--ink:#193944;--muted:#526b73;--navy:#143846;--teal:#087f83;--teal-light:#e8f4f2;--paper:#f6f8f7;--line:#d5e0df;--white:#fff;--green:#23865b;--grey:#77868a;--gold:#a66a12;--shadow:0 8px 24px rgba(19,51,62,.08)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input{font:inherit}
+    button,a{touch-action:manipulation}
+    a{color:#006c70}
+    .site-header{background:var(--navy);color:#fff;padding:18px max(20px,calc((100vw - 1440px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .brand-mark{height:38px;width:38px;border:2px solid #87cfca;border-radius:50%;display:grid;place-items:center;color:#a8e0dc;font-weight:800;font-size:18px;flex:none}
+    .brand-name{font-weight:750;letter-spacing:.01em;font-size:16px}
+    .brand-kicker{font-size:12px;color:#c0d4d7;margin-top:1px}
+    .header-link{color:#d8efed;text-decoration:none;font-weight:650;font-size:14px;white-space:nowrap}
+    main{max-width:1440px;margin:0 auto;padding:24px 24px 44px}
+    .intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-bottom:20px}
+    h1{font-size:clamp(27px,3vw,38px);line-height:1.08;letter-spacing:-.03em;margin:0 0 8px;color:#163642}
+    .intro p{color:var(--muted);margin:0;max-width:780px}
+    .policy-warning{border-left:4px solid #b66e12;background:#fff4e4;border-radius:8px;padding:12px 14px;margin:0 0 16px;color:#573c19;font-size:14px}.policy-warning strong{display:block;color:#513814;margin-bottom:3px}.policy-warning p{margin:0;max-width:none;color:inherit;font-size:13px}.policy-warning a{color:#604414;font-weight:750}.briefing-grid .program-warning{grid-column:1/-1;margin:0}
+    .intro-note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--muted);font-size:13px;max-width:270px;box-shadow:var(--shadow)}
+    .intro-note strong{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+    .step-label{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#46666c;margin:0 0 10px}
+    .path-question-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .guide-index-button{border:0;background:transparent;color:#08767a;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0}
+    .paths{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:18px;box-shadow:var(--shadow)}
+    .path-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+    .path-card{position:relative;display:flex;align-items:flex-start;gap:11px;text-align:left;background:#fff;border:1px solid #cbd8d8;border-radius:12px;padding:13px 12px;min-height:96px;color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+    .path-card:hover{border-color:#4b9998;background:#f8fcfb}
+    .path-card[aria-pressed="true"]{background:var(--teal-light);border:2px solid var(--teal);padding:12px 11px;box-shadow:inset 0 0 0 1px rgba(8,127,131,.08)}
+    .path-number{height:28px;width:28px;border-radius:50%;background:#edf2f1;color:#35555c;display:grid;place-items:center;font-weight:800;flex:none}
+    .path-card[aria-pressed="true"] .path-number{background:var(--teal);color:#fff}
+    .path-title{display:block;font-weight:750;font-size:14px;line-height:1.25;margin:1px 0 4px}
+    .path-short{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+    .path-start{display:block;color:#08767a;font-size:11px;font-weight:800;margin-top:8px}
+    .quest-card{margin-top:14px;padding:14px 15px 13px;border:1px solid #d6e3e0;border-radius:12px;background:linear-gradient(105deg,#f1f8f6,#fbfdfc)}
+    .quest-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .quest-kicker{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:850;color:#08767a}
+    .quest-title{font-size:15px;font-weight:780;margin:2px 0 0}
+    .quest-badge{border-radius:99px;background:#e4edeb;color:#52696d;font-size:11px;font-weight:800;padding:6px 9px;white-space:nowrap}
+    .quest-badge.complete{background:#dff1e7;color:#1e6948}
+    .quest-track{height:7px;background:#dce7e4;border-radius:99px;margin:12px 0 10px;overflow:hidden}
+    .quest-fill{height:100%;width:0;background:linear-gradient(90deg,#078588,#45a773);border-radius:99px;transition:width .25s ease}
+    .quest-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;list-style:none;margin:0;padding:0}
+    .quest-step{display:flex;align-items:center;gap:7px;color:#65787c;font-size:11px;font-weight:650}
+    .quest-step-mark{width:20px;height:20px;border:1px solid #b8c9c6;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:850;flex:none;background:#fff}
+    .quest-step.done{color:#1d6457}
+    .quest-step.done .quest-step-mark{background:#087f83;color:#fff;border-color:#087f83}
+    .quest-hint{font-size:11px;color:#63767a;margin:8px 0 0}
+    .path-info{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:16px;margin-top:14px;padding:15px 16px;background:#f7faf9;border-radius:12px;border:1px solid #e0e9e7}
+    .path-info h2{font-size:18px;line-height:1.25;margin:0 0 4px}
+    .path-info p{margin:0;color:var(--muted);font-size:14px}
+    .path-info .program-name{color:#08767a;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+    .prep{border-left:3px solid #86bebb;padding-left:13px}
+    .prep strong{font-size:13px;display:block;margin-bottom:4px}
+    .prep p{font-size:13px}
+    .portal-link{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:13px;font-weight:750;text-decoration:none}
+    .portal-link:hover{text-decoration:underline}
+    .map-tools{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0 10px}
+    .map-heading{min-width:180px}
+    .map-heading h2{font-size:21px;margin:0;letter-spacing:-.02em}
+    .map-heading p{font-size:12px;color:var(--muted);margin:2px 0 0}
+    .search-box{position:relative;flex:1;max-width:460px}
+    .search-box label{position:absolute;left:-10000px}
+    .search-box input{width:100%;height:46px;border:1px solid #b8caca;border-radius:10px;padding:0 14px 0 42px;background:#fff;color:var(--ink);outline:none}
+    .search-box input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,127,131,.15)}
+    .search-icon{position:absolute;left:14px;top:11px;color:#52727a;font-size:18px;pointer-events:none}
+    .map-mode{display:flex;gap:6px;background:#e9efee;border-radius:11px;padding:4px;flex:none}
+    .mode-button{border:0;border-radius:8px;background:transparent;padding:9px 11px;color:#49646a;font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap}
+    .mode-button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,48,57,.15)}
+    .neighborhood-filter{margin:0 0 10px;border:1px solid #b8caca;border-radius:10px;background:#fff;overflow:hidden}.neighborhood-filter summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;min-height:44px;cursor:pointer;color:var(--ink);font-size:14px;font-weight:750;list-style:none}.neighborhood-filter summary::-webkit-details-marker{display:none}.neighborhood-filter summary::after{content:'▾';margin-left:auto;color:var(--teal)}.neighborhood-filter[open] summary::after{content:'▴'}.neighborhood-filter summary:focus-visible,.neighborhood-clear:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}.neighborhood-summary{color:var(--muted);font-size:12px;font-weight:600}.neighborhood-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;padding:0 12px 12px}.neighborhood-option{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid #d2dedd;border-radius:8px;padding:8px 10px;color:var(--ink);font-size:13px;cursor:pointer}.neighborhood-option:has(input:checked){border-color:var(--teal);background:#eaf4f2}.neighborhood-option input{width:17px;height:17px;margin:0;accent-color:#087f83;flex:none}.neighborhood-option .neighborhood-count{margin-left:auto;color:var(--muted);font-size:11px}.neighborhood-clear{margin:0 12px 12px;border:1px solid #b8caca;background:#fff;border-radius:8px;padding:9px 12px;min-height:44px;color:var(--ink);font:inherit;cursor:pointer}.neighborhood-clear:disabled{opacity:.5;cursor:default}@media(max-width:700px){.neighborhood-options{grid-template-columns:repeat(2,minmax(0,1fr))}.neighborhood-option{padding:8px;font-size:12px}}
+    .map-stats{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px;color:var(--muted);font-size:12px}
+    .map-stats strong{color:var(--ink)}
+    .freshness{display:flex;align-items:center;gap:7px}
+    .fresh-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+    .map-layout{display:grid;grid-template-columns:minmax(280px,350px) minmax(0,1fr);min-height:570px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+    .property-panel{display:flex;flex-direction:column;min-height:570px;border-right:1px solid var(--line);background:#fff}
+    .panel-head{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .panel-head strong{font-size:14px}
+    .panel-head span{color:var(--muted);font-size:12px}
+    .property-list{overflow:auto;max-height:calc(78vh - 52px);min-height:500px}
+    .property-row{width:100%;border:0;border-bottom:1px solid #e6eceb;background:#fff;color:var(--ink);text-align:left;padding:12px 14px;cursor:pointer;display:block}
+    .property-row:hover,.property-row:focus-visible{background:#f5faf9;outline:none}
+    .property-row.selected{background:#eaf5f3;box-shadow:inset 4px 0 var(--teal)}
+    .row-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .row-address{font-size:14px;font-weight:750;line-height:1.25}
+    .row-neighborhood{font-size:12px;color:var(--muted);margin-top:3px}
+    .status-pill{font-size:10px;font-weight:750;line-height:1.2;padding:4px 7px;border-radius:99px;background:#eef1f1;color:#475b60;white-space:nowrap;flex:none}
+    .status-pill.available{background:#e7f4ed;color:#1b6a47}
+    .status-pill.program{background:#e6f2f2;color:#116b70}
+    .status-pill.approved{background:#fbf2e2;color:#875916}
+    .row-counts{font-size:11px;color:#536a71;margin-top:7px}
+    .no-results{padding:22px 16px;color:var(--muted);font-size:14px}
+    #map{min-height:570px;height:78vh;max-height:820px;background:#e5ebea}
+    .map-canvas{position:relative;min-width:0}
+    .map-legend{position:absolute;z-index:500;left:14px;bottom:15px;background:rgba(255,255,255,.96);border:1px solid #d1dcdb;border-radius:10px;padding:8px 10px;box-shadow:0 2px 10px rgba(25,50,56,.13);display:flex;gap:11px;flex-wrap:wrap;font-size:11px;color:#3b565d;max-width:calc(100% - 28px)}
+    .legend-item{display:flex;align-items:center;gap:5px;white-space:nowrap}
+    .legend-dot{width:9px;height:9px;border-radius:50%;border:1px solid #29454d;display:inline-block;flex:none}
+    .legend-dot.available{background:#23865b}.legend-dot.program{background:#0b8790}.legend-dot.other{background:#8b999c}
+    .map-message{padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+    .education{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:19px}
+    .education-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px}
+    .education-card h2{font-size:17px;margin:0 0 8px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .step{font-size:13px;color:var(--muted)}
+    .step strong{display:block;color:var(--ink);font-size:13px;margin-bottom:3px}
+    .education-card p{font-size:13px;color:var(--muted);margin:0}
+    .education-card a{font-weight:700}
+    footer{max-width:1440px;margin:0 auto;padding:0 24px 24px;color:#5b7076;font-size:12px}
+    footer p{margin:4px 0}
+    .leaflet-popup-content-wrapper{border-radius:12px}
+    .leaflet-popup-content{margin:14px 15px;line-height:1.4;max-height:60vh;overflow:auto;min-width:230px}
+    .popup-address{display:block;font-size:16px;line-height:1.25;margin:0 20px 3px 0}
+    .popup-area{font-size:12px;color:var(--muted);margin-bottom:9px}
+    .popup-status{font-size:13px;font-weight:750;padding:8px 9px;border-radius:7px;background:#f0f3f3;margin:0 0 7px}
+    .popup-status.available{background:#e8f4ec;color:#205e42}.popup-status.program{background:#e8f3f3;color:#12666b}.popup-status.approved{background:#fbf3e5;color:#78531c}
+    .popup-note{font-size:12px;color:var(--muted);margin:6px 0}
+    .popup-link{display:inline-block;font-size:13px;font-weight:750;margin:3px 0 8px}
+    .popup-counts{font-size:13px;font-weight:750;background:#eef6f6;border-left:3px solid #087f83;padding:8px 9px;border-radius:5px;margin:7px 0}
+    .popup-education{display:inline-flex;align-items:center;gap:6px;border:1px solid #91bcb8;background:#f1f8f6;color:#075f64;border-radius:7px;padding:7px 9px;font-size:12px;font-weight:800;cursor:pointer;margin-top:8px}
+    .popup-education:hover{background:#e3f2ef}
+    .popup-details{border-top:1px solid #dce5e3;margin-top:8px;padding-top:7px}
+    .popup-details summary{cursor:pointer;font-size:13px;color:#165e65;font-weight:750;list-style:none;display:flex;align-items:center;gap:7px}
+    .popup-details summary::-webkit-details-marker{display:none}
+    .popup-details summary:before{content:"›";font-size:20px;line-height:12px;transition:transform .12s}
+    .popup-details[open] summary:before{transform:rotate(90deg)}
+    .history-record{border-top:1px solid #e2e9e8;padding:7px 0;font-size:12px}
+    .history-record strong{display:block;color:#29464d}
+    .history-list{max-height:220px;overflow:auto;margin-top:5px;padding-right:5px}
+    .education-dialog{width:min(780px,calc(100vw - 28px));max-width:none;max-height:min(88vh,900px);padding:0;border:0;border-radius:18px;box-shadow:0 28px 90px rgba(9,32,39,.3);color:var(--ink);overflow:hidden}
+    .education-dialog::backdrop{background:rgba(12,37,44,.62);backdrop-filter:blur(3px)}
+    .dialog-frame{max-height:min(88vh,900px);overflow:auto;background:#f8fbfa}
+    .dialog-top{position:relative;background:var(--navy);color:#fff;padding:23px 26px 20px}
+    .dialog-top .quest-kicker{color:#a4dcd6}
+    .dialog-close{position:absolute;right:14px;top:12px;width:38px;height:38px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:transparent;color:#fff;font-size:23px;line-height:1;cursor:pointer}
+    .dialog-close:hover{background:rgba(255,255,255,.12)}
+    .briefing-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-right:35px}
+    .briefing-heading h2{font-size:clamp(23px,4vw,32px);line-height:1.12;margin:7px 0 7px;letter-spacing:-.03em}
+    .briefing-heading p{font-size:14px;color:#d6e8e8;margin:0;max-width:580px}
+    .briefing-emblem{width:54px;height:54px;display:grid;place-items:center;border-radius:16px;background:#e3f2ef;color:#0b676b;font-weight:900;font-size:23px;flex:none}
+    .dialog-body{padding:18px 24px 20px}
+    .route-switcher-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:850;color:#526b73;margin:0 0 8px}
+    .route-switcher{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:16px}
+    .route-tab{min-height:44px;text-align:left;border:1px solid #cad8d6;border-radius:9px;background:#fff;color:#39555c;padding:8px;font-size:11px;font-weight:750;cursor:pointer}
+    .route-tab[aria-pressed="true"]{border:2px solid var(--teal);padding:7px;background:#eaf5f3;color:#075f64}
+    .briefing-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .briefing-card{padding:14px;border:1px solid #d8e4e1;border-radius:12px;background:#fff}
+    .briefing-card h3{font-size:14px;margin:0 0 6px}
+    .briefing-card p{font-size:13px;color:var(--muted);margin:0}
+    .timeline-chip{display:inline-flex;margin-top:9px;border-radius:99px;padding:5px 8px;background:#eef4f2;color:#42625f;font-size:11px;font-weight:800}
+    .briefing-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px}
+    .briefing-list li{display:flex;gap:8px;color:#536b71;font-size:12px;line-height:1.4}
+    .briefing-list li:before{content:"✓";color:#087f83;font-weight:900;flex:none}
+    .application-pack{margin-top:12px;background:#eaf4f2;border-left:4px solid #168589;border-radius:9px;padding:13px 14px}
+    .application-pack h3{font-size:14px;margin:0 0 4px}
+    .application-pack p{font-size:12px;color:#496267;margin:0}
+    .application-pack p+p{margin-top:5px}
+    .dialog-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px;padding-top:13px;border-top:1px solid #dce6e4}
+    .dialog-progress-copy{font-size:11px;color:#526b73}
+    .dialog-progress-copy strong{display:block;color:var(--ink);font-size:12px;margin-bottom:2px}
+    .dialog-buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .dialog-button{border:1px solid #9bbfbb;border-radius:8px;padding:9px 11px;background:#fff;color:#145b60;font-size:12px;font-weight:800;cursor:pointer;text-decoration:none}
+    .dialog-button.primary{background:#087f83;border-color:#087f83;color:#fff}
+    .dialog-button.primary:hover{background:#066d71}
+    .dialog-button:disabled{background:#e6f2ec;border-color:#bad8c7;color:#286346;cursor:default}
+    .dialog-intro{color:var(--muted);font-size:14px;margin:0 0 12px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:980px){main{padding:20px 18px 34px}.intro{grid-template-columns:1fr}.intro-note{max-width:none}.path-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.map-layout{grid-template-columns:minmax(245px,310px) minmax(0,1fr)}.education{grid-template-columns:1fr}}
+    @media(max-width:900px){.map-layout{display:flex;flex-direction:column-reverse;min-height:0}.property-panel{min-height:0;border-right:0}.property-list{min-height:160px;max-height:34vh}.map-canvas{height:58vh;min-height:380px}#map{height:100%;min-height:380px;max-height:none}}
+    @media(max-width:700px){.site-header{padding:13px 16px;flex-wrap:wrap}.header-link{font-size:12px;margin-left:50px}main{padding:18px 12px 28px}.intro{margin-bottom:15px}.intro-note{padding:9px 11px}.paths{padding:13px;margin-bottom:14px}.path-question-row{align-items:flex-start;flex-wrap:wrap;gap:2px}.step-label{margin-bottom:5px}.path-grid{grid-template-columns:1fr 1fr;gap:8px}.path-card{min-height:88px;padding:10px 9px;gap:8px}.path-card[aria-pressed="true"]{padding:9px 8px}.path-title{font-size:13px}.path-short{font-size:11px}.quest-card{padding:12px}.quest-heading{align-items:flex-start;flex-wrap:wrap}.quest-badge{margin-left:auto}.quest-steps{gap:5px}.quest-step{font-size:10px;align-items:flex-start}.quest-step-mark{width:18px;height:18px}.map-tools{align-items:stretch;flex-direction:column;gap:9px}.map-heading{display:flex;align-items:baseline;justify-content:space-between}.map-heading h2{font-size:19px}.search-box{max-width:none}.map-mode{align-self:flex-start;max-width:100%}.mode-button{font-size:11px;padding:8px 9px}.map-stats{align-items:flex-start;flex-direction:column;gap:3px}.map-layout{display:flex;flex-direction:column-reverse;min-height:0}.property-panel{min-height:0;border-right:0}.property-list{min-height:170px;max-height:30vh}.map-canvas{height:54vh;min-height:350px}#map{height:100%;min-height:350px;max-height:none}.map-legend{left:8px;bottom:8px;padding:6px 7px;gap:7px;font-size:10px}.panel-head{padding:10px 12px}.property-row{padding:10px 12px}.education{margin-top:14px}.steps{grid-template-columns:1fr;gap:10px}.education-card{padding:13px}footer{padding:0 12px 18px}.education-dialog{width:calc(100vw - 16px);max-height:94vh;border-radius:14px}.dialog-frame{max-height:94vh}.dialog-top{padding:20px 17px 17px}.dialog-body{padding:14px}.briefing-emblem{width:42px;height:42px;border-radius:12px;font-size:19px}.route-switcher{grid-template-columns:repeat(2,1fr)}.route-tab{min-height:39px}.briefing-grid{grid-template-columns:1fr}.dialog-actions{align-items:flex-start;flex-direction:column}.dialog-buttons{justify-content:flex-start}.dialog-button{padding:9px 10px}}
+    @media(max-width:380px){.site-header{align-items:flex-start}.header-link{margin-left:50px}.path-grid{grid-template-columns:1fr}.path-card{min-height:0}.brand-name{font-size:14px}.brand-kicker{font-size:11px}.path-short{font-size:12px}.quest-steps{grid-template-columns:1fr}.quest-step{align-items:center}.map-mode{width:100%}.mode-button{flex:1;white-space:normal}.briefing-heading{padding-right:30px}.dialog-buttons{width:100%}.dialog-button{flex:1;text-align:center}}
+  [hidden]{display:none!important}.application-pack label{display:flex;gap:9px;align-items:flex-start;margin:10px 0;font-size:14px}.application-pack input{width:20px;height:20px;flex:none}.application-pack button{margin-top:10px}.application-pack #apply-stage{margin-top:14px;padding-top:12px;border-top:1px solid #9bbfbb}.quest-card #resume-packet{margin-top:12px}.education-dialog .dialog-frame{display:flex;flex-direction:column;overflow:hidden;max-height:88dvh}.dialog-top{flex:none;padding:15px 20px}.briefing-heading p{display:none}.wizard-track{display:flex;flex:none;background:#fff;padding:12px 8px;border-bottom:1px solid var(--line)}.wizard-track button{flex:1;position:relative;border:0;background:none;color:#526b73;font-size:12px;font-weight:700;display:grid;justify-items:center;gap:5px;cursor:pointer}.wizard-track button:before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:#d5dfdf}.wizard-track button:first-child:before{display:none}.wizard-track button span{position:relative;z-index:1;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;background:#e4eceb;color:#526b73}.wizard-track button.active span,.wizard-track button.done span{background:#087f83;color:white}.wizard-track button.done:before,.wizard-track button.active:before{background:#087f83}.dialog-body{overflow:auto;min-height:0}.dialog-actions{position:sticky;bottom:0;background:#f8fbfa;padding:12px 0;z-index:2}.dialog-buttons{width:100%;justify-content:space-between}.dialog-buttons button{min-height:44px}.dialog-buttons .primary{flex:1}.wizard-track button:disabled{cursor:default}.dialog-body [data-stage]{min-height:120px}@media(max-width:700px){.education-dialog .dialog-frame{max-height:90dvh}.dialog-top{padding:12px 16px}.briefing-heading h2{font-size:22px}.dialog-actions{gap:5px}.dialog-progress-copy{display:none}}.inline-application{margin:16px 0;padding:16px;background:#fff;border:1px solid #cadbd8;border-radius:12px}.inline-application h3{font-size:18px;margin:0 0 6px}.inline-application h4{font-size:15px;margin:18px 0 5px}.app-note{font-size:13px;color:#526b73;margin:6px 0 12px}.application-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.application-fields label{display:block;font-size:13px;font-weight:700}.application-fields input,.application-fields textarea,.application-fields select{display:block;width:100%;padding:10px;border:1px solid #b7cac8;border-radius:8px;background:white;font:inherit;color:#183d40}.application-fields textarea{min-height:84px;resize:vertical}.score-item{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;border-top:1px solid #e1e9e7;padding:9px 0;font-size:13px}.score-item .points{font-weight:800;color:#145f50;white-space:nowrap}.score-item label{font-weight:500;display:flex;align-items:center;gap:5px;white-space:nowrap}.score-total{padding:11px;background:#e6f3ed;border-radius:8px;font-size:15px;font-weight:800;color:#155c41}.app-links{font-size:13px;margin:12px 0 0}.app-links a{font-weight:750}.budget-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.application-pack label{display:block;font-size:13px;font-weight:700;margin:8px 0}.budget-grid input,.application-pack textarea,.application-pack select,.application-pack input[type=text]{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #b7cac8;border-radius:8px;background:white;color:#183d40;font:inherit}.budget-total{display:grid;gap:5px;background:#eaf5f3;padding:16px;border-radius:12px;margin:14px 0}.budget-total strong{font-size:28px;color:#087f83}#property-facts{white-space:pre-line;font-size:13px;line-height:1.7}@media(max-width:600px){.application-fields{grid-template-columns:1fr}.score-item{grid-template-columns:minmax(0,1fr) auto;gap:5px}.score-item>span:first-child{grid-column:1/-1}.score-item label{justify-self:end}}\n</style><style>
+:root{--ink:#203e34;--muted:#53675d;--navy:#23483d;--teal:#286a56;--paper:#f6f5ee;--line:#dbe2d4;--teal-light:#edf4e9}
+[hidden]{display:none!important}.site-header{background:#23483d}main{max-width:1350px;padding:24px 22px 36px}.j-intro{margin-bottom:22px}.j-intro h1{font-size:clamp(30px,4vw,44px);color:#203e34}.j-intro p{margin:0;color:var(--muted)}.j-layout{display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr);gap:22px;align-items:start}.j-nav{background:#eaeedf;border:1px solid #d9e1d0;border-radius:18px;padding:15px;position:sticky;top:12px;min-width:0}.j-nav h2{font-size:15px;margin:0}.j-nav>p{font-size:12px;color:var(--muted);margin:3px 0 8px}.j-road{position:relative;display:grid;grid-template-rows:repeat(6,58px)}.j-road svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.j-stop{position:relative;display:flex;align-items:center;gap:8px;width:100%;height:58px;padding:0 8px;border:0;background:transparent;color:#294539;text-align:left;cursor:pointer;min-width:0}.j-stop:nth-of-type(even){flex-direction:row-reverse;text-align:right}.j-stop:disabled{color:#69786b;cursor:default}.j-pin{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:2px solid #789184;border-radius:50%;background:#f7f7f1;font-size:15px;font-weight:850}.j-stop.done .j-pin{background:#286a56;border-color:#286a56;color:white}.j-stop.active .j-pin{background:#23483d;border-color:#23483d;color:white;box-shadow:0 0 0 4px #c7ddc8}.j-stop[data-go="2"] .j-pin{background:#efd49b;border-color:#b38336;color:#463b23}.j-stop[data-go="2"].done .j-pin{background:#286a56;color:#fff;border-color:#286a56}.j-stop-copy{background:#eaeedf;padding:3px 5px;border-radius:5px;min-width:0}.j-stop-copy strong{display:block;font-size:14px;line-height:1.2}.j-stop-copy small{display:block;font-size:10px;margin-top:3px;color:#627465;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.j-work{min-width:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,28px);box-shadow:var(--shadow);scroll-margin-top:10px}.j-kicker{font-size:11px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#39735e;margin:0 0 7px}.j-heading{font-size:clamp(24px,3vw,32px);line-height:1.13;letter-spacing:-.03em;margin:0 0 8px}.j-lede{color:var(--muted);margin:0 0 18px}.j-actions{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:16px;margin-top:22px}.j-button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 16px;border:1px solid #c5d2c4;border-radius:9px;background:#fff;color:#23483d;font:inherit;font-weight:750;font-size:14px;text-decoration:none;cursor:pointer}.j-button.primary{background:#23483d;border-color:#23483d;color:#fff}.j-button:disabled{opacity:.45;cursor:default}.j-button:focus-visible,.j-stop:focus-visible{outline:3px solid #8eb4a1;outline-offset:2px}.j-work .paths{border:0;padding:0;margin:0;box-shadow:none}.j-work .path-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.j-work .path-card{min-height:90px}.j-work .path-title{font-size:16px}.j-work .path-question-row,.j-work .path-number,.j-work .path-start,.j-work .quest-card,.j-work .route-switcher,.j-work .route-switcher-label{display:none}.j-more{border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:0 13px;overflow:hidden}.j-more summary{font-size:14px;font-weight:750;min-height:46px;display:flex;align-items:center;cursor:pointer;list-style:none;gap:8px}.j-more summary::-webkit-details-marker{display:none}.j-more summary:before{content:'+';font-size:20px;color:#39735e}.j-more[open] summary:before{content:'−'}.j-more-body{padding-bottom:14px}.j-work .map-tools{margin-top:0}.j-work .map-heading{display:none}.j-work .search-box{max-width:none}.j-work .map-layout{grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr);min-height:460px}.j-work .property-panel{min-height:460px}.j-work #map{height:460px;min-height:460px}.j-work .map-canvas{min-width:0}.j-work .row-counts{display:none}.j-selected{margin-top:10px;background:#edf4e9;padding:12px;border-radius:9px;font-size:14px;font-weight:750;overflow-wrap:anywhere}.j-support{background:#f8f1df;border:1px solid #e6d7b6;border-radius:14px;padding:17px}.j-support h3{margin:0 0 8px;font-size:20px}.j-support p{margin:0 0 12px;color:#554d36}.j-support .j-button{margin:4px 4px 0 0}.j-work .application-pack,.j-work .inline-application{border:0;background:transparent;padding:0;margin:10px 0}.j-work .application-pack h3{font-size:17px}.j-work #property-facts{white-space:pre-line;font-size:13px}.j-work #download-packet{min-height:48px;background:#23483d;color:white}.j-work #download-packet:disabled{opacity:.45}.j-work #apply-stage .dialog-button{display:block;width:fit-content;margin:8px 0}.j-help{border:0;border-radius:15px;width:min(480px,calc(100vw - 24px));padding:22px;color:#203e34}.j-help::backdrop{background:#1d352e99}.j-help h2{margin:0 0 8px}
+@media(max-width:900px){.j-layout{grid-template-columns:1fr;gap:14px}.j-nav{position:static;max-width:480px;width:100%;justify-self:center}.j-work .map-layout{display:flex;flex-direction:column-reverse;min-height:0}.j-work .property-panel{min-height:0}.j-work .map-canvas{height:48vh;min-height:320px}.j-work #map{height:100%;min-height:320px}.j-work .property-list{max-height:32vh;min-height:100px}}
+@media(max-width:540px){main{padding:17px 12px 25px}.j-intro{margin-bottom:13px}.j-work{padding:15px}.j-work .path-grid,.j-work .budget-grid,.j-work .application-fields,.j-work .briefing-grid{grid-template-columns:1fr}.j-work .path-card{min-height:68px}.j-button{padding:10px 12px}.j-stop-copy strong{font-size:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<style>
+/* Same readable scale throughout the first-step disclosure and all native form controls. */
+.j-work [data-panel="0"] .path-title,.j-work [data-panel="0"] .path-short,.j-work [data-panel="0"] .j-more summary,.j-work [data-panel="0"] .briefing-card h3,.j-work [data-panel="0"] .briefing-card p,.j-work [data-panel="0"] .briefing-list,.j-work [data-panel="0"] .briefing-list li,.j-work [data-panel="0"] .timeline-chip,.j-work [data-panel="0"] .program-warning strong,.j-work [data-panel="0"] .program-warning p,.j-work [data-panel="0"] .application-pack h3,.j-work [data-panel="0"] .application-pack p,.j-work [data-panel="0"] .dialog-button,.j-work select,.j-work select option,.j-work input,.j-work textarea{font-size:16px!important;line-height:1.45}
+.j-work [data-panel="0"] .briefing-card h3,.j-work [data-panel="0"] .path-title,.j-work [data-panel="0"] .application-pack h3{font-weight:750}
+.j-work [data-panel="0"] .path-short{font-weight:400;margin-top:6px}.j-work [data-panel="0"] .timeline-chip{border-radius:7px;white-space:normal}.j-work [data-panel="0"] .path-card{height:auto;min-height:94px}.j-work [data-panel="0"] .briefing-list li{padding-bottom:4px}.j-work .neighborhood-option,.j-work .neighborhood-filter summary{font-size:16px}.j-work .neighborhood-count,.j-work .neighborhood-summary{font-size:14px}.j-sample{margin:0 0 16px;padding:12px;border:1px solid #b4c9b6;border-radius:10px;background:#f3f7ee;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+<style>
+.j-work [data-panel="3"]>.j-more{border:1px solid #c1d0c1;border-radius:12px;margin:0 0 14px;padding:0;background:white;overflow:hidden}
+.j-work [data-panel="3"]>.j-more>summary{font-size:16px!important;line-height:1.35;font-weight:800;min-height:58px;padding:15px 14px;gap:11px;background:#e7efe3;color:#23483d;border:0}
+.j-work [data-panel="3"]>.j-more[open]>summary{background:#23483d;color:white}.j-work [data-panel="3"]>.j-more>summary:before{font-size:20px;color:inherit;flex:none}
+.j-work [data-panel="3"]>.j-more>.j-more-body{padding:14px;font-size:14px;line-height:1.5}.j-work [data-panel="3"] .j-more-body>h3:first-child,.j-work [data-panel="3"] .j-more-body>h4:first-child,.j-work [data-panel="3"] .inline-application>h3:first-child{display:none}
+.j-work [data-panel="3"] .j-more-body p,.j-work [data-panel="3"] .j-more-body label,.j-work [data-panel="3"] .j-more-body .app-note{font-size:14px;line-height:1.5}
+.j-work [data-panel="3"] .j-more-body p{margin:0 0 12px}.j-work [data-panel="3"] .budget-grid{gap:12px}.j-work [data-panel="3"] .budget-grid input{min-width:0;width:100%}
+.j-work [data-panel="3"] #property-facts{white-space:normal;font-size:14px;line-height:1.4}.j-facts{margin:0;display:grid;gap:0}.j-fact{display:grid;grid-template-columns:minmax(110px,.85fr) minmax(0,1.15fr);gap:10px;padding:9px 0;border-bottom:1px solid #e4eae2;align-items:start}.j-fact:last-child{border-bottom:0}.j-fact dt{font-weight:700;color:#53675d}.j-fact dd{margin:0;font-weight:650;overflow-wrap:anywhere}.j-fact.j-lien{background:#edf4e9;padding:12px;border:0;border-radius:8px;margin:6px 0}.j-fact.j-lien.has-pending{background:#f8f1df}.j-facts-note{font-size:12px!important;color:var(--muted);margin:12px 0 6px!important}.j-facts-link{font-size:14px;font-weight:750;display:inline-block;margin-top:8px}
+.j-work .row-counts{display:block;font-size:12px;font-weight:700;color:#35594a;margin-top:6px}.j-work .row-counts.has-pending{color:#75521d}
+@media(max-width:540px){.j-work [data-panel="3"]>.j-more>summary{font-size:16px!important;padding:13px 11px}.j-work [data-panel="3"]>.j-more>.j-more-body{padding:12px}.j-fact{grid-template-columns:minmax(100px,.9fr) minmax(0,1.1fr);gap:9px}}
+</style><style>#zip-search-status{display:block;font-size:12px;color:#53675d;margin-top:5px}#zip-search-status:empty{display:none}.j-work .search-box input{width:100%;min-width:0;font-size:16px!important}</style><style>
+.property-tallies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0 12px}.property-tally{min-width:0;border:1px solid #d9e6dc;border-radius:8px;padding:8px 4px;background:#f2f6ef;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}.property-tally .tally-number{font-size:22px;line-height:1.12;color:#23483d;font-weight:800;font-variant-numeric:tabular-nums}.property-tally .tally-label{font-size:10px;line-height:1.25;font-weight:650;color:#40584b;margin-top:4px;overflow-wrap:normal}.property-tally.pending{background:#f8f1df;border-color:#dbc692}.property-tally.pending .tally-number{color:#775019}.property-tallies.compact{margin:7px 0 0;gap:4px}.property-tallies.compact .property-tally{padding:5px 3px;border-radius:5px}.property-tallies.compact .tally-number{font-size:17px}.property-tallies.compact .tally-label{font-size:10px}.tally-status{font-size:11px;color:#63766b;margin:5px 0}.leaflet-popup-content .property-tallies{gap:4px}.leaflet-popup-content .property-tally .tally-label{font-size:9.5px}.leaflet-popup-content .property-tally .tally-number{font-size:20px}
+</style><style>.j-mobile-progress{display:none}.j-work [data-panel="0"] .briefing-card p,.j-work [data-panel="0"] .briefing-list li,.j-work [data-panel="0"] .application-pack p,.j-work [data-panel="0"] .policy-warning p{font-size:16px;line-height:1.45}.j-work [data-panel="0"] .briefing-card h3,.j-work [data-panel="0"] .application-pack h3,.j-work [data-panel="0"] .policy-warning strong{font-size:16px}.j-stop.active .j-pin{background:#087f83;border-color:#087f83;color:white}@media(max-width:900px){.j-nav{display:none}.j-mobile-dock{position:sticky;bottom:0;z-index:600;background:white;border-top:1px solid var(--line);padding:8px 0 max(8px,env(safe-area-inset-bottom));margin-top:18px;box-shadow:0 -5px 12px #23483d0c}.j-mobile-progress{display:block}.j-mobile-label{font-size:13px;font-weight:750;text-align:center;color:#23483d}.j-mobile-road{position:relative;display:grid;grid-template-columns:repeat(6,1fr);height:48px;align-items:start}.j-mobile-road svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.j-mobile-stop{position:relative;justify-self:center;width:30px;height:30px;margin-top:0;border-radius:50%;border:1px solid #b9c9bf;background:#e8ede9;color:#53665b;font-size:13px;font-weight:800;padding:0;cursor:pointer}.j-mobile-stop:nth-of-type(even){margin-top:18px}.j-mobile-stop.done{background:#286a56;color:white;border-color:#286a56}.j-mobile-stop.active{background:#087f83;color:white;border-color:#087f83;box-shadow:0 0 0 3px #d8ece7}.j-mobile-stop:disabled{cursor:default}.j-mobile-dock .j-actions{margin-top:6px;padding-top:8px}.j-mobile-dock #j-next-hint:empty{display:none}.j-work:has([data-panel="1"]:not([hidden])) .j-mobile-dock{position:static}}@media(max-height:450px){.j-mobile-dock{position:static}}</style><style>.lba-open{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;margin-top:8px;border:1px solid #9db5a5;border-radius:8px;background:#fff;color:#23483d;font:inherit;font-size:13px;font-weight:750;cursor:pointer}.lba-open svg{width:18px;height:18px;flex:none}#lba-list{padding-left:25px}#lba-list li{padding:9px 0;border-bottom:1px solid #d5e0df}#lba-list a{font-weight:750}#lba-list small{display:block;color:#526b73}.lba-ref{border:0;background:none;color:#087f83;font:inherit;font-weight:750;text-decoration:underline;cursor:pointer;padding:0}</style><style>.goal-summary{margin:18px 0 8px;padding:14px 0;border-top:1px solid #d5e0df}.goal-summary h3{margin:0 0 6px;font-size:17px}.goal-summary p{margin:6px 0;line-height:1.5;font-size:15px}.goal-next{font-weight:750;color:#23483d}.map-availability-note{font-size:13px;line-height:1.45;color:#526b73}.j-work [data-panel="0"] .paths{margin-bottom:12px}.j-work [data-panel="0"] .goal-summary[hidden]{display:none}.lba-open{background:transparent;font-weight:650}</style><style>.lba-utility .lba-open{margin:0;min-height:32px;width:auto;padding:4px 8px;color:inherit;border:0;font-size:12px}.lba-utility{display:flex;align-items:center}.site-header{flex-wrap:wrap}.j-work:has([data-panel="0"]:not([hidden])) .j-actions:before{content:"";position:absolute;right:24%;top:-14px;height:20px;border-right:2px dashed #286a56}.j-actions{position:relative}.j-intro:after{content:"FWRD demonstration • Independent planning tool, not an official Metro application.";display:block;font-size:12px;color:#526b73;margin-top:6px}</style></head>
+<body>
+  <header class="site-header">
+    <div class="brand" aria-label="Louisville Property Guide">
+      <div class="brand-mark" aria-hidden="true">L</div>
+      <div><div class="brand-name">Louisville Property Guide</div><div class="brand-kicker">Louisville property map and application guide</div></div>
+    </div>
+    <button class="dialog-button" id="header-help">Need help? LBA</button>
+  <div class="lba-utility"><button type="button" class="lba-open" data-lba-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9h18L12 3 3 9ZM5 10v8m5-8v8m4-8v8m5-8v8M3 21h18M3 18h18"/></svg> <span>Official LBA Resources</span></button></div></header>
+
+  <main><div class="j-intro"><h1>Your property journey starts here.</h1><p>Six simple steps. We’ll walk you through it.</p></div><div class="j-layout"><nav class="j-nav" aria-label="Your six-step journey"><h2 id="j-progress">Your journey · Step 1 of 6</h2><p>Follow the path. Return to earlier steps anytime.</p><div class="j-road"><svg viewBox="0 0 300 348" preserveAspectRatio="none" aria-hidden="true"><path d="M27 29 V49 Q27 58 40 58 H260 Q273 58 273 67 V107 Q273 116 260 116 H40 Q27 116 27 125 V165 Q27 174 40 174 H260 Q273 174 273 183 V223 Q273 232 260 232 H40 Q27 232 27 241 V281 Q27 290 40 290 H260 Q273 290 273 299 V319" fill="none" stroke="#d1ddc8" stroke-width="14" stroke-linecap="round"/><path d="M27 29 V49 Q27 58 40 58 H260 Q273 58 273 67 V107 Q273 116 260 116 H40 Q27 116 27 125 V165 Q27 174 40 174 H260 Q273 174 273 183 V223 Q273 232 260 232 H40 Q27 232 27 241 V281 Q27 290 40 290 H260 Q273 290 273 299 V319" fill="none" stroke="#8da28b" stroke-width="1.4" stroke-dasharray="4 6"/></svg><button type="button" class="j-stop" data-go="0" ><span class="j-pin">1</span><span class="j-stop-copy"><strong>Choose your goal</strong><small>What would you like to do?</small></span></button><button type="button" class="j-stop" data-go="1" disabled><span class="j-pin">2</span><span class="j-stop-copy"><strong>Find a property</strong><small>Explore Louisville Metro</small></span></button><button type="button" class="j-stop" data-go="2" disabled><span class="j-pin">3</span><span class="j-stop-copy"><strong>Connect with LBA</strong><small>Your first stop for support</small></span></button><button type="button" class="j-stop" data-go="3" disabled><span class="j-pin">4</span><span class="j-stop-copy"><strong>Make your plan</strong><small>Budget, timeline, paperwork</small></span></button><button type="button" class="j-stop" data-go="4" disabled><span class="j-pin">5</span><span class="j-stop-copy"><strong>Get your packet</strong><small>Everything in one place</small></span></button><button type="button" class="j-stop" data-go="5" disabled><span class="j-pin">6</span><span class="j-stop-copy"><strong>Ready to apply</strong><small>Submit through the Landbank</small></span></button></div></nav><section id="j-work" class="j-work" aria-labelledby="j-heading"><p id="j-kicker" class="j-kicker">Step 1 of 6 · Start here</p><h2 id="j-heading" class="j-heading" tabindex="-1">What would you like to do?</h2><p id="j-lede" class="j-lede">Pick the option that sounds most like your goal.</p><div data-panel="0"></div><div data-panel="1" hidden><div id="j-map-slot"></div><div class="j-selected" id="j-selected" aria-live="polite">Choose a green property to continue.</div></div><div data-panel="2" hidden><div class="j-support"><h3>Start with LBA.</h3><p>Louisville Landbank Authority can help you understand the property, program rules, costs and paperwork. Ask them before applying or spending money.</p><a class="j-button primary" href="mailto:VAPStat@louisvilleky.gov">Email LBA</a><a class="j-button" href="tel:+15025744200">Call 502-574-4200</a><a class="j-button" href="https://louisvillelandbank.org/" target="_blank" rel="noopener noreferrer">Visit LBA online</a></div><p>You can keep preparing while you wait to connect.</p></div><div data-panel="3" hidden></div><div data-panel="4" hidden><p>Your PDF includes your chosen property, costs, project plan and checklist. It helps you prepare; it is not an official application.</p></div><div data-panel="5" hidden><div class="j-support"><h3>Review with LBA first.</h3><p>Make sure you understand the rules and have your documents ready. The Landbank makes the final decision.</p><a class="j-button" href="mailto:VAPStat@louisvilleky.gov">Ask LBA a question</a></div></div><div class="j-mobile-dock"><div class="j-mobile-progress" aria-label="Journey progress"><div class="j-mobile-label" aria-live="polite"></div><div class="j-mobile-road"><svg viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true"><path d="M25 14 Q50 14 50 24 T75 34 Q100 34 100 24 T125 14 Q150 14 150 24 T175 34 Q200 34 200 24 T225 14 Q250 14 250 24 T275 34" fill="none" stroke="#c4d2c8" stroke-width="4"/></svg><button type="button" class="j-mobile-stop" data-mobile-go="0" aria-label="Step 1">1</button><button type="button" class="j-mobile-stop" data-mobile-go="1" aria-label="Step 2">2</button><button type="button" class="j-mobile-stop" data-mobile-go="2" aria-label="Step 3">3</button><button type="button" class="j-mobile-stop" data-mobile-go="3" aria-label="Step 4">4</button><button type="button" class="j-mobile-stop" data-mobile-go="4" aria-label="Step 5">5</button><button type="button" class="j-mobile-stop" data-mobile-go="5" aria-label="Step 6">6</button></div></div><div class="j-actions"><button type="button" class="j-button" id="j-back" disabled>← Back</button><button type="button" class="j-button primary" id="j-next" disabled>Find a property →</button></div><p id="j-next-hint" role="status" style="font-size:12px;color:var(--muted);margin:9px 0 0;text-align:right"></p></div></section></div><dialog id="lba-index" class="j-help"><h2>Official Louisville Landbank Resources</h2><p>Louisville Landbank Authority · Reference index</p><p>Consult these official documents as needed. Your journey stays open. Links open in a separate tab.</p><ol id="lba-list"></ol><button type="button" class="j-button primary" id="lba-close">Return to my journey</button></dialog><dialog id="j-help" class="j-help"><h2>Questions? Start with LBA.</h2><p>Ask Louisville Landbank Authority for help before applying.</p><p><a href="mailto:VAPStat@louisvilleky.gov">VAPStat@louisvilleky.gov</a><br><a href="tel:+15025744200">502-574-4200</a><br><a href="https://louisvillelandbank.org/" target="_blank" rel="noopener noreferrer">Visit LBA online</a></p><button type="button" class="j-button" id="j-help-close">Close</button></dialog><div id="j-legacy" hidden>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Find a property. Choose your path.</h1>
+        <p>Choose one of four Landbank programs, see only green pins for properties recently checked and marked available, and prepare your application materials. These properties need work; they are not finished homes. This guide helps you plan but does not confirm eligibility, reserve a property, or submit an application.</p>
+      </div>
+      <div class="intro-note"><strong>Start with your plan</strong>Choose a path, then pick a green property to prepare your packet.</div>
+    </section>
+    <div class="policy-warning" role="note"><strong>Read this before you commit money</strong><p>If you buy a Landbank property and do not meet its deed restrictions, the Landbank can require the property to be returned. You could lose money spent on the project. Exact deadlines and consequences depend on the property’s listing, deed, and Program Agreement. <button type="button" class="lba-ref" data-lba-open>Resource 02 · Program rules</button></p></div>
+
+    <section class="paths" aria-labelledby="path-question">
+      <div class="path-question-row"><p class="step-label" id="path-question">Choose your mission · What do you want to do?</p><button class="guide-index-button" id="open-all-guides" type="button">Learn about all four options ↗</button></div>
+      <div class="path-grid" role="group" aria-label="Choose what you want to do">
+        <button class="path-card" type="button" data-path="build" aria-pressed="false"><span class="path-number">1</span><span><span class="path-title">Build Back Our Blocks</span><span class="path-short">Build new housing on a vacant lot</span><span class="path-start">Choose this path →</span></span></button>
+        <button class="path-card" type="button" data-path="home" aria-pressed="false"><span class="path-number">2</span><span><span class="path-title">Homeowners First</span><span class="path-short">Renovate it and live there for 5 years</span><span class="path-start">Choose this path →</span></span></button>
+        <button class="path-card" type="button" data-path="restore" aria-pressed="false"><span class="path-number">3</span><span><span class="path-title">Save Our Structures</span><span class="path-short">Make a major renovation with an experienced team</span><span class="path-start">Choose this path →</span></span></button>
+        <button class="path-card" type="button" data-path="demo" aria-pressed="false"><span class="path-number">4</span><span><span class="path-title">Demo for Deed</span><span class="path-short">Demolish within 60 days; check added requirements</span><span class="path-start">Choose this path →</span></span></button>
+      </div>
+      <div class="quest-card" aria-labelledby="quest-title">
+        <div class="quest-heading"><div><div class="quest-kicker">Your Louisville Metro quest</div><div class="quest-title" id="quest-title">Choose what you want to do</div></div><div class="quest-badge" id="quest-badge">0 of 4 steps</div></div>
+        <div class="quest-track" role="progressbar" aria-label="Quest progress" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="quest-fill" id="quest-fill"></div></div>
+        <ol class="quest-steps">
+          <li class="quest-step" data-checkpoint="path"><span class="quest-step-mark">1</span><span>Choose what you plan to do</span></li>
+          <li class="quest-step" data-checkpoint="property"><span class="quest-step-mark">2</span><span>Pick a property</span></li>
+          <li class="quest-step" data-checkpoint="briefing"><span class="quest-step-mark">3</span><span>Read your guide</span></li>
+        <li class="quest-step" data-checkpoint="packet"><span class="quest-step-mark">4</span><span>Prepare your packet</span></li></ol>
+        <button class="dialog-button primary" id="resume-packet" type="button">Open my application guide</button><p class="quest-hint" id="quest-hint">Complete your steps while you explore.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="map-title">
+      <div class="map-tools">
+        <div class="map-heading"><h2 id="map-title">Green available properties</h2><p>Only recently checked listings marked available are shown.</p></div>
+        <div class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><label for="search">Search by ZIP code, address or neighborhood</label><input id="search" type="search" placeholder="ZIP code, address or neighborhood" autocomplete="off" aria-describedby="zip-search-status"><span id="zip-search-status" role="status" aria-live="polite"></span></div>
+        
+      </div>
+      <details class="neighborhood-filter" id="neighborhood-filter"><summary><span>Filter by neighborhood</span><span class="neighborhood-summary" id="neighborhood-summary">All neighborhoods</span></summary><div class="neighborhood-options" id="neighborhood-options" role="group" aria-label="Choose one or more neighborhoods"></div><button type="button" class="neighborhood-clear" id="neighborhood-clear" disabled>Show all neighborhoods</button></details>
+      <div class="map-stats"><span id="map-count"><strong>Loading Louisville Metro properties…</strong></span><span class="freshness" id="freshness"><i class="fresh-dot" aria-hidden="true"></i><span>Checking City listings…</span></span></div>
+      <div class="map-layout">
+        <aside class="property-panel" aria-label="Green properties marked available">
+          <div class="panel-head"><strong>Available listings</strong><span id="result-count">Loading…</span></div>
+          <div class="property-list" id="property-list" role="listbox" aria-label="Property addresses"><div class="no-results">Loading Louisville Metro property map…</div></div>
+        </aside>
+        <div class="map-canvas">
+          <div id="map" role="application" aria-label="Louisville Metro map showing only green properties marked available"></div>
+          <div class="map-legend" aria-label="Map legend">
+            <span class="legend-item"><i class="legend-dot available"></i>Green · marked available at last check</span>
+            
+          </div>
+        </div>
+      </div>
+      <div class="map-message" id="status-message" role="status">Loading property data…</div>
+    </section>
+
+    <section class="education" aria-label="How to get started">
+      <article class="education-card">
+        <h2>Three steps to get started</h2>
+        <div class="steps">
+          <div class="step"><strong>1. Choose a property</strong>Choose an address and review its details here.</div>
+          <div class="step"><strong>2. Make a simple plan</strong>Write down what you’ll fix or build, what it may cost, and how long it may take.</div>
+          <div class="step"><strong>3. Apply online</strong>Download your packet, then open the official application.</div>
+        </div>
+      </article>
+      <article class="education-card">
+        <h2>Looking at five or more properties?</h2>
+        <p>Questions? Start with Louisville Landbank Authority (LBA). Staff can explain the program requirements and application process.</p>
+        <p style="margin-top:9px"><button class="dialog-button" id="footer-help">Connect with LBA</button></p>
+      </article>
+    </section>
+  </div></main>
+  <dialog class="education-dialog" id="education-dialog" aria-labelledby="briefing-title">
+    <div class="dialog-frame">
+      <div class="dialog-top">
+        <button class="dialog-close" id="close-education" type="button" aria-label="Close education guide">×</button>
+        <div class="briefing-heading">
+          <div><div class="quest-kicker">Your project guide · Louisville Metro</div><h2 id="briefing-title">Choose what you want to do</h2><p id="briefing-lede">Pick the kind of work you want to do. The guide will explain each option in plain language.</p></div>
+          <div class="briefing-emblem" id="briefing-emblem" aria-hidden="true">✦</div>
+        </div>
+      </div>
+      <nav class="wizard-track" aria-label="Application progress"><button type="button" data-wizard-step="0"><span>1</span>Learn</button><button type="button" data-wizard-step="1"><span>2</span>Property</button><button type="button" data-wizard-step="2"><span>3</span>Prepare</button><button type="button" data-wizard-step="3"><span>4</span>Apply</button></nav><div class="dialog-body"><section data-stage="0">
+        <p class="route-switcher-label">What do you want to do?</p>
+        <div class="route-switcher" role="group" aria-label="Switch project guide">
+          <button class="route-tab" type="button" data-guide-path="build" aria-pressed="false">Build Back Our Blocks</button>
+          <button class="route-tab" type="button" data-guide-path="home" aria-pressed="false">Homeowners First</button>
+          <button class="route-tab" type="button" data-guide-path="restore" aria-pressed="false">Save Our Structures</button>
+          <button class="route-tab" type="button" data-guide-path="demo" aria-pressed="false">Demo for Deed</button>
+        </div>
+        <div class="briefing-grid" id="briefing-grid">
+          <article class="briefing-card"><h3>What this option is for</h3><p id="briefing-project">Choose one of the options above to learn more.</p><span class="timeline-chip" id="briefing-timeline" hidden></span></article>
+          <article class="briefing-card"><h3>Before you apply</h3><ul class="briefing-list" id="briefing-checklist"><li>Choose an option above to get started.</li></ul></article>
+          <div class="policy-warning program-warning" role="note" id="briefing-warning" hidden><strong>Deadline and property-specific rules</strong><p id="briefing-warning-text"></p></div>
+        </div>
+        <section class="application-pack"><h3>Your preparation packet</h3><p>After you choose a property and complete your preparation steps, you can download your personalized packet with the official checklist and links.</p><button hidden id="download-guide" type="button">Download guide</button></section></section><section data-stage="1" hidden><h3>Find your property</h3><p id="wizard-property"></p><button class="dialog-button primary" id="pick-property" type="button">Choose on the map</button></section><section data-stage="2" hidden class="application-pack"><h3>Get your paperwork ready</h3><p id="packet-property">Choose a property on the map first.</p><p>Check each item as you prepare it. Your downloaded packet is a planning aid, not the official application.</p><div id="property-facts"></div><h3>Plan your budget</h3><p>Enter your own estimates or quotes. Blank costs are unknown, not zero.</p><div class="budget-grid"><label>Purchase price<input type="number" min="0" step="0.01" inputmode="decimal" data-budget="0" placeholder="Not known yet"></label><label>Roof and structure<input type="number" min="0" step="0.01" inputmode="decimal" data-budget="1" placeholder="Not known yet"></label><label>Electrical<input type="number" min="0" step="0.01" inputmode="decimal" data-budget="2" placeholder="Not known yet"></label><label>Plumbing<input type="number" min="0" step="0.01" inputmode="decimal" data-budget="3" placeholder="Not known yet"></label><label>Heating and cooling<input type="number" min="0" step="0.01" inputmode="decimal" data-budget="4" placeholder="Not known yet"></label><label>Interior work<input type="number" min="0" step="0.01" inputmode="decimal" data-budget="5" placeholder="Not known yet"></label><label>Demolition or new construction<input type="number" min="0" step="0.01" inputmode="decimal" data-budget="6" placeholder="Not known yet"></label><label>Permits and professional services<input type="number" min="0" step="0.01" inputmode="decimal" data-budget="7" placeholder="Not known yet"></label><label>Other costs<input type="number" min="0" step="0.01" inputmode="decimal" data-budget="8" placeholder="Not known yet"></label><label>Available funding<input type="number" min="0" step="0.01" inputmode="decimal" data-budget="9" placeholder="Not known yet"></label><label>Extra for unexpected costs (%)<input id="budget-reserve" type="number" min="0" max="100" value="15"></label></div><div class="budget-total"><small>Entered project costs (partial if blanks remain)</small><strong id="budget-total">$0</strong><span id="budget-gap"></span></div><h3>Your project plan</h3><label>What will you do?<textarea id="project-plan" rows="3"></textarea></label><label>When will the work be finished?<input id="project-timeline" type="text" placeholder="Your planned dates"></label><label>Who will do the work?<select id="project-worker"><option>Not sure yet</option><option>Some work myself</option><option>Hire contractors</option><option>A combination</option></select></label><p>Confirm trade licensing, permits and program-specific contractor rules before starting.</p><section class="inline-application"><h3>Your in-app application worksheet</h3><p class="app-note">Fill in this parcel proposal and the official competing-application scoring worksheet here. Your answers are kept while you work through this guide and included in your downloaded packet. Download your packet before closing or refreshing the page. The final Landbank Development Programs application is submitted through its portal.</p><div class="application-fields" id="application-fields"></div><h4>Project Outline and Scoring Criteria</h4><p class="app-note">Check only statements that are true for your proposal. The score uses the published worksheet values.</p><div id="scoring-worksheet"></div><div class="score-total" id="score-total">Estimated worksheet score: 0 points</div><p class="app-links"><button type="button" class="lba-ref" data-lba-open>Resource 03 · Scoring worksheet</button></p></section><h3>Application documents</h3><p>The Landbank checklist also requires site/building plans when applicable, a project budget and timeline, and proof of project funds. Attach these with your completed worksheet in the portal.</p><div id="packet-checks"></div><p><button type="button" class="lba-ref" data-lba-open>Resource 01 · Purchaser packet</button></p></section><section data-stage="3" hidden class="application-pack"><h3>Your preparation packet</h3><p>Download your personalized planning PDF. It is not the official application and is not sent to the Landbank.</p><button class="dialog-button" id="download-packet" type="button" disabled>Download PDF packet ↓</button><div id="apply-stage" hidden><h3>Next: submit through the Landbank</h3><p>Log in to the official portal, complete the Development Programs application, upload the required documents, and submit there. Your application may compete with other proposals; formal Landbank Board approval is required. If you have questions or the Apply button does not open, contact LBA first for help.</p><a class="dialog-button primary" id="apply-city" target="_blank" rel="noopener noreferrer">Open this property listing ↗</a><a class="dialog-button" href="https://public-lky.epropertyplus.com/landmgmtpub/app/base/landing" target="_blank" rel="noopener noreferrer">Open portal login ↗</a></div></section><section class="application-pack"><h3>Need a little help?</h3><p>LBA is your first point of support, from choosing a property to getting ready to apply.</p><button class="dialog-button" id="dialog-help" type="button">Connect with LBA</button><p id="help-note" hidden>Start with Louisville Landbank Authority (LBA) for questions about the property, program rules, paperwork or applying. <a href="mailto:VAPStat@louisvilleky.gov">Email LBA</a> · <a href="tel:+15025744200">502-574-4200</a> · <a href="https://louisvillelandbank.org/" target="_blank" rel="noopener noreferrer">Visit LBA online</a>. LBA can help you decide what to do next. This guide does not send a request or submit your application.</p></section>
+        <div class="dialog-actions">
+          <div class="dialog-progress-copy"><strong id="briefing-progress-title">Checkpoint 1 of 3</strong><span id="briefing-progress-copy">Choose a path, explore a property, then review this briefing.</span></div>
+          <div class="dialog-buttons"><button class="dialog-button" id="wizard-back" type="button">Back</button><button class="dialog-button primary" id="complete-briefing" type="button">Continue →</button></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script>
+    'use strict';
+    const neighborhoodNames=[];
+    const state={work:[],metro:[],polys:[],zipPolys:[],zipState:'loading',rows:[],audit:null,history:new Map(),awaiting:new Map(),mode:'current',query:'',neighborhoods:new Set(),selected:'',selectedPath:'',quest:{property:false,briefing:false},ready:false,historyState:'loading',auditState:'loading'};
+    const pathCopy={
+      build:{name:'Build Back Our Blocks',title:'Build homes on an empty lot',description:'For a vacant lot where you plan to build new housing. The listing and deed set the exact allowed use and deadline.',timeline:'Plan for completion within 12 months',emblem:'01',checks:['Choose a vacant lot and read every document on its listing.','Decide whether the home will be owner-occupied, sold, or rented.','Prepare a budget, timeline, site plan, building plan, and proof of funds.'],notice:'Plan to complete construction within 12 months. Confirm the exact deadline and any rules about who must live in the home or when it can be sold or transferred. LBA can help you understand the listing and deed.'},
+      home:{name:'Homeowners First',title:'Renovate a home and live there',description:'For an existing home you will fully renovate and make your primary residence. This program is not designed for rentals.',timeline:'Plan for a 12-month renovation and 5 years of living there',emblem:'02',checks:['Plan to fully renovate the home.','Plan to live there as your primary home for five years.','Prepare a budget, timeline, proof of funds, and any required plans.'],notice:'Published rules include a 12-month renovation timeline and five years of primary-residence use. For the first 30 days of a program window, applications are limited to individual owner-occupants; read the current listing for eligibility and exceptions.'},
+      restore:{name:'Save Our Structures',title:'Complete a major renovation',description:'For an existing building that the Landbank has identified as a demolition candidate but that can be saved. Applicants need to show they can manage a full renovation; a first-time developer may partner with an experienced contractor.',timeline:'Plan to complete the renovation within 12 months',emblem:'03',checks:['Confirm the Landbank is offering the property through this program.','Plan and budget for a full renovation.','Show your experience or identify an experienced contractor to work with you.'],notice:'Published rules call for a 12-month renovation timeline. If you plan to live in the home, a five-year primary-residence restriction may apply. Confirm the end use and exact restrictions for this property.'},
+      demo:{name:'Demo for Deed',title:'Demolish an eligible building',description:'For a building the Landbank approves for demolition. The planned use after demolition—and any extra construction work—depends on the parcel and its listing.',timeline:'A licensed demolition contractor must demolish within 60 days of sale',emblem:'04',checks:['Get a demolition estimate from a licensed contractor.','Decide and write down how the lot will be used after demolition.','Check parcel size: lots over 5,000 square feet and plans to save the building can require more plans, funding proof, and a 12-month work commitment.'],notice:'Published Landbank policy generally requires demolition within 60 days of sale. If the lot is over 5,000 square feet or you plan to keep the building, added project-plan, funding, and 12-month requirements can apply. Confirm the exact terms in the property listing and deed.'}
+    };
+    const statusEl=document.getElementById('status-message');
+    const listEl=document.getElementById('property-list');
+    const searchEl=document.getElementById('search');
+    const educationDialog=document.getElementById('education-dialog');
+    const map=L.map('map',{zoomControl:true,scrollWheelZoom:true}).setView([38.25,-85.8],12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+    const borderLayer=L.geoJSON(null,{style:{color:'#177f83',weight:2,fillColor:'#177f83',fillOpacity:.035,opacity:.72}}).addTo(map);
+    const markerLayer=L.layerGroup().addTo(map);
+    const normalizeAddress=function(address){return String(address||'').toUpperCase().replace(/\b(SAINT|STREET|AVENUE|ROAD|BOULEVARD|DRIVE|ALLEY|LANE|PLACE|COURT)\b/g,function(word){return {SAINT:'ST',STREET:'ST',AVENUE:'AVE',ROAD:'RD',BOULEVARD:'BLVD',DRIVE:'DR',ALLEY:'ALY',LANE:'LN',PLACE:'PL',COURT:'CT'}[word]}).replace(/[^A-Z0-9]/g,'')};
+    const pointRing=function(point,ring){let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if((a[1]>point[1])!==(b[1]>point[1])&&point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside}return inside};
+    const pointInGeometry=function(point,geometry){if(!geometry)return false;const polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.type==='MultiPolygon'?geometry.coordinates:[];return polygons.some(function(poly){return poly.length&&pointRing(point,poly[0])&&!poly.slice(1).some(function(ring){return pointRing(point,ring)})})};
+    const sourceData=function(html,key){const token='const '+key+' = ';const start=html.indexOf(token);if(start<0)throw new Error('Missing '+key+' in the source map');const from=start+token.length;const end=html.indexOf(';\n',from);if(end<0)throw new Error('Could not read '+key+' from the source map');return JSON.parse(html.slice(from,end))};
+    const auditFor=function(row){return state.audit&&state.audit.records?state.audit.records[normalizeAddress(row.props.address)]||null:null};
+    const isApproved=function(audit){return /^approved\s+application$/i.test(String(audit&&audit.portal_status||'').trim())};
+    const isFresh=function(){return !!(state.audit&&state.audit.checked_at&&Date.now()-Date.parse(state.audit.checked_at)<=72*60*60*1000)};
+    const rowStatus=function(row){const audit=auditFor(row);if(!audit)return 'unknown';if(isApproved(audit))return 'approved';if(!isFresh())return 'unknown';if(audit.status==='verified')return 'available';return 'unknown'};
+    const statusText=function(row){const status=rowStatus(row);if(status==='available')return 'Marked available at last check';if(status==='approved')return 'Application approved · not open for new applications';return 'Availability not confirmed'};
+    const statusClass=function(row){return rowStatus(row)};
+    const addressKey=function(row){return normalizeAddress(row.props.address)};
+    const workFor=function(row){const key=addressKey(row);return state.work.filter(function(item){return normalizeAddress(item.props.address)===key&&key})};
+    const resolvedFor=function(row){return state.history.get(addressKey(row))||[]};
+    const awaitingFor=function(row){return state.awaiting.get(addressKey(row))||[]};
+    const waitingLienCount=function(row){return state.historyState==='ready'?awaitingFor(row).length:null};
+    const closedWorkOrderCount=function(row){return state.historyState==='ready'?resolvedFor(row).filter(record=>/^closed$/i.test(String(record.RECORD_STATUS||''))).length:null};
+    const openWorkOrderCount=function(row){return state.ready?workFor(row).length:null};
+    function propertyHistoryTallies(row){return [['Open work orders',openWorkOrderCount(row)],['Closed work orders',closedWorkOrderCount(row)],['Liens waiting for payment',waitingLienCount(row)]]}
+    function renderHistoryTallies(parent,row,compact=false){const grid=document.createElement('div');grid.className='property-tallies'+(compact?' compact':'');for(const [label,value] of propertyHistoryTallies(row)){if(value===null)continue;const cell=document.createElement('div');cell.className='property-tally'+(label.startsWith('Liens')&&value>0?' pending':'');addText(cell,'strong','tally-number',value.toLocaleString());addText(cell,'span','tally-label',label);grid.append(cell)}if(grid.children.length)parent.append(grid);if(state.historyState==='loading')addText(parent,'p','tally-status','Checking city history…');if(!compact&&state.historyState==='error')addText(parent,'p','tally-status','Historical counts could not be loaded.');}
+    const recordDate=function(record){return record.STATUS_DATE||record.DATE_OPENED||record.DATE_CREATED||record.OPEN_DATE||record.DATE||''};
+    const niceDate=function(value){if(!value)return 'Date unavailable';const date=typeof value==='number'?new Date(value):new Date(String(value));return Number.isNaN(date.getTime())?'Date unavailable':date.toLocaleDateString()};
+    const addText=function(parent,tag,className,text){const node=document.createElement(tag);if(className)node.className=className;node.textContent=text;parent.append(node);return node};
+    const countLabel=function(count,singular,plural){return count+' '+(count===1?singular:plural)};
+    const currentStatusCount=function(){return state.rows.filter(function(row){return rowStatus(row)==='available'}).length};
+    const mapColor=function(){return '#23865b'};
+
+    const packetItems=['I reviewed the selected property listing and every attached document.','I prepared the Project Outline and Scoring Criteria form.','I prepared site and building plans, if required for this property.','I prepared the project budget and timeline.','I gathered proof of project funds or financing.','I checked the deed restrictions, deadlines, and what happens if I do not meet them.'];
+    let packetChecks=new Set(),downloaded=false,wizardStep=0;let jStep=0,jSupport=false,jPlan=false,jMounted=false,jBounds=null,jFitted=false;const journeyAnswers=new Map();
+    function selectedRow(){return state.rows.find(row=>addressKey(row)===state.selected)}
+    function resetPacket(){packetChecks.clear();downloaded=false;document.querySelectorAll('[data-budget],#project-plan,#project-timeline').forEach(e=>e.value='');document.getElementById('project-worker').selectedIndex=0;document.getElementById('budget-reserve').value='15';if(wizardStep>1)wizardStep=1;jSupport=false;jPlan=false;state.quest.briefing=false;}
+    function questScore(){return (state.selectedPath?1:0)+(state.quest.property?1:0)+(state.quest.briefing?1:0)+(downloaded?1:0)}
+    function updateQuest(){
+      const score=questScore();
+      document.getElementById('quest-badge').textContent=score===4?'Preparation complete':score+' of 4 steps';
+      document.getElementById('quest-badge').classList.toggle('complete',score===4);
+      document.getElementById('quest-fill').style.width=(score/4*100)+'%';
+      document.querySelector('.quest-track').setAttribute('aria-valuenow',String(score));
+      document.getElementById('quest-title').textContent=score===4?'Ready to apply!':state.selectedPath?pathCopy[state.selectedPath].name+' path in progress':'Choose what you want to do';
+      document.getElementById('quest-hint').textContent=!state.selectedPath?'Choose your path.':!state.quest.property?'Pick a property on the map.':!state.quest.briefing?'Read your guide.':!downloaded?'Prepare and download your packet.':'Preview packet downloaded. Official forms still pending.';
+      document.querySelectorAll('[data-checkpoint]').forEach((el,i)=>{const done=[!!state.selectedPath,state.quest.property,state.quest.briefing,downloaded][i];el.classList.toggle('done',done);el.querySelector('.quest-step-mark').textContent=done?'✓':String(i+1)});
+      updateBriefingProgress();if(jMounted)jSync();
+    }
+    function updateBriefingProgress(){
+      const score=questScore(),row=selectedRow();const addr=document.querySelector('[data-app-field$="-0"]');if(addr)addr.value=row?.props.address||'';renderPropertyFacts(row);refreshBudget();
+      document.getElementById('briefing-progress-title').textContent=score+' of 4 steps complete';
+      document.getElementById('briefing-progress-copy').textContent='Choose a path and property, read the guide, then prepare your packet.';
+      const button=document.getElementById('complete-briefing');button.disabled=wizardStep===0?!state.selectedPath:wizardStep===1?!row:wizardStep===2?packetChecks.size!==packetItems.length:!downloaded;button.textContent=wizardStep===3?'Done':'Continue →';document.getElementById('wizard-back').disabled=wizardStep===0;document.getElementById('download-guide').disabled=!state.selectedPath;document.getElementById('wizard-property').textContent=row?'Selected: '+row.props.address:'Choose a listed property on the map, then reopen your guide.';document.querySelectorAll('[data-stage]').forEach(el=>el.hidden=el.closest('[data-panel]')?false:Number(el.dataset.stage)!==wizardStep);document.querySelectorAll('[data-wizard-step]').forEach((el,i)=>{el.classList.toggle('active',i===wizardStep);el.classList.toggle('done',i<wizardStep);el.disabled=i>wizardStep;el.querySelector('span').textContent=i<wizardStep?'✓':String(i+1);el.setAttribute('aria-current',i===wizardStep?'step':'false')});
+      document.getElementById('packet-property').textContent=row?(row.props.address||'Address unavailable')+' · '+statusText(row)+(rowStatus(row)==='unknown'?' · Ask LBA to confirm availability before preparing a packet.':''):'Choose a property on the map first.';
+      const checks=document.getElementById('packet-checks');checks.replaceChildren();
+      packetItems.forEach((item,i)=>{const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=packetChecks.has(i);input.disabled=!row||!state.selectedPath;input.onchange=()=>{if(input.checked)packetChecks.add(i);else packetChecks.delete(i);downloaded=false;updateQuest()};label.append(input,document.createTextNode(item));checks.append(label)});
+      document.getElementById('download-packet').disabled=!row||rowStatus(row)!=='available'||!state.selectedPath||!state.quest.briefing||packetChecks.size!==packetItems.length;
+      document.getElementById('apply-stage').hidden=!downloaded||!row||rowStatus(row)!=='available';
+      const link=document.getElementById('apply-city'),audit=row&&auditFor(row);link.hidden=!row||rowStatus(row)!=='available';link.href=row&&isFresh()&&audit&&(audit.current_property_url||audit.listing_url)||'https://public-lky.epropertyplus.com/landmgmtpub/app/base/propertySearch';
+    }
+    const budgetLabels=["Purchase price","Roof and structure","Electrical","Plumbing","Heating and cooling","Interior work","Demolition or new construction","Permits and professional services","Other costs","Available funding"],officialPacket='https://louisvilleky.gov/community-development/document/single-parcel-purchaser-packet',officialPolicy='https://louisvilleky.gov/sites/default/files/2025-08/Landbank%20Disposition%20Program%20Policies%20%E2%80%93%20Updated%20June%202025.pdf',officialPortal='https://public-lky.epropertyplus.com/landmgmtpub/app/base/landing';
+function budgetData(){const inputs=[...document.querySelectorAll('[data-budget]')];const values=inputs.map(e=>e.value===''?null:Math.max(0,Number(e.value)||0));const reserve=Math.max(0,Math.min(100,Number(document.getElementById('budget-reserve').value)||0));const repairs=values.slice(1,9).reduce((a,b)=>a+(b||0),0),total=(values[0]||0)+repairs*(1+reserve/100);return {values,reserve,total,partial:values.slice(0,9).some(v=>v===null)}}
+function money(v){return v===null?'Not entered':v.toLocaleString('en-US',{style:'currency',currency:'USD'})}
+function refreshBudget(){const b=budgetData();document.getElementById('budget-total').textContent=money(b.total)+(b.partial?' (partial)':'');document.getElementById('budget-gap').textContent=b.values[9]===null?'Enter available funding to estimate the gap.':'Remaining funding needed: '+money(Math.max(0,b.total-b.values[9]))+(b.partial?' (partial estimate)':'')}
+const knownPropertyValue=v=>v!==undefined&&v!==null&&String(v).trim()!==''&&!/^(?:unknown|n\/a|null|undefined|not (?:available|confirmed|recorded|known|entered)(?: in resident data)?|[-—])$/i.test(String(v).trim());
+function propertyFacts(row){if(!row)return [];const a=auditFor(row)||{},p=row.props||{};const result=[['Address',p.address],['Neighborhood',row.neighborhood],['ZIP code',p.ZIPCODE],['Parcel',a.parcel_id||a.parcel_number||a.parcelNumber||p.parcel||p.parcel_number],['Listing status',statusText(row)],...propertyHistoryTallies(row),['Owner',p.owner||a.owner],['Zoning',p.zone||p.zoning],['Property type',p.parcel_type],['Building area',p.building_sqft??p.building_area],['Lot area',p.lot_sqft??p.lot_area],['Year built',p.year_built],['Inspection visits',p.inspection_visits]];return result.filter(([k,v])=>knownPropertyValue(v))}
+function renderPropertyFacts(row){const holder=document.getElementById('property-facts');holder.replaceChildren();if(!row)return;renderHistoryTallies(holder,row);const facts=propertyFacts(row).filter(([k])=>!['Open work orders','Closed work orders','Liens waiting for payment'].includes(k)),dl=document.createElement('dl');dl.className='j-facts';facts.forEach(([label,value])=>{const item=document.createElement('div');item.className='j-fact';if(label.startsWith('Liens waiting')){item.classList.add('j-lien');if(Number(value)>0)item.classList.add('has-pending')}addText(item,'dt','',label);addText(item,'dd','',String(value));dl.append(item)});holder.append(dl);if(waitingLienCount(row)>0)addText(holder,'p','j-facts-note','Some liens may qualify for forgiveness. Contact LBA to learn more.');const a=auditFor(row),url=a&&(a.current_property_url||a.listing_url);if(url){const link=document.createElement('a');link.className='j-facts-link';link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='View official property listing ↗';holder.append(link)}}
+
+const officialScoreSheet='https://louisvillelandbank.org/wp-content/uploads/2026/03/Project-Outline-and-Scoring-Criteria-Worksheet.pdf',scoreItems=[['owner','You will be the Owner-Occupant.',60],['partner','You partner with a Metro-affiliated housing-support organization serving vulnerable populations (not transition housing).',10],['single','You are a Single-Parcel Purchaser or Small-Scale Developer.',5],['buyer','You have a buyer under contract.',30],['funds','Proof of project funds exceeds your budget by 20% or more.',15],['nearby','Property is within 1 mile of your home, business address, or another selected Landbank parcel.',20],['market','You will sell at market rate.',15],['affordable','You will sell or rent at an affordable housing rate.',20],['ada','ADA accessibility features are in your budget.',15],['energy','Energy-efficiency upgrades are in your budget.',15],['ami','Sale or rent will target households at 50% AMI or below.',25],['zoning','Proposed end use matches current zoning.',15],['over12','Project will take longer than 12 months.',-5]];
+const programFields={build:[['Applicant name','text'],['Email and phone','text'],['Applicant or organization type','text'],['Proposed home type and number of units','text'],['Intended end use','select:Owner-occupant|Sell at market rate|Rent at market rate|Sell as affordable housing|Rent as affordable housing'],['Describe the new home and how it fits the lot','textarea'],['Target start and completion dates','text'],['Site/building plan status','select:Ready to attach|In progress|Need to confirm'],['Proof of project funds or financing','textarea']],home:[['Applicant name','text'],['Email and phone','text'],['Will you live in the home as your primary residence?','select:Yes|No|Not sure'],['Who will occupy the home if not you?','text'],['Repairs needed for a full renovation','textarea'],['Itemized repair budget and funding source','textarea'],['Target dates (12 months or less)','text'],['Five-year primary-residence commitment','select:Yes|No|Need to discuss'],['Proof of structural and exterior repair funds','textarea']],restore:[['Applicant name','text'],['Email and phone','text'],['Renovation experience or qualified project partner','textarea'],['Major repairs needed to save the structure','textarea'],['Structural engineer / contractor assessment','textarea'],['Intended end use','select:Owner-occupant|Sell at market rate|Rent at market rate|Sell as affordable housing|Rent as affordable housing'],['Itemized budget, funding, and contingency','textarea'],['Target dates (12 months or less)','text'],['Five-year primary-residence commitment, if applicable','select:Yes|No|Not applicable|Need to confirm']],demo:[['Applicant name','text'],['Email and phone','text'],['Licensed demolition contractor and license/contact','text'],['Demolition estimate/date (within 60 days of sale)','textarea'],['Intended use after demolition','textarea'],['Parcel over 5,000 sq ft?','select:Yes|No|Not sure'],['Will you save the structure instead?','select:Yes|No'],['If over 5,000 sq ft or saving: plan, assessment, funding, and 12-month timeline','textarea']]};
+function applicationAnswers(){return [...document.querySelectorAll('[data-app-field]')].map(e=>[e.dataset.appLabel,e.value||'Not entered'])}
+function selectedScore(){return scoreItems.reduce((n,x)=>n+(document.querySelector('[data-score="'+x[0]+'"]')?.checked?x[2]:0),0)}
+function renderInAppApplication(){const fields=document.getElementById('application-fields');if(!fields)return;const key=state.selectedPath||'build',scope=key+'|'+(state.selected||'unselected')+'|';fields.replaceChildren();[['Selected property','text','property'],['Project name','text'],...programFields[key]].forEach((item,i)=>{const label=document.createElement('label');label.textContent=item[0];const input=document.createElement(item[1]==='textarea'?'textarea':item[1].startsWith('select:')?'select':'input');if(input.tagName==='INPUT')input.type=item[1];if(item[1].startsWith('select:'))item[1].slice(7).split('|').forEach(v=>{const o=document.createElement('option');o.textContent=v;input.append(o)});input.dataset.appField=key+'-'+i;input.dataset.appLabel=item[0];input.value=journeyAnswers.get(scope+'field-'+input.dataset.appField)||'';if(item[2]==='property'){input.value=selectedRow()?.props.address||'';input.readOnly=true}input.addEventListener('input',()=>{if(item[2]!=='property')journeyAnswers.set(scope+'field-'+input.dataset.appField,input.value);downloaded=false;updateQuest()});label.append(input);fields.append(label)});const holder=document.getElementById('scoring-worksheet');holder.replaceChildren();scoreItems.forEach(([id,desc,points])=>{const row=document.createElement('div');row.className='score-item';const d=document.createElement('span');d.textContent=desc;const p=document.createElement('span');p.className='points';p.textContent=(points>0?'+':'')+points+' pts';const l=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.dataset.score=id;cb.checked=journeyAnswers.get(scope+'score-'+id)==='true';cb.addEventListener('change',()=>{journeyAnswers.set(scope+'score-'+id,String(cb.checked));document.getElementById('score-total').textContent='Estimated worksheet score: '+selectedScore()+' points';downloaded=false;updateQuest()});l.append(cb,document.createTextNode(' Yes'));row.append(d,p,l);holder.append(row)});document.getElementById('score-total').textContent='Estimated worksheet score: '+selectedScore()+' points'}
+
+/* Shared renderer: resident downloads and the client-facing example use exactly the same layout. */
+const meaningRules=[
+[/owner.occupant|primary residence|primary.residence|five.year/i,'Living in the home yourself, as your main home, for the required period.'],
+[/intended (end )?use|end use/i,'What you plan to do with the property after the work is finished.'],
+[/proof of .*fund|financing|funding source/i,'Show where the money will come from, such as savings or financing documents.'],
+[/site.*plan|building plan/i,'Drawings showing where the work will go and what you intend to build.'],
+[/project outline|project name/i,'Describe your project so the Landbank can understand what you plan to do.'],
+[/parcel|single.parcel/i,'A parcel is a piece of land with its own official property ID.'],
+[/structural engineer|assessment|structural and exterior/i,'A qualified person checks the building and explains what needs to be repaired.'],
+[/licensed demolition|contractor|license/i,'A properly licensed professional who can legally perform the work.'],
+[/itemized|contingency/i,'List the costs one by one and include extra money for unexpected expenses.'],
+[/affordable housing|affordable rate|50% AMI/i,'Housing costs must meet the official income and affordability rules. AMI means area median income.'],
+[/zoning/i,'Local rules about how the land or building may be used.'],
+[/ADA/i,'Accessibility features for people with disabilities.'],
+[/market rate/i,'The typical price or rent in the local market, without a special affordability restriction.'],
+[/applicant/i,'The person or organization asking to buy the property.'],
+[/occupy/i,'Who will live in the home.'],
+[/timeline|target dates|completion date|12.month|60.days/i,'When you plan to start and finish the required work.'],
+[/demol|remove/i,'Tear down the building safely and follow the property’s rules for the land afterward.'],
+[/renovat|repair/i,'Fix the building so it can be used as planned.'],
+[/units|home type/i,'What kind of housing you want to build and how many homes it will include.'],
+[/deed restriction|program agreement/i,'The rules you agree to follow if you buy the property.'],
+[/inspection|work order/i,'City records about property checks or work that may be needed.'],
+[/lien/i,'A debt recorded against a property; ask LBA what it means for your purchase.'],
+[/project funds exceeds/i,'You can document at least 20% more money than the proposed budget.'],
+[/metro.affiliated|housing.support/i,'You work with a qualifying housing support organization. Check eligibility with LBA.'],
+[/buyer under contract/i,'A buyer has signed an agreement to purchase the finished property.'],
+[/energy.efficiency/i,'Improvements that reduce energy use, such as insulation or efficient equipment.'],
+[/within 1 mile/i,'The property is close to your home, business or another selected Landbank parcel.'],
+[/email and phone/i,'How someone can reach you.']
+];
+function meaningOf(term){const exact={'Address':'The street address of the property.','Selected property':'The property you picked on the map.','Neighborhood':'The part of Louisville where the property is located.','Building area':'The size of the building, if recorded.','Lot area':'The size of the land, if recorded.','Year built':'The recorded year the building was constructed.','Listing status':'Whether the Landbank marked the property available at the last check.','Applicant or organization type':'Whether you are applying as an individual, business or organization.','Email and phone':'How someone can reach you.','Describe the new home and how it fits the lot':'Describe what you plan to build and how it will fit on the land.','If over 5,000 sq ft or saving: plan, assessment, funding, and 12-month timeline':'Larger lots or plans to save a building may need drawings, a condition assessment, proof of funding and a schedule. Confirm the rules.'};return exact[term]||meaningRules.find(([pattern])=>pattern.test(term))?.[1]||'Write down what applies to your project. Ask LBA if you are unsure.'}
+const scoreMeanings=[
+'You intend to live in the home yourself.',
+'You have a qualifying housing-support partner. Confirm eligibility with LBA.',
+'You are buying one parcel or qualify as a small-scale developer.',
+'A buyer has signed an agreement to purchase the property.',
+'You can document at least 20% more funding than your project budget.',
+'The property is close to your home, business or another selected Landbank property.',
+'You plan to sell at the typical local price.',
+'You plan to meet official affordable housing requirements.',
+'Your budget includes features for people with disabilities.',
+'Your budget includes improvements that reduce energy use.',
+'You plan to serve households at or below half the area median income. Check the official limits.',
+'Your planned use is allowed by local land-use rules.',
+'Your project is expected to take more than one year.'
+];
+const documentMeanings=[
+['Property listing and attachments','Read the property page and every document attached to it.'],
+['Project Outline and Scoring Criteria','Explain what you will do and review how the Landbank may score your plan.'],
+['Site and building plans (if required)','Drawings showing what you plan to build or change.'],
+['Project budget and timeline','List estimated costs and the dates you expect to start and finish.'],
+['Proof of project funds or financing','Documents showing how you will pay for the purchase and work.'],
+['Deed restrictions and deadlines','Understand the rules you must follow after buying, and what happens if you do not.']
+];
+const journeyLabels=['Choose goal','Find property','LBA support','Make a plan','Get packet','Apply'];
+function renderJourneyPacket(m,Doc){
+  const doc=new Doc({unit:'mm',format:'a4'});let y=0,page=0,active=0,continued='';
+  const ink=[35,72,61],muted=[83,103,93],green=[40,106,86],light=[237,244,233],gold=[239,212,155],white=[255,255,255],paper=[246,247,241];
+  const text=(t,x,yy,size=10.5,bold=false,color=ink)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(...color);doc.text(String(t),x,yy)};
+  const wrap=(t,w,size=10.5,bold=false)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);return doc.splitTextToSize(String(t??'Not entered'),w)};
+  const fill=(x,yy,w,h,color,r=2)=>{doc.setFillColor(...color);doc.roundedRect(x,yy,w,h,r,r,'F')};
+  function inlineLink(label,url,x,yy,size=9){text(label,x,yy,size,true,green);doc.link(x,yy-3.7,doc.getTextWidth(label)+1,5.2,{url})}
+  function footer(){fill(14,263,182,23,light);text('Questions? Start with LBA.',18,269.5,11,true);text('Louisville Landbank Authority is your first point of support.',18,274,9,false,muted);inlineLink('VAPStat@louisvilleky.gov','mailto:VAPStat@louisvilleky.gov',18,280);inlineLink('502-574-4200','tel:+15025744200',89,280);inlineLink('Visit LBA online','https://louisvillelandbank.org/',140,280);text('FWRD / WEB • MEDIA • GIS',15,292,8,true,muted);text('PAGE '+page,180,292,8,true,muted)}
+  function pageStart(){if(page)doc.addPage();page++;doc.setFillColor(...paper);doc.rect(0,0,210,43,'F');text('LOUISVILLE METRO / PROPERTY GUIDE',14,10,10,true,green);text(m.sample?'DEMONSTRATION • REAL PROPERTY, SAMPLE ANSWERS':m.personal?'PERSONALIZED PREPARATION PACKET':'PROGRAM GUIDE',14,16,8.5,true,muted);
+    const xs=[24,56,88,120,152,184],ys=[26,29,26,29,26,29];doc.setDrawColor(209,221,200);doc.setLineWidth(3);for(let i=0;i<5;i++)doc.line(xs[i],ys[i],xs[i+1],ys[i+1]);
+    for(let i=0;i<6;i++){doc.setFillColor(...(i===2?gold:i===active?ink:light));doc.setDrawColor(...(i===active?ink:green));doc.setLineWidth(.45);doc.circle(xs[i],ys[i],4.2,'FD');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...(i===active&&i!==2?white:ink));doc.text(String(i+1),xs[i],ys[i]+1.4,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(7.3);doc.setTextColor(...ink);doc.text(journeyLabels[i],xs[i],39,{align:'center'})}
+    footer();y=52;if(continued){text(continued+' / continued',14,y,10,true,green);y+=8}}
+  function ensure(h){if(y+h>257)pageStart()}
+  function newPage(step){active=step;continued='';pageStart()}
+  function heading(step,title){active=step;ensure(18);fill(14,y-1,10,10,step===2?gold:ink,2);text(String(step+1),17.4,y+5.6,12,true,step===2?ink:white);text(title,28,y+6,17,true);y+=15;continued=title}
+  function sub(t){ensure(12);text(t,14,y+4,12,true);y+=8}
+  function para(t,size=10.5,color=muted){const ls=wrap(t,180,size);for(const l of ls){ensure(5.5);text(l,14,y+3.8,size,false,color);y+=4.8}y+=1.6}
+  function link(t,url){const ls=wrap(t,178,10,true);for(const l of ls){ensure(6.5);inlineLink(l,url,15,y+3.8,10);y+=6.2}y+=2}
+  function pairHead(a='Official term / requirement',b='What does it mean?'){ensure(12);fill(14,y,182,8,ink,1.5);text(a,18,y+5.5,9.5,true,white);text(b,91,y+5.5,9.5,true,white);y+=10}
+  function pair(term,meaning,answer='',shade=false){let l=wrap(term,66,10,true),rr=wrap(meaning,100,10);if(answer!=='')rr=rr.concat(wrap('Your answer: '+answer,100,10,true).map(v=>({v,b:true})));while(l.length||rr.length){const rowH=Math.max(l.length,rr.length,1)*4.3+3;if(y+Math.min(rowH,30)>256){pageStart();pairHead()}const max=Math.max(1,Math.floor((256-y-4)/4.3));const left=l.splice(0,max),right=rr.splice(0,max),h=Math.max(left.length,right.length,1)*4.3+3;if(shade)fill(14,y,182,h,paper,1.5);left.forEach((v,i)=>text(v,18,y+3.7+i*4.3,10,true));right.forEach((v,i)=>text(typeof v==='string'?v:v.v,91,y+3.7+i*4.3,10,typeof v!=='string',typeof v==='string'?muted:ink));y+=h+.7}}
+  function fact(term,value,shade=false){pair(term,String(value??'Not entered'),'',shade)}
+  function notice(title,body){const ls=wrap(body,170,10.5);const h=ls.length*4.8+12;ensure(h);fill(14,y,182,h,[248,241,223]);text(title,18,y+5.3,11,true);ls.forEach((l,i)=>text(l,18,y+10.5+i*4.8,10.5,false,ink));y+=h+3}
+  function checklist(){pairHead('Required document / task','What does it mean?');documentMeanings.forEach(([t,v],i)=>pair((m.personal?(m.checks.includes(i)?'[x] ':'[ ] '):'[ ] ')+t,v,'',i%2===0))}
+  newPage(0);heading(0,'Choose your goal');sub(m.program.name);para(m.program.description);para(m.program.timeline,10.5,ink);if(m.sample)para('Example only: the pathway, costs and applicant answers are illustrative. Confirm that the property qualifies for this program with LBA. No application has been submitted.');
+  heading(1,'Find a property');if(m.property.length){pairHead('Property information','What we know');m.property.filter(([k])=>['Address','Neighborhood','ZIP code','Parcel','Listing status','Open work orders','Closed work orders','Liens waiting for payment'].includes(k)).forEach(([k,v],i)=>fact(k,v,i%2===0));if(m.property.some(([k,v])=>k==='Liens waiting for payment'&&Number(v)>0))para('Some liens may qualify for forgiveness. Contact LBA to learn more.');if(m.listing)para('See Resource 04 in the official resource index.');para(m.sample?'Availability shown in FWRD audit dated December 11, 2026. Listings can change.':'Availability was checked against City listings; it can change. Confirm the current listing before applying.')}else para('Choose an available property on the map when you are ready.');
+  heading(2,'Connect with LBA');notice('Before you spend money or apply','Ask LBA about the property, program rules, paperwork and costs. They can help you work out your next step. Formal approval is made by the Landbank Board.');para('This packet is a planning aid, not an official application or approval.');
+  newPage(3);heading(3,'Make your plan');sub('What you need to know');para(m.program.notice);m.program.checks.forEach(t=>para('• '+t));notice('Important: property return rules','If you do not meet the deed restrictions, the Landbank may require the property to be returned. You could lose money you spent. Ask LBA to help you understand the actual listing, deed and Program Agreement before committing money.');
+  pairHead();[['Deed restrictions / Program Agreement',meaningOf('deed restrictions')],['Owner-occupant',meaningOf('owner-occupant')],['Proof of funds',meaningOf('proof of funds')],['Site and building plans',meaningOf('site and building plans')]].forEach(([a,b],i)=>pair(a,b,'',i%2===0));
+  if(m.personal){const extras=m.property.filter(([k])=>!['Address','Neighborhood','ZIP code','Parcel','Listing status','Open work orders','Closed work orders','Liens waiting for payment'].includes(k));if(extras.length){newPage(3);heading(3,'Know your property');pairHead('Property information','What we know');extras.forEach(([k,v],i)=>pair(k,String(v)+' — '+meaningOf(k),'',i%2===0));para('City records may be incomplete.')}
+    newPage(3);heading(3,'Work out your budget');para('These are '+(m.sample?'illustrative sample costs, not actual prices or quotes.':'your own entered estimates, not verified property prices or contractor quotes.')+' Blank amounts are unknown, not zero.');pairHead('Cost item','Your estimate');m.budgetLabels.forEach((k,i)=>fact(k,money(m.budget.values[i]),i%2===0));fact('Extra for unexpected costs',m.budget.reserve+'% of entered work costs');notice('Estimated project total: '+money(m.budget.total)+(m.budget.partial?' (partial)':''),'Remaining funding needed: '+(m.budget.values[9]===null?'Unknown':money(Math.max(0,m.budget.total-m.budget.values[9])))+(m.budget.partial?' (partial estimate).':'.'));ensure(35);sub('Your project plan');para('Work to do: '+m.plan.work,10.5,ink);para('Planned dates: '+m.plan.timeline);para('Who will do the work: '+m.plan.worker);
+    newPage(3);heading(3,'Fill out your project information');para('These answers help you prepare the official application. They have not been submitted.');pairHead();m.answers.forEach(([k,v],i)=>pair(k,meaningOf(k),v,i%2===0));
+    if(y>130)newPage(3);else{active=3;continued=''}heading(3,'See how your plan may be scored');para('The Landbank may compare applications using its official scoring worksheet. This is an estimated self-score, not a decision or guarantee.');sub('Estimated worksheet score: '+m.score+' points');pairHead('Official scoring item','What does it mean?');m.scoreItems.forEach(([id,t,points],i)=>pair((m.selectedScores.includes(id)?'[x] ':'[ ] ')+t+' ('+(points>0?'+':'')+points+' pts)',scoreMeanings[i],'',i%2===0));para('See Resource 03 in the official resource index.');
+  }
+  if(y>85)newPage(4);else{active=4;continued=''}heading(4,'Get your packet together');para(m.personal?'Use this list to review what you have prepared. Checked items reflect your answers, not verification by the Landbank.':'Use this list as you prepare your documents.');checklist();para('See Resources 01 and 02 in the official resource index.');heading(5,'Ready to apply?');para('Review your documents and questions with LBA first. When ready, log in to the official Landbank portal, complete its application and upload the required documents as PDFs. The Landbank makes the official eligibility and approval decisions.');para('See Resources 04 and 05 in the official resource index.');para('If you run into a problem, contact LBA first. This guide never submits an application on your behalf.');
+  newPage(5);heading(5,'Official Louisville Landbank Resources');para('Louisville Landbank Authority / Reference index');link('01  Single-Parcel Purchaser Packet',officialPacket);link('02  Development Program Rules',officialPolicy);link('03  Project Outline and Scoring Criteria',officialScoreSheet);if(m.listing)link('04  Official Property Listing',m.listing);else para('04  Official Property Listing - select a property first.');link('05  Application Portal',officialPortal);
+  return doc;
+}
+function makeGuide(personal){const row=selectedRow(),program=pathCopy[state.selectedPath];if(personal&&(!row||rowStatus(row)!=='available'||!state.quest.briefing||packetChecks.size!==packetItems.length))return alert('Choose an available property and finish your checklist first.');if(!program||!window.jspdf)return alert('PDF generator unavailable.');const a=row&&auditFor(row);const model={personal,sample:false,program,property:propertyFacts(row),listing:a&&(a.current_property_url||a.listing_url),budget:budgetData(),budgetLabels,plan:{work:document.getElementById('project-plan').value||'Not entered',timeline:document.getElementById('project-timeline').value||'Not entered',worker:document.getElementById('project-worker').value},answers:applicationAnswers(),score:selectedScore(),scoreItems,selectedScores:scoreItems.filter(([id])=>document.querySelector('[data-score="'+id+'"]')?.checked).map(([id])=>id),checks:[...packetChecks]};const doc=renderJourneyPacket(model,window.jspdf.jsPDF);doc.save('louisville-'+(personal&&row?addressKey(row).replace(/[^a-z0-9]/gi,'-'):state.selectedPath)+'-guide.pdf');if(personal){downloaded=true;updateQuest()}}
+function downloadJourneySample(){if(!window.jspdf)return alert('PDF generator unavailable.');const values=[5000,0,0,0,0,0,120000,8000,5000,100000];const sampleRow=state.ready&&state.rows.find(row=>addressKey(row)==='1014S32NDST');const model={personal:true,sample:true,program:pathCopy.build,property:sampleRow?propertyFacts(sampleRow):[['Address','1014 S. 32nd Street'],['Neighborhood','Parkland, Louisville, KY'],['Parcel','045C00460000'],['Listing status','Marked available in December 11 audit'],['Owner','Landbank Authority'],['Zoning','R5']],listing:'https://public-lky.epropertyplus.com/property/045C00460000',budget:{values,reserve:15,total:157950,partial:false},budgetLabels,plan:{work:'Explore building one modest home, subject to property and program confirmation.',timeline:'Illustrative: 12 months after purchase, if allowed.',worker:'Hire qualified contractors.'},answers:[['Selected property','1014 S. 32nd Street'],['Project name','Example new home'],['Applicant name','Sample applicant'],['Email and phone','Not provided for demonstration'],['Applicant or organization type','Individual'],['Proposed home type and number of units','One single-family home (example)'],['Intended end use','Owner-occupant'],['Describe the new home and how it fits the lot','Confirm the lot, allowed use and building plan with LBA.'],['Target start and completion dates','To be confirmed'],['Site/building plan status','Need to confirm'],['Proof of project funds or financing','Illustrative available funding: $100,000; not verified.']],score:80,scoreItems,selectedScores:['owner','single','energy'],checks:[0]};renderJourneyPacket(model,window.jspdf.jsPDF).save('louisville-sample-resident-packet.pdf')}
+function downloadPacket(){makeGuide(true)}
+    function renderBriefing(){
+      const key=state.selectedPath,path=pathCopy[key];
+      document.querySelectorAll('[data-guide-path]').forEach(function(button){button.setAttribute('aria-pressed',button.dataset.guidePath===key?'true':'false')});
+      if(!path){
+        document.getElementById('briefing-title').textContent='Choose what you want to do';
+        document.getElementById('briefing-lede').textContent='Choose an option below. We’ll explain what it means and what to do next.';
+        document.getElementById('briefing-emblem').textContent='✦';
+        document.getElementById('briefing-project').textContent='Choose one of the options above to learn more.';
+        document.getElementById('briefing-timeline').hidden=true;
+        document.getElementById('briefing-warning').hidden=true;
+        document.getElementById('briefing-warning-text').textContent='';
+        const checks=document.getElementById('briefing-checklist');checks.replaceChildren();addText(checks,'li','','Choose an option above to get started.');
+      }else{
+        document.getElementById('briefing-title').textContent=path.name;
+        document.getElementById('briefing-lede').textContent='Here’s how '+path.name+' works. Use this guide to prepare your application packet.';
+        document.getElementById('briefing-emblem').textContent=path.emblem;
+        document.getElementById('briefing-project').textContent=path.description;
+        const timeline=document.getElementById('briefing-timeline');timeline.textContent=path.timeline;timeline.hidden=!path.timeline;
+        const checks=document.getElementById('briefing-checklist');checks.replaceChildren();path.checks.forEach(function(item){addText(checks,'li','',item)});
+        document.getElementById('briefing-warning-text').textContent=path.notice;
+        document.getElementById('briefing-warning').hidden=false;
+      }
+      const summary=document.getElementById('goal-summary');if(summary){summary.hidden=!path;summary.replaceChildren();if(path){addText(summary,'h3','',path.name);addText(summary,'p','',path.description);}}
+      updateBriefingProgress();
+    }
+    function openEducation(pathKey){if(pathKey&&!state.selectedPath)choosePath(pathKey);jGo(selectedRow()&&state.selectedPath?2:0)}
+    function choosePath(pathKey){if(!pathCopy[pathKey])return;if(state.selectedPath!==pathKey){state.selectedPath=pathKey;resetPacket();wizardStep=0}document.querySelectorAll('[data-path]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.path===pathKey?'true':'false'));renderInAppApplication();renderBriefing();updateQuest()}
+    function addHistoryItem(parent,title,detail){const item=document.createElement('div');item.className='history-record';addText(item,'strong','',title);if(detail)addText(item,'div','',detail);parent.append(item)}
+    function addRecordGroup(parent,heading,records,kind){
+      if(!records.length)return;
+      const group=document.createElement('div');group.className='history-list';
+      records.forEach(function(record){
+        let title='',detail='';
+        if(kind==='resolved'){
+          title=niceDate(record.STATUS_DATE||record.DATE_OPENED);
+          detail=[record.RECORD_TYPE,record.RECORD_STATUS].filter(Boolean).join(' · ');
+        }else if(kind==='work'){
+          const props=record.props||{};
+          title=niceDate(props.DATE_OPENED||props.DATE_CREATED||props.CREATED_DATE||props.OPEN_DATE||props.date_opened||props.date);
+          detail=[props.record_type||props.RECORD_TYPE||props.WORK_TYPE||props.type||props.description||props.DESCRIPTION,props.record_status||props.RECORD_STATUS||props.STATUS||props.status].filter(Boolean).join(' · ');
+          if(!detail){const values=Object.entries(props).filter(function(entry){return !/address|latitude|longitude|(^|_)(lat|long)($|_)/i.test(entry[0])&&entry[1]!==null&&String(entry[1]).trim()}).map(function(entry){return entry[0].replaceAll('_',' ')+': '+entry[1]});detail=values.slice(0,2).join(' · ')}
+        }else{
+          title=niceDate(record.STATUS_DATE||record.DATE_OPENED);
+          detail=[record.RECORD_TYPE,record.RECORD_STATUS].filter(Boolean).join(' · ');
+        }
+        addHistoryItem(group,title,detail||'City record details unavailable');
+      });
+      parent.append(group);
+    }
+    function buildPopup(row){
+      const wrapper=document.createElement('div');
+      addText(wrapper,'strong','popup-address',row.props.address||'Address unavailable');
+      addText(wrapper,'div','popup-area',(row.neighborhood||'Louisville Metro')+(row.props.ZIPCODE?' · '+row.props.ZIPCODE:''));
+      addText(wrapper,'div','popup-status '+statusClass(row),statusText(row));
+      if(rowStatus(row)==='unknown')addText(wrapper,'p','popup-note','We couldn’t match this address to a current City listing. Ask LBA for help confirming availability.');
+      if(rowStatus(row)==='approved')addText(wrapper,'p','popup-note','The City’s page shows an application has already been approved. This property is not open for new applications.');
+      const work=workFor(row),history=resolvedFor(row),waiting=waitingLienCount(row);
+      renderHistoryTallies(wrapper,row);
+      if(waiting>0)addText(wrapper,'p','popup-note','Some liens may qualify for forgiveness. Contact LBA to learn more.');
+      const details=document.createElement('details');details.className='popup-details';
+      const total=work.length+history.length;
+      const summaryEl=document.createElement('summary');summaryEl.textContent=total?'View work-order history ('+total+')':'View work-order history';details.append(summaryEl);
+      if(work.length){addText(details,'strong','','Open work orders');addRecordGroup(details,'',work,'work')}
+      if(history.length){addText(details,'strong','','Historical work orders');addRecordGroup(details,'',history,'resolved')}
+      if(!total&&state.historyState==='ready')addText(details,'p','popup-note','No city records were found for this address in the files shown here. That does not mean no work was done.');
+      if(state.historyState==='loading')addText(details,'p','popup-note','Loading city records…');
+      if(state.historyState==='error')addText(details,'p','popup-note','City records could not be loaded.');
+      wrapper.append(details);
+      addText(wrapper,'p','popup-note','Prepare your packet here before applying.');
+      const guideButton=document.createElement('button');guideButton.type='button';guideButton.className='popup-education';guideButton.textContent='Choose this property →';
+      guideButton.addEventListener('click',function(event){event.preventDefault();L.DomEvent.stopPropagation(event);if(state.selected!==addressKey(row))resetPacket();state.selected=addressKey(row);state.quest.property=true;renderInAppApplication();map.closePopup();updateQuest();jGo(2)});if(rowStatus(row)==='available')wrapper.append(guideButton);const help=document.createElement('button');help.className='popup-education';help.textContent=rowStatus(row)==='unknown'?'Ask LBA about this property':'Need help? LBA';help.onclick=showHelp;wrapper.append(help);
+      return wrapper;
+    }
+    const neighborhoodOptions=document.getElementById('neighborhood-options');
+    const neighborhoodClear=document.getElementById('neighborhood-clear');
+    const neighborhoodCounts=new Map();
+    function mountNeighborhoodFilters(){neighborhoodOptions.replaceChildren();neighborhoodCounts.clear();neighborhoodNames.forEach(function(name){const label=document.createElement('label');label.className='neighborhood-option';const input=document.createElement('input');input.type='checkbox';input.value=name;const title=document.createElement('span');title.textContent=name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());const count=document.createElement('span');count.className='neighborhood-count';count.textContent='—';count.setAttribute('aria-hidden','true');neighborhoodCounts.set(name,count);label.append(input,title,count);neighborhoodOptions.append(label);input.addEventListener('change',function(){if(input.checked)state.neighborhoods.add(name);else state.neighborhoods.delete(name);render({preserveView:true})})});}
+    neighborhoodClear.addEventListener('click',function(){state.neighborhoods.clear();neighborhoodOptions.querySelectorAll('input').forEach(input=>input.checked=false);render({preserveView:true})});
+    function updateNeighborhoodFilters(){const counts=new Map();if(state.ready){state.rows.forEach(row=>{if(rowStatus(row)==='available'){const n=String(row.neighborhood||'').trim().toUpperCase();counts.set(n,(counts.get(n)||0)+1)}});neighborhoodCounts.forEach((el,name)=>el.textContent=String(counts.get(name)||0))}const size=state.neighborhoods.size;document.getElementById('neighborhood-summary').textContent=size?size+' selected':'All neighborhoods';neighborhoodClear.disabled=!size}
+    const isZipQuery=query=>/^\d{5}$/.test(query.trim());
+    function matchesResidentSearch(row,query){const q=query.trim().toUpperCase();if(!q)return true;if(isZipQuery(q))return String(row.props.ZIPCODE||'')===q;const address=String(row.props.address||'').toUpperCase(),area=String(row.neighborhood||'').toUpperCase();const normalized=normalizeAddress(q);return address.includes(q)||area.includes(q)||(normalized.length>0&&normalizeAddress(address).includes(normalized))}
+    function visibleRows(){
+      const query=state.query.trim().toUpperCase();
+      return state.rows.filter(function(row){
+        if(rowStatus(row)!=='available')return false;
+        if(state.neighborhoods.size&&!state.neighborhoods.has(String(row.neighborhood||'').trim().toUpperCase()))return false;
+        if(!query)return true;
+        return matchesResidentSearch(row,query);
+      });
+    }
+    function searchRegion(grouped){const q=state.query.trim().toUpperCase();if(!q||jStep!==1)return;if(isZipQuery(q)){const shapes=state.zipPolys.filter(f=>String(f.properties.ZIPCODE)===q);if(shapes.length){const bounds=L.geoJSON({type:'FeatureCollection',features:shapes}).getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[20,20],maxZoom:15,animate:false});return}}const areas=state.polys.filter(f=>String(f.properties.name||'').toUpperCase()===q);if(areas.length){const bounds=L.geoJSON({type:'FeatureCollection',features:areas}).getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[20,20],maxZoom:15,animate:false});return}if(grouped.length===1)map.setView([grouped[0].lat,grouped[0].lng],16,{animate:false});else if(grouped.length>1&&q.length>=3){const bounds=L.latLngBounds(grouped.map(row=>[row.lat,row.lng]));if(bounds.isValid())map.fitBounds(bounds,{padding:[20,20],maxZoom:15,animate:false})}}
+    function updateZipSearchStatus(){const el=document.getElementById('zip-search-status'),q=state.query.trim();el.textContent=isZipQuery(q)?state.zipState==='loading'?'Checking ZIP-code boundaries…':state.zipState==='error'?'ZIP lookup temporarily unavailable. Search by address or neighborhood.':!state.zipPolys.some(f=>String(f.properties.ZIPCODE)===q)?'ZIP code not found in the available boundary data.':'':'';}
+    async function loadResidentZipCodes(){try{const endpoint='https://gis.lojic.org/maps/rest/services/LojicSolutions/OpenDataAddresses/MapServer/3/query';const params=new URLSearchParams({where:'1=1',outFields:'ZIPCODE',outSR:'4326',returnGeometry:'true',f:'geojson'});const response=await fetch(endpoint+'?'+params);if(!response.ok)throw Error('ZIP boundary service HTTP '+response.status);const json=await response.json();if(!Array.isArray(json.features))throw Error('ZIP boundary response unavailable');state.zipPolys=json.features.filter(f=>f.geometry&&f.properties?.ZIPCODE);if(!state.zipPolys.length)throw Error('Empty ZIP boundary data');for(const row of state.rows){const area=state.zipPolys.find(f=>pointInGeometry([row.lng,row.lat],f.geometry));if(area)row.props.ZIPCODE=String(area.properties.ZIPCODE)}state.zipState='ready'}catch(e){console.warn('ZIP code lookup unavailable',e);state.zipState='error'}render({preserveView:!isZipQuery(state.query)});renderPropertyFacts(selectedRow())}
+    function render({preserveView=false}={}){
+      updateNeighborhoodFilters();updateZipSearchStatus();
+      if(!state.ready)return;
+      const rows=visibleRows();
+      const unique=new Map();rows.forEach(function(row){const key=addressKey(row)||row.id;if(!unique.has(key))unique.set(key,row)});
+      const grouped=Array.from(unique.values());
+      document.getElementById('result-count').textContent=grouped.length.toLocaleString()+' shown';
+      document.getElementById('map-count').innerHTML='<strong>'+grouped.length.toLocaleString()+' green available properties shown</strong>';
+      
+      const fresh=document.querySelector('#freshness span');
+      if(state.audit&&state.audit.checked_at){fresh.textContent=(isFresh()?'City listings checked ':'Last checked ')+new Date(state.audit.checked_at).toLocaleString()+(isFresh()?'':' · availability not confirmed');document.querySelector('.fresh-dot').style.background=isFresh()?'#23865b':'#b1782e'}else{fresh.textContent='Could not check City listings';document.querySelector('.fresh-dot').style.background='#8b999c'}
+      statusEl.textContent='Only recent listings marked available are shown in green. Other statuses are excluded. Check the official listing before you apply.';
+      listEl.replaceChildren();markerLayer.clearLayers();
+      if(!grouped.length){const zip=isZipQuery(state.query);const message=zip&&state.zipState==='loading'?'Checking ZIP-code boundaries…':zip&&state.zipState==='error'?'ZIP lookup is temporarily unavailable. Try an address or neighborhood.':'No recently checked available properties match your search or neighborhood filters. Try another search or show all neighborhoods.';addText(listEl,'div','no-results',message);if(!preserveView)searchRegion(grouped);return}
+      const fragment=document.createDocumentFragment();
+      grouped.forEach(function(row){
+        const key=addressKey(row),pillStatus=rowStatus(row),waiting=waitingLienCount(row);
+        const button=document.createElement('button');button.type='button';button.className='property-row'+(state.selected===key?' selected':'');button.setAttribute('role','option');button.setAttribute('aria-selected',state.selected===key?'true':'false');
+        const top=document.createElement('div');top.className='row-top';
+        const titlebox=document.createElement('div');addText(titlebox,'div','row-address',row.props.address||'Address unavailable');addText(titlebox,'div','row-neighborhood',(row.neighborhood||'Louisville Metro')+(row.props.ZIPCODE?' · '+row.props.ZIPCODE:''));top.append(titlebox);
+        addText(top,'span','status-pill '+pillStatus,statusText(row));button.append(top);
+        renderHistoryTallies(button,row,true);
+        button.addEventListener('click',function(){selectRow(row,true)});fragment.append(button);
+        const marker=L.circleMarker([row.lat,row.lng],{radius:7,color:'#24444b',weight:1.5,fillColor:mapColor(row),fillOpacity:.92}).addTo(markerLayer);
+        marker.bindPopup(buildPopup(row),{maxWidth:370,minWidth:285,maxHeight:Math.min(window.innerHeight*.68,620)});
+        marker.on('click',function(){if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest();listEl.querySelectorAll('.property-row').forEach(function(item){const selected=item.querySelector('.row-address')&&normalizeAddress(item.querySelector('.row-address').textContent)===key;item.classList.toggle('selected',!!selected);item.setAttribute('aria-selected',selected?'true':'false');if(selected)item.scrollIntoView({block:'nearest'})})});
+      });
+      listEl.append(fragment);
+      if(!preserveView)searchRegion(grouped);
+    }
+    function selectRow(row,open){
+      const key=addressKey(row);if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest();render();
+      map.setView([row.lat,row.lng],16,{animate:true});
+      if(open){const marker=markerLayer.getLayers().find(function(item){const ll=item.getLatLng();return Math.abs(ll.lat-row.lat)<1e-8&&Math.abs(ll.lng-row.lng)<1e-8});if(marker)marker.openPopup()}
+    }
+    async function loadAudit(){
+      try{const response=await fetch('../data/landbank-verification.json?resident='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('Listing snapshot unavailable');state.audit=await response.json();state.auditState='ready'}catch(error){console.warn('Landbank listing snapshot unavailable',error);state.audit=null;state.auditState='error'}
+    }
+    async function loadHistory(){
+      try{
+        const files=Array.from({length:10},function(_,index){return '../data/vap-closed-'+String(index).padStart(2,'0')+'.txt'});
+        const batches=await Promise.all(files.map(async function(file){const response=await fetch(file);if(!response.ok)throw new Error(file+' HTTP '+response.status);const encoded=(await response.text()).replace(/\s/g,'');const binary=Uint8Array.from(atob(encoded),function(character){return character.charCodeAt(0)});const stream=new Blob([binary]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(stream).text())}));
+        const groups=new Map();
+        batches.forEach(function(batch){batch.forEach(function(record){const [id,address,recordStatus,statusDate,recordType,dateOpened,lat,lng]=record;const key=normalizeAddress(address);if(!key||!Number.isFinite(lat)||!Number.isFinite(lng))return;let group=groups.get(key);if(!group){const area=state.polys.find(function(poly){return pointInGeometry([lng,lat],poly.geometry)});group={area:area,lat:lat,lng:lng,records:new Map()};groups.set(key,group)}if(!group.area)return;group.records.set(String(id||group.records.size),{RECORD_ID:id,ADDRESS:address,RECORD_STATUS:recordStatus,STATUS_DATE:statusDate,RECORD_TYPE:recordType,DATE_OPENED:dateOpened,LATITUDE:lat,LONGITUDE:lng})})});
+        groups.forEach(function(group,key){if(!group.area||!group.records.size)return;const records=Array.from(group.records.values());state.history.set(key,records.filter(function(record){return !/^(?:awaiting\s+payment|waiting\s+for\s+payment)$/i.test(String(record.RECORD_STATUS||'').trim())}));const pending=records.filter(function(record){return /^(?:awaiting\s+payment|waiting\s+for\s+payment)$/i.test(String(record.RECORD_STATUS||'').trim())});if(pending.length)state.awaiting.set(key,pending)});
+        state.historyState='ready';
+      }catch(error){console.warn('City history unavailable',error);state.historyState='error'}
+      render({preserveView:true});renderPropertyFacts(selectedRow());
+    }
+    async function loadMapData(){
+      try{
+        statusEl.textContent='Loading Louisville Metro properties…';
+        const response=await fetch('../citywide-base.html',{cache:'no-store'});if(!response.ok)throw new Error('Map source HTTP '+response.status);const html=await response.text();
+        const raw={work:sourceData(html,'DATA_WORK'),metro:sourceData(html,'DATA_METRO')};const neighborhoods=sourceData(html,'DATA_NEIGHBORHOODS');
+        state.polys=neighborhoods.features.filter(f=>f.geometry);neighborhoodNames.push(...new Set(state.polys.map(f=>String(f.properties.name||'').toUpperCase()).filter(Boolean)));neighborhoodNames.sort();mountNeighborhoodFilters();
+        borderLayer.addData({type:'FeatureCollection',features:state.polys});
+        ['work','metro'].forEach(function(kind){state[kind]=raw[kind].features.filter(function(feature){return feature.geometry&&feature.geometry.type==='Point'&&Array.isArray(feature.geometry.coordinates)}).map(function(feature,index){const [lng,lat]=feature.geometry.coordinates;const area=state.polys.find(function(poly){return pointInGeometry([lng,lat],poly.geometry)});return {id:kind+'-'+index,kind:kind,lng:lng,lat:lat,neighborhood:area&&area.properties.name||'',props:feature.properties||{}}}).filter(function(row){return Number.isFinite(row.lat)&&Number.isFinite(row.lng)})});
+        const byAddress=new Map();state.metro.forEach(function(row){const key=addressKey(row);if(key&&!byAddress.has(key))byAddress.set(key,row)});state.rows=Array.from(byAddress.values());
+        await loadAudit();state.ready=true;render();
+        const available=visibleRows();jBounds=available.length?L.latLngBounds(available.map(row=>[row.lat,row.lng])):L.geoJSON({type:'FeatureCollection',features:state.polys}).getBounds();if(jStep===1)jResize();
+        loadHistory();loadResidentZipCodes();
+      }catch(error){console.error('Resident map failed to load',error);statusEl.textContent='The map could not load. Please refresh or ask LBA for help.';listEl.innerHTML='';addText(listEl,'div','no-results','Louisville Metro properties are temporarily unavailable.');document.getElementById('map-count').innerHTML='<strong>Property map unavailable</strong>';document.querySelector('#freshness span').textContent='Could not load listing details'}
+    }
+    document.querySelectorAll('[data-path]').forEach(function(button){button.addEventListener('click',function(){choosePath(button.dataset.path)})});
+    document.querySelectorAll('[data-guide-path]').forEach(function(button){button.addEventListener('click',function(){choosePath(button.dataset.guidePath)})});
+    document.getElementById('open-all-guides').addEventListener('click',function(){openEducation(state.selectedPath)});
+    document.getElementById('close-education').addEventListener('click',function(){educationDialog.close()});
+    document.getElementById('complete-briefing').addEventListener('click',function(){if(wizardStep===0){state.quest.briefing=true;wizardStep=1}else if(wizardStep===1){if(!selectedRow())return;wizardStep=2}else if(wizardStep===2){if(packetChecks.size!==packetItems.length)return;wizardStep=3}else{educationDialog.close();return}updateQuest();document.querySelector('.dialog-body').scrollTop=0});
+    educationDialog.addEventListener('click',function(event){if(event.target===educationDialog)educationDialog.close()});
+    document.querySelectorAll('[data-mode]').forEach(function(button){button.addEventListener('click',function(){state.mode=button.dataset.mode;document.querySelectorAll('[data-mode]').forEach(function(item){item.setAttribute('aria-pressed',item===button?'true':'false')});render()})});
+    searchEl.addEventListener('input',function(){state.query=searchEl.value;render();});
+    window.addEventListener('resize',function(){map.invalidateSize()});
+    document.getElementById('wizard-back').onclick=()=>{wizardStep=Math.max(0,wizardStep-1);updateQuest();document.querySelector('.dialog-body').scrollTop=0};
+    document.querySelectorAll('[data-wizard-step]').forEach(el=>el.onclick=()=>{wizardStep=Number(el.dataset.wizardStep);updateQuest();document.querySelector('.dialog-body').scrollTop=0});
+    document.getElementById('pick-property').onclick=()=>{educationDialog.close();document.getElementById('map')?.scrollIntoView({block:'start'})};
+    document.getElementById('download-guide').onclick=()=>makeGuide(false);
+    document.querySelectorAll('[data-budget],#budget-reserve,#project-plan,#project-timeline,#project-worker').forEach(e=>e.addEventListener('input',()=>{downloaded=false;refreshBudget();updateQuest()}));
+    document.getElementById('resume-packet').onclick=()=>openEducation(state.selectedPath);
+    document.getElementById('download-packet').onclick=downloadPacket;
+    function showHelp(){const d=document.getElementById('j-help');if(!d.open)d.showModal()}
+    ['header-help','footer-help','dialog-help'].forEach(id=>document.getElementById(id).onclick=showHelp);
+    const jTitles=['What would you like to do?','Find a property in Louisville Metro.','Let’s connect with LBA.','Get your plan together.','Your preparation packet.','Ready to apply?'];
+    const jLedes=['Pick the option that sounds most like your goal.','Enter a ZIP code, address or neighborhood. Only green listings are shown.','Get help understanding your property before spending money or applying.','Open each section and fill in what you know. Ask LBA about anything you are unsure of.','Download your own guide with your property and the information you entered.','When your documents are ready, submit them through the official Landbank portal.'];
+    const jNext=['Find a property →','Connect with LBA →','Make my plan →','Get my packet →','Ready to apply →',''];
+    function jResize(){requestAnimationFrame(()=>{map.invalidateSize();if(!jFitted&&jBounds?.isValid()){map.fitBounds(jBounds,{padding:[18,18],maxZoom:15});jFitted=true}if(state.query.trim()&&!jFitted)searchRegion(visibleRows())})}
+    function jFlags(){const row=selectedRow(),p=!!row&&rowStatus(row)==='available';return [!!state.selectedPath,p,jSupport&&p,jPlan&&packetChecks.size===packetItems.length&&p,downloaded&&p,false]}
+    function jMax(){let n=0;const f=jFlags();while(n<5&&f[n])n++;return n}
+    function jSync(){const f=jFlags(),max=jMax(),row=selectedRow();document.querySelector(".j-mobile-label").textContent="Step "+(jStep+1)+" of 6 · "+document.querySelectorAll(".j-stop-copy strong")[jStep].textContent;document.querySelectorAll("[data-mobile-go]").forEach((b,i)=>{b.disabled=i>max&&i!==jStep;b.classList.toggle("done",f[i]);b.classList.toggle("active",i===jStep);b.textContent=f[i]&&i!==jStep?"✓":String(i+1);if(i===jStep)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});document.querySelectorAll('[data-go]').forEach((b,i)=>{b.disabled=i>max&&i!==jStep;b.classList.toggle('active',i===jStep);b.classList.toggle('done',f[i]);b.querySelector('.j-pin').textContent=f[i]?'✓':String(i+1);if(i===jStep)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});document.getElementById('j-progress').textContent='Your journey · Step '+(jStep+1)+' of 6';const next=document.getElementById('j-next');next.hidden=jStep===5;next.textContent=jNext[jStep];next.disabled=jStep===0?!f[0]:jStep===1||jStep===2?!f[1]:jStep===3?(!f[1]||!jSupport||packetChecks.size!==packetItems.length):jStep===4?!f[4]:true;document.getElementById('j-back').disabled=jStep===0;document.getElementById('j-next-hint').textContent=jStep===0&&!f[0]?'Choose one of the four options to continue.':jStep===1&&!f[1]?'Select an available property on the map or list.':jStep===3&&packetChecks.size!==packetItems.length?'Complete the required documents checklist to continue.':jStep===4&&!f[4]?'Download your preparation packet to unlock the final step.':'';document.getElementById('j-selected').textContent=row?row.props.address+' · '+row.neighborhood+' · '+statusText(row):'Choose a green property to continue.';document.querySelector('[data-go="0"] small').textContent=state.selectedPath?pathCopy[state.selectedPath].name:'What would you like to do?';document.querySelector('[data-go="1"] small').textContent=row?row.props.address:'Explore Louisville Metro';}
+    function jGo(i,scroll=true){if(i<0||i>5||(i>jMax()&&i>=jStep))return;jStep=i;document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=Number(p.dataset.panel)!==i);document.getElementById('j-kicker').textContent='Step '+(i+1)+' of 6'+(i===0?' · Start here':'');document.getElementById('j-heading').textContent=jTitles[i];document.getElementById('j-lede').textContent=jLedes[i];jSync();if(i===3){const rules=document.getElementById('goal-rules'),p=pathCopy[state.selectedPath];if(rules&&p){rules.replaceChildren();addText(rules,'h3','','Requirements for your chosen program');addText(rules,'p','',p.notice);const ul=document.createElement('ul');p.checks.forEach(t=>addText(ul,'li','',t));rules.append(ul);addText(rules,'p','','City history may be incomplete. Some liens may qualify for forgiveness. Ask LBA for help.')}}if(i===1)jResize();if(scroll){document.getElementById('j-heading').focus({preventScroll:true});document.getElementById('j-work').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
+    function jDetails(parent,title,nodes,open=false){const d=document.createElement('details');d.className='j-more';d.open=open;const sum=document.createElement('summary');sum.textContent=title;const body=document.createElement('div');body.className='j-more-body';nodes.forEach(n=>{if(n)body.append(n)});d.append(sum,body);parent.append(d);return d}
+    function jRange(start,end){const nodes=[];let n=start;while(n&&n!==end){const next=n.nextSibling;nodes.push(n);n=next}return nodes}
+    function jMount(){
+      const goal=document.querySelector('[data-panel="0"]'),plan=document.querySelector('[data-panel="3"]'),packet=document.querySelector('[data-panel="4"]'),apply=document.querySelector('[data-panel="5"]'),paths=document.querySelector('.paths'),learn=document.querySelector('[data-stage="0"]'),prep=document.querySelector('[data-stage="2"]'),download=document.querySelector('[data-stage="3"]');
+      goal.append(paths);document.getElementById('j-map-slot').append(document.querySelector('section[aria-labelledby="map-title"]'));
+      const plain=[['Build a new home','Build Back Our Blocks · Start with an empty lot.'],['Fix up a home and live in it','Homeowners First · Renovate and live there.'],['Save an existing building','Save Our Structures · Take on a major renovation.'],['Remove an unsafe building','Demo for Deed · Work with a licensed demolition contractor.']];
+      paths.querySelectorAll('.path-card').forEach((b,i)=>{b.querySelector('.path-title').textContent=plain[i][0];b.querySelector('.path-short').textContent=plain[i][1]});
+      const summary=document.createElement('div');summary.className='goal-summary';summary.id='goal-summary';summary.hidden=true;goal.append(summary);learn.hidden=true;const note=document.createElement('p');note.className='map-availability-note';note.textContent='Green pins matched available Landbank listings at the last check. Availability can change; confirm the official listing before applying. A green pin is not a reservation or approval.';document.getElementById('j-map-slot').append(note);
+      plan.append(document.querySelector('#j-legacy > .policy-warning'));const rules=document.createElement('div');rules.id='goal-rules';rules.className='goal-summary';plan.append(rules);plan.append(prep);prep.hidden=false;
+      const [first,budget,project,documents]=[...prep.children].filter(n=>n.tagName==='H3');const inline=prep.querySelector('.inline-application');
+      if(!first||!budget||!project||!documents||!inline)throw Error('Missing planning components');
+      const budgetNodes=jRange(budget,project),projectNodes=jRange(project,inline),docNodes=jRange(documents,null);
+      first.hidden=true;jDetails(plan,'1. Check the property details',[document.getElementById('property-facts')]);jDetails(plan,'2. Work out your budget',budgetNodes);jDetails(plan,'3. Make a plan for the work',projectNodes);
+      const scoringNodes=jRange(inline.querySelector('h4'),null);jDetails(plan,'4. Fill out your project information',[inline]);jDetails(plan,'5. See how your application may be scored',scoringNodes);jDetails(plan,'6. Gather your required documents',docNodes,true);
+      packet.append(download);download.hidden=false;apply.append(document.getElementById('apply-stage'));
+      document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>jGo(Number(b.dataset.go)));
+      document.querySelectorAll("[data-mobile-go]").forEach(b=>b.onclick=()=>jGo(Number(b.dataset.mobileGo)));document.getElementById('j-back').onclick=()=>jGo(jStep-1);
+      document.getElementById('j-next').onclick=()=>{if(jStep===2){jSupport=true;state.quest.briefing=true;renderInAppApplication();updateQuest()}if(jStep===3){jPlan=true;updateQuest()}jGo(jStep+1)};
+      document.getElementById('j-help-close').onclick=()=>document.getElementById('j-help').close();
+      renderInAppApplication();jMounted=true;
+    }
+    function openLba(){const row=selectedRow(),a=row&&auditFor(row),listing=a&&(a.current_property_url||a.listing_url);const entries=[["Single-Parcel Purchaser Packet",officialPacket,"Required application documents."],["Development Program Rules",officialPolicy,"Eligibility, deadlines and property requirements."],["Project Outline and Scoring Criteria",officialScoreSheet,"How proposals may be evaluated."],["Official Property Listing",listing,"Select a property to access its listing."],["Application Portal",jStep===5?officialPortal:null,"Available at the final step."]];const list=document.getElementById("lba-list");list.replaceChildren();entries.forEach(([title,url,desc])=>{const li=document.createElement("li"),el=document.createElement(url?"a":"strong");el.textContent=title;if(url){el.href=url;el.target="_blank";el.rel="noopener noreferrer"}const small=document.createElement("small");small.textContent=desc;li.append(el,small);list.append(li)});document.getElementById("lba-index").showModal()}document.querySelectorAll("[data-lba-open]").forEach(b=>b.onclick=openLba);document.getElementById("lba-close").onclick=()=>document.getElementById("lba-index").close();
+    jMount();updateQuest();renderBriefing();jGo(0,false);
+    if(new URLSearchParams(location.search).get('sample')==='1'){const box=document.createElement('div');box.className='j-sample';const label=document.createElement('span');label.textContent='Client demonstration · real property, example answers';const b=document.createElement('button');b.type='button';b.className='j-button primary';b.textContent='Download example PDF';b.onclick=downloadJourneySample;box.append(label,b);document.querySelector('.j-intro').after(box)}
+    loadMapData();
+  </script>
+</body>
+</html>
