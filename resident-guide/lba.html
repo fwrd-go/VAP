@@ -693,6 +693,9 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
 #map .resident-property-popup{margin-bottom:0}
 .fwrd-parcel-tooltip{display:none!important}
 .j-parcel-boundary-status{font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+</style><style id="fwrd-mustard-selection">
+.property-row.selected{background:#f4c344!important;box-shadow:inset 5px 0 #171717!important}
+.legend-dot.selected-parcel{background:#f4c344;border:1px solid #171717;border-radius:0}
 </style></head>
 <body>
   <header class="site-header">
@@ -767,7 +770,7 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
         <div id="resident-map-canvas" class="map-canvas" hidden>
           <div id="map" role="application" aria-label="Louisville Metro map showing only green properties marked available"></div>
           <div class="map-legend" aria-label="Map legend">
-            <span class="legend-item"><i class="legend-dot available"></i>Green · listed as available</span><span id="j-parcel-boundary-status" class="j-parcel-boundary-status" role="status" aria-live="polite"></span>
+            <span class="legend-item"><i class="legend-dot available"></i>Green · available</span><span class="legend-item"><i class="legend-dot selected-parcel"></i>Yellow · selected property</span><span id="j-parcel-boundary-status" class="j-parcel-boundary-status" role="status" aria-live="polite"></span>
             
           </div>
         </div>
@@ -936,8 +939,8 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
     }
     function refreshParcelMarkers(target){
       const view=parcelViews.get(target),key=view?.ready?view.key:'';
-      if(target===map){markerLayer.eachLayer(marker=>{const hidden=!!key&&String(marker.options.fwrdRecordKey).toUpperCase()===key;marker.setStyle({opacity:hidden?0:1,fillOpacity:hidden?0:1});const el=marker.getElement();if(el)el.style.pointerEvents=hidden?'none':''})}
-      else if(target===jMiniMap&&jMiniMarker){jMiniMarker.setStyle({opacity:key?0:1,fillOpacity:key?0:1})}
+      if(target===map){markerLayer.eachLayer(marker=>{const selected=String(marker.options.fwrdRecordKey)===String(state.selected||''),hidden=selected&&!!key&&String(marker.options.fwrdRecordKey).toUpperCase()===key;marker.setStyle({fillColor:selected?'#f4c344':'#23865b',opacity:hidden?0:1,fillOpacity:hidden?0:1});const el=marker.getElement();if(el)el.style.pointerEvents=hidden?'none':''})}
+      else if(target===jMiniMap&&jMiniMarker){jMiniMarker.setStyle({fillColor:'#f4c344',opacity:key?0:1,fillOpacity:key?0:1})}
     }
     function focusParcelMap(target,row,zoom=18){
       if(!row)return;
@@ -958,13 +961,13 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
         if(view.sequence!==sequence||view.key!==key)return;
         if(!geo.features.length){setParcelStatus(target,view,'Parcel boundary not found');return}
         L.geoJSON(geo,{pane:'fwrdParcelPane',interactive:false,style:{color:'#ffffff',weight:5,opacity:1,fill:false,lineJoin:'round'}}).addTo(view.layer);
-        const highlight=L.geoJSON(geo,{pane:'fwrdParcelPane',interactive:target===map,style:{color:'#171717',weight:1.6,opacity:1,fillColor:'#23865b',fillOpacity:1,lineJoin:'round'}}).addTo(view.layer);
+        const highlight=L.geoJSON(geo,{pane:'fwrdParcelPane',interactive:target===map,style:{color:'#171717',weight:1.6,opacity:1,fillColor:'#f4c344',fillOpacity:1,lineJoin:'round'}}).addTo(view.layer);
         if(target===map)highlight.on('click',event=>{if(event.originalEvent)L.DomEvent.stopPropagation(event.originalEvent);openSelectedPropertyPopup(row,Math.max(17,map.getZoom()))});
         const bounds=highlight.getBounds();
         if(!bounds.isValid())throw Error('Invalid parcel bounds');
         view.center=bounds.getCenter();view.ready=true;refreshParcelMarkers(target);
         if(view.focusZoom!==null){const zoom=view.focusZoom;view.focusZoom=null;if(target!==map||mapShown){target.stop();target.setView(view.center,zoom,{animate:false})}}
-        setParcelStatus(target,view,'Green boundary · LOJIC / PVA (approximate)');
+        setParcelStatus(target,view,'Selected · LOJIC / PVA boundary (approximate)');
         target.attributionControl?.addAttribution('Parcel boundaries: LOJIC / PVA');
       }).catch(error=>{if(view.sequence===sequence){setParcelStatus(target,view,'Parcel boundary unavailable');console.warn('Parcel boundary lookup',error)}});
     }
@@ -1447,11 +1450,11 @@ function downloadPacket(){makeGuide(true)}
       const unique=new Map();rows.forEach(function(row){const key=recordKey(row);if(!unique.has(key))unique.set(key,row)});
       const grouped=Array.from(unique.values());
       document.getElementById('result-count').textContent=grouped.length.toLocaleString()+' shown';
-      document.getElementById('map-count').innerHTML='<strong>'+grouped.length.toLocaleString()+' green available properties shown</strong>';
+      document.getElementById('map-count').innerHTML='<strong>'+grouped.length.toLocaleString()+' available properties shown</strong>';
       
       const fresh=document.querySelector('#freshness span');
       if(state.audit&&state.audit.checked_at){fresh.textContent=(isFresh()?'LBA website checked ':'Last checked ')+new Date(state.audit.checked_at).toLocaleString()+(state.audit.lba_published_total?' · '+Number(state.audit.lba_published_total).toLocaleString()+' LBA properties':'')+(isFresh()?'':' · availability not confirmed');document.querySelector('.fresh-dot').style.background=isFresh()?'#23865b':'#b1782e'}else{fresh.textContent='Could not check LBA website';document.querySelector('.fresh-dot').style.background='#8b999c'}
-      statusEl.textContent='Green pins show properties the official LBA website listed as Available at the latest nightly scrape. Confirm the listing before you apply.';
+      statusEl.textContent='Green marks available listings; yellow identifies your selected property. Availability is based on the latest nightly LBA scrape. Confirm the listing before applying.';
       listEl.replaceChildren();markerLayer.clearLayers();
       const selected=includeSelected?selectedRow():null,extraKey=selected&&!unique.has(recordKey(selected))?recordKey(selected):null;
       if(extraKey)grouped.unshift(selected);
@@ -1496,7 +1499,7 @@ function downloadPacket(){makeGuide(true)}
         jMiniMap=L.map('j-mini-map-canvas',{zoomControl:false,scrollWheelZoom:false,attributionControl:true,dragging:true,keyboard:true});
         createCivicBasemap().addTo(jMiniMap);
         jMiniMap.setView(center,17,{animate:false});
-        jMiniMarker=L.circleMarker(center,{radius:8,color:'#171717',weight:2,fillColor:'#27964f',fillOpacity:1}).addTo(jMiniMap);
+        jMiniMarker=L.circleMarker(center,{radius:8,color:'#171717',weight:2,fillColor:'#f4c344',fillOpacity:1}).addTo(jMiniMap);
       }else{jMiniMarker.setLatLng(center);jMiniMap.setView(center,17,{animate:false})}
       syncParcelBoundary(jMiniMap,row);requestAnimationFrame(()=>{if(!panel.hidden&&jMiniKey===recordKey(row))focusParcelMap(jMiniMap,row,18)});
     }
@@ -1590,7 +1593,7 @@ function downloadPacket(){makeGuide(true)}
     ['header-help','footer-help','dialog-help'].forEach(id=>document.getElementById(id).onclick=showHelp);
     const jHeroes=[['Your journey','starts here.'],['Find your','property.'],['You’re not','on your own.'],['Turn possibility','into a plan.'],['Bring it all','together.'],['Take the','next step.']];
     const jTitles=['What would you like to do?','Choose a parcel in Louisville Metro.','Let’s connect with LBA.','Get your plan together.','Your preparation packet.','Ready to apply?'];
-    const jLedes=['Pick the option that sounds most like your goal.','Enter a ZIP code, address or neighborhood. Only green listings are shown.','Prepare your information and connect with LBA when you need guidance.','Open each section and fill in what you know. Ask LBA about anything you are unsure of.','Download your own guide with your property and the information you entered.','When your documents are ready, submit them through the official Landbank portal.'];
+    const jLedes=['Pick the option that sounds most like your goal.','Enter a ZIP code, address or neighborhood. Only available listings are shown.','Prepare your information and connect with LBA when you need guidance.','Open each section and fill in what you know. Ask LBA about anything you are unsure of.','Download your own guide with your property and the information you entered.','When your documents are ready, submit them through the official Landbank portal.'];
     const jNext=['Find a Property','Connect with LBA','Make My Plan','Get My Packet','Ready to Apply',''];
     function jResize(){if(!mapShown)return;requestAnimationFrame(()=>{map.invalidateSize();if(!jFitted&&jBounds?.isValid()){map.fitBounds(jBounds,{padding:[18,18],maxZoom:15});jFitted=true}if(state.query.trim()&&!jFitted)searchRegion(visibleRows())})}
     function jFlags(){const row=selectedRow(),p=!!row&&rowStatus(row)==='available';return [!!state.selectedPath,p,jSupport&&p,jPlan&&p,downloaded&&p,false]}
@@ -1669,7 +1672,7 @@ function downloadPacket(){makeGuide(true)}
       goal.append(paths);document.getElementById('j-map-slot').append(document.querySelector('section[aria-labelledby="map-title"]'));
       const plain=[['Build a new home','Build Back Our Blocks · Start with an empty lot.'],['Fix up a home and live in it','Homeowners First · Renovate and live there.'],['Save an existing building','Save Our Structures · Take on a major renovation.'],['Remove an unsafe building','Demo for Deed · Work with a licensed demolition contractor.']];
       paths.querySelectorAll('.path-card').forEach((b,i)=>{b.querySelector('.path-title').textContent=plain[i][0];b.querySelector('.path-short').textContent=plain[i][1]});
-      const summary=document.createElement('div');summary.className='goal-summary';summary.id='goal-summary';summary.hidden=true;goal.append(summary);learn.hidden=true;const note=document.createElement('p');note.className='map-availability-note';note.textContent='Green pins matched available Landbank listings at the last check. Availability can change; confirm the official listing before applying. A green pin is not a reservation or approval.';document.getElementById('j-map-slot').append(note);
+      const summary=document.createElement('div');summary.className='goal-summary';summary.id='goal-summary';summary.hidden=true;goal.append(summary);learn.hidden=true;const note=document.createElement('p');note.className='map-availability-note';note.textContent='Green and yellow map marks represent available Landbank listings at the last check. Availability can change. Selection is not a reservation or approval.';document.getElementById('j-map-slot').append(note);
       const originalWarning=document.querySelector('#j-legacy > .policy-warning');if(originalWarning)originalWarning.hidden=true;const rules=document.createElement('div');rules.id='goal-rules';rules.className='goal-summary';plan.append(rules);plan.append(prep);prep.hidden=false;
       const [first,budget,project,documents]=[...prep.children].filter(n=>n.tagName==='H3');const inline=prep.querySelector('.inline-application');
       if(!first||!budget||!project||!documents||!inline)throw Error('Missing planning components');
