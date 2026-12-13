@@ -1,81 +1,169 @@
 #!/usr/bin/env python3
-"""Verify published Louisville listings; GIS ownership never establishes availability."""
-import csv, json, re, datetime, urllib.parse, urllib.request, html
-from collections import Counter, defaultdict
-from concurrent.futures import ThreadPoolExecutor
+"""Nightly scrape of the published Louisville Landbank Authority portal inventory."""
+import datetime
+import json
+import re
+import urllib.parse
+import urllib.request
+from collections import Counter
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[1]
-BASE = 'https://public-lky.epropertyplus.com'
-API = BASE + '/landmgmtpub/remote/public/property/'
-def norm(value):
-    value = str(value or '').upper()
-    for a, b in [('SAINT','ST'),('STREET','ST'),('AVENUE','AVE'),('ROAD','RD'),('BOULEVARD','BLVD'),('DRIVE','DR'),('ALLEY','ALY'),('LANE','LN'),('PLACE','PL'),('COURT','CT')]:
-        value = re.sub(r'\b'+a+r'\b', b, value)
-    return re.sub('[^A-Z0-9]', '', value)
-def get(url, params=None):
-    if params: url += '?' + urllib.parse.urlencode(params)
-    request = urllib.request.Request(url, headers={'User-Agent':'VAP-Metro-Listing-Audit/3.0','Accept':'application/json,text/html'})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read().decode('utf-8'), response.geturl()
-def published():
+BASE = "https://public-lky.epropertyplus.com"
+API = BASE + "/landmgmtpub/remote/public/property/"
+PAGE_SIZE = 250
+
+
+def get_json(url, params=None):
+    if params:
+        url += "?" + urllib.parse.urlencode(params)
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "FWRD-Metro-Resident-Guide/4.0",
+            "Accept": "application/json",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=45) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def published_inventory():
     rows = []
-    for offset in range(0, 100000, 250):
-        raw, _ = get(API+'getPublishedProperties', {'limit':250,'page':offset//250+1,'iDisplayStart':offset,'iDisplayLength':250,'json':json.dumps({'criterias':[]})})
-        page = json.loads(raw)
-        if page.get('success') is not True: raise RuntimeError('Published inventory failed')
-        part = page.get('rows', [])
-        rows.extend(part)
-        if len(rows) >= page['size']: break
-        if not part: raise RuntimeError('Incomplete inventory pagination')
-    if len(rows) != page['size'] or len({r['parcelNumber'] for r in rows}) != len(rows):
-        raise RuntimeError('Incomplete or duplicate inventory; preserving previous audit')
+    expected_total = None
+    for offset in range(0, 100000, PAGE_SIZE):
+        page = get_json(
+            API + "getPublishedProperties",
+            {
+                "limit": PAGE_SIZE,
+                "page": offset // PAGE_SIZE + 1,
+                "iDisplayStart": offset,
+                "iDisplayLength": PAGE_SIZE,
+                "json": json.dumps({"criterias": []}),
+            },
+        )
+        if page.get("success") is not True:
+            raise RuntimeError("LBA published inventory request failed")
+        if expected_total is None:
+            expected_total = int(page.get("size") or 0)
+            if expected_total <= 0:
+                raise RuntimeError("LBA portal returned an empty published inventory")
+        elif int(page.get("size") or 0) != expected_total:
+            raise RuntimeError("LBA inventory total changed during pagination")
+        batch = page.get("rows") or []
+        rows.extend(batch)
+        if len(rows) >= expected_total:
+            break
+        if not batch:
+            raise RuntimeError("LBA inventory pagination ended early")
+    parcels = [str(row.get("parcelNumber") or "").strip() for row in rows]
+    if len(rows) != expected_total or not all(parcels) or len(set(parcels)) != len(parcels):
+        raise RuntimeError("Incomplete or duplicate LBA portal inventory; preserving previous snapshot")
     return rows
 
-def verify(pair):
-    key, (source, hits) = pair
-    item = {'address':source['address'],'owner':source['owner'],'neighborhood':source['neighborhood'], 'status':'pending','reason':'No exact address match in published inventory; availability unknown','parcel_id':'','listing_url':''}
-    if len(hits) != 1:
-        if hits: item['reason'] = 'Multiple published parcels match this address; manual review required'
-        return key, item
-    row = hits[0]
-    parcel = row['parcelNumber']
-    item.update(parcel_id=parcel, portal_status=row['currentStatus'], property_id=row['id'])
+
+def address_key(value):
+    value = str(value or "").upper()
+    for source, target in [
+        ("SAINT", "ST"), ("STREET", "ST"), ("AVENUE", "AVE"), ("ROAD", "RD"),
+        ("BOULEVARD", "BLVD"), ("DRIVE", "DR"), ("ALLEY", "ALY"), ("LANE", "LN"),
+        ("PLACE", "PL"), ("COURT", "CT"),
+    ]:
+        value = re.sub(r"\\b" + source + r"\\b", target, value)
+    return re.sub(r"[^A-Z0-9]", "", value)
+
+
+def number_or_none(value):
     try:
-        detail_url = API+'getPublishedPropertyByParcelNumber?'+urllib.parse.urlencode({'parcelNumber':parcel})
-        raw, _ = get(detail_url)
-        detail = json.loads(raw)
-        record = detail.get('returnVal') or {}
-        if detail.get('success') is not True or record.get('parcelNumber') != parcel or norm(record.get('propertyAddress1')) != key or record.get('currentStatus') != row['currentStatus']:
-            raise RuntimeError('Published detail does not confirm address, parcel and status')
-        # The candidate is never exposed until the returned page confirms its identity
-        # and supplies the same exact URL in its canonical Open Graph metadata.
-        candidate = API+'viewSummary?'+urllib.parse.urlencode({'parcelNumber':parcel})
-        page, final_url = get(candidate)
-        metas = dict((name, html.unescape(value)) for name, value in re.findall(r'<meta\s+property="([^"]+)"\s+content="([^"]*)"', page))
-        if final_url != candidate or metas.get('og:url') != candidate or norm(metas.get('og:title','').split(',')[0]) != key:
-            raise RuntimeError('Listing page did not confirm canonical URL and exact address')
-        item.update(listing_url=metas['og:url'], current_property_url=BASE+'/property/'+urllib.parse.quote(parcel,safe=''), current_property_url_check='Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.', detail_url=detail_url, link_verified=True)
-        if row['currentStatus'] == 'Available':
-            item.update(status='verified', reason='Published inventory and exact property detail confirm Available; canonical listing page verified')
-        else:
-            item.update(status='program', reason='Official published listing has status '+row['currentStatus']+'; not counted as Available')
-    except Exception as exc:
-        item['reason'] = 'Individual verification failed: '+str(exc)[:180]
-    return key, item
+        if value is None or value == "":
+            return None
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
 
 def main():
-    sources = list(csv.DictReader((ROOT/'data/lba-master.csv').open(newline='',encoding='utf-8')))
-    rows = published()
-    index = defaultdict(list)
-    for row in rows: index[norm(row['propertyAddress1'])].append(row)
-    unique = {norm(row['address']):row for row in sources}
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        records = dict(pool.map(verify, ((key,(source,index[key])) for key,source in unique.items())))
-    now = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    result = {'checked_at':now,'source':'Louisville ePropertyPlus published inventory, exact property details and canonical listing pages','inventory_endpoint':API+'getPublishedProperties','source_rows':len(sources),'unique_source_addresses':len(unique),'duplicate_source_rows':len(sources)-len(unique),'published_total':len(rows),'published_status_counts':dict(Counter(row['currentStatus'] for row in rows)),'counts':dict(Counter(item['status'] for item in records.values())),'row_counts':dict(Counter(records[norm(row['address'])]['status'] for row in sources)),'records':records}
-    out = ROOT/'data/landbank-verification.json'
-    temp = out.with_suffix('.tmp')
-    temp.write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
-    temp.replace(out)
-    print(json.dumps({k:v for k,v in result.items() if k!='records'},indent=2), flush=True)
-if __name__ == '__main__': main()
+    published = published_inventory()
+    owner_counts = Counter(str(row.get("s_custom_0038") or "").strip().upper() or "UNSPECIFIED" for row in published)
+    lba_rows = [
+        row for row in published
+        if str(row.get("s_custom_0038") or "").strip().upper() == "LBA"
+    ]
+    if not lba_rows:
+        raise RuntimeError("The live portal returned no records owned by LBA; preserving previous snapshot")
+
+    records = {}
+    address_keys = set()
+    status_counts = Counter()
+    located_count = 0
+    for row in lba_rows:
+        parcel = str(row.get("parcelNumber") or "").strip()
+        address = str(row.get("propertyAddress1") or "").strip()
+        portal_status = str(row.get("currentStatus") or "").strip()
+        if not parcel or not address or not portal_status:
+            raise RuntimeError("An LBA portal record is missing its parcel, address, or status")
+        owner_code = str(row.get("s_custom_0038") or "").strip().upper()
+        latitude = number_or_none(row.get("latitude"))
+        longitude = number_or_none(row.get("longitude"))
+        has_location = latitude is not None and longitude is not None
+        if has_location:
+            located_count += 1
+        status = "verified" if portal_status.casefold() == "available" else "program"
+        status_counts[status] += 1
+        address_keys.add(address_key(address))
+        listing_url = API + "viewSummary?" + urllib.parse.urlencode({"parcelNumber": parcel})
+        records[parcel] = {
+            "parcel_id": parcel,
+            "property_id": row.get("id"),
+            "address": address,
+            "owner": "Louisville Landbank Authority",
+            "owner_code": owner_code,
+            "neighborhood": str(row.get("neighborhood") or "").strip(),
+            "postal_code": str(row.get("postalCode") or "").strip(),
+            "latitude": latitude,
+            "longitude": longitude,
+            "has_portal_coordinates": has_location,
+            "portal_status": portal_status,
+            "status": status,
+            "reason": "The live LBA portal lists this property as Available" if status == "verified" else "The live LBA portal currently lists " + portal_status,
+            "listing_url": listing_url,
+            "current_property_url": listing_url,
+            "inventory_type": row.get("inventoryType"),
+            "property_class": row.get("propertyClass"),
+            "zoning": row.get("zonedAs"),
+            "building_square_feet": row.get("structureSquareFootage") or row.get("squareFootage"),
+            "parcel_square_feet": row.get("parcelSquareFootage"),
+            "year_built": row.get("yearBuilt"),
+            "asking_price": row.get("askingPrice"),
+            "current_assessment": row.get("currentAssessment"),
+        }
+
+    result = {
+        "checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "source": "Louisville & Jefferson County Landbank Authority ePropertyPlus live published inventory",
+        "inventory_endpoint": API + "getPublishedProperties",
+        "owner_filter": "Portal owner code s_custom_0038 = LBA",
+        "published_total": len(published),
+        "published_owner_counts": dict(owner_counts),
+        "lba_published_total": len(lba_rows),
+        "lba_unique_addresses": len(address_keys),
+        "duplicate_lba_address_rows": len(lba_rows) - len(address_keys),
+        "lba_with_portal_coordinates": located_count,
+        "lba_without_portal_coordinates": len(lba_rows) - located_count,
+        "published_status_counts": dict(Counter(str(row.get("currentStatus") or "Unspecified") for row in published)),
+        "counts": dict(status_counts),
+        "source_rows": len(lba_rows),
+        "unique_source_addresses": len(address_keys),
+        "duplicate_source_rows": len(lba_rows) - len(address_keys),
+        "records": records,
+    }
+
+    output = ROOT / "data" / "landbank-verification.json"
+    temporary = output.with_suffix(".tmp")
+    temporary.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    temporary.replace(output)
+    print(json.dumps({key: value for key, value in result.items() if key != "records"}, indent=2), flush=True)
+
+
+if __name__ == "__main__":
+    main()

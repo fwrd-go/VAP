@@ -1,4 +1,4 @@
-name: Refresh Metro Landbank master CSVs
+name: Refresh West End map source CSV
 on:
   schedule:
     - cron: '17 6 * * *'
@@ -17,12 +17,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Rebuild master inventories
+      - name: Rebuild West End map CSV
         run: python scripts/update_lba_master.py
-      - name: Commit changed CSVs only
+      - name: Commit changed West End CSV only
         run: |
-          git add data/lba-master.csv data/metro-landbank-west-master.csv
+          git add data/metro-landbank-west-master.csv
           if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh LBA and Metro/Landbank CSVs from map source'
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh West End map CSV from citywide source'
             git push
           fi

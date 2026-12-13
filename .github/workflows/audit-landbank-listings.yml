@@ -1,11 +1,10 @@
-name: Audit Metro Landbank Listings
+name: Nightly live LBA website inventory
 on:
   schedule:
     - cron: '37 7 * * *'
   push:
     paths:
       - 'scripts/audit_landbank_listings.py'
-      - 'data/lba-master.csv'
       - '.github/workflows/audit-landbank-listings.yml'
   workflow_dispatch:
 permissions:
@@ -20,9 +19,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Verify exact listings
+      - name: Scrape current LBA portal inventory
         run: python scripts/audit_landbank_listings.py
-      - name: Commit audit results
+      - name: Commit nightly portal snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -30,7 +29,7 @@ jobs:
           if git diff --cached --quiet; then
             exit 0
           fi
-          git commit -m "Refresh verified Metro Landbank listing audit"
+          git commit -m "Refresh live LBA website inventory"
           for attempt in 1 2 3; do
             git fetch origin main
             git rebase origin/main
@@ -38,5 +37,5 @@ jobs:
               exit 0
             fi
           done
-          echo "Could not push the audit snapshot after three attempts."
+          echo "Could not push the LBA portal snapshot after three attempts."
           exit 1

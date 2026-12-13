@@ -338,13 +338,13 @@ a{color:#214d76}
 
     <section aria-labelledby="map-title">
       <div class="map-tools">
-        <div class="map-heading"><h2 id="map-title">Green available properties</h2><p>Only recently checked listings marked available are shown.</p></div>
+        <div class="map-heading"><h2 id="map-title">Green available properties</h2><p>Official Louisville Landbank listings, refreshed nightly.</p></div>
         <div class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><label for="search">Search by ZIP code, address or neighborhood</label><input id="search" type="search" placeholder="ZIP code, address or neighborhood" autocomplete="off" aria-describedby="zip-search-status"><span id="zip-search-status" role="status" aria-live="polite"></span></div>
         
       </div>
       <details class="neighborhood-filter" id="region-filter"><summary><span>Filter by Louisville region</span><span class="neighborhood-summary" id="region-summary">All regions</span></summary><p class="region-note">These broad browsing areas group the mapped neighborhoods by direction around the neighborhood map’s center. Open a region to see its neighborhoods.</p><div class="region-options" id="region-options" role="group" aria-label="Choose one or more Louisville regions"></div><button type="button" class="neighborhood-clear" id="region-clear" disabled>Show all regions</button></details>
       <details class="neighborhood-filter" id="neighborhood-filter"><summary><span>Filter by neighborhood</span><span class="neighborhood-summary" id="neighborhood-summary">All neighborhoods</span></summary><div class="neighborhood-options" id="neighborhood-options" role="group" aria-label="Choose one or more neighborhoods"></div><button type="button" class="neighborhood-clear" id="neighborhood-clear" disabled>Show all neighborhoods</button></details>
-      <div class="map-stats"><span id="map-count"><strong>Loading Louisville Metro properties…</strong></span><span class="freshness" id="freshness"><i class="fresh-dot" aria-hidden="true"></i><span>Checking City listings…</span></span></div>
+      <div class="map-stats"><span id="map-count"><strong>Loading Louisville Metro properties…</strong></span><span class="freshness" id="freshness"><i class="fresh-dot" aria-hidden="true"></i><span>Checking the LBA website…</span></span></div>
       <div class="map-layout">
         <aside class="property-panel" aria-label="Green properties marked available">
           <div class="panel-head"><strong>Available listings</strong><span id="result-count">Loading…</span></div>
@@ -432,13 +432,14 @@ a{color:#214d76}
     const pointRing=function(point,ring){let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[i],b=ring[j];if((a[1]>point[1])!==(b[1]>point[1])&&point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside}return inside};
     const pointInGeometry=function(point,geometry){if(!geometry)return false;const polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.type==='MultiPolygon'?geometry.coordinates:[];return polygons.some(function(poly){return poly.length&&pointRing(point,poly[0])&&!poly.slice(1).some(function(ring){return pointRing(point,ring)})})};
     const sourceData=function(html,key){const token='const '+key+' = ';const start=html.indexOf(token);if(start<0)throw new Error('Missing '+key+' in the source map');const from=start+token.length;const end=html.indexOf(';\n',from);if(end<0)throw new Error('Could not read '+key+' from the source map');return JSON.parse(html.slice(from,end))};
-    const auditFor=function(row){return state.audit&&state.audit.records?state.audit.records[normalizeAddress(row.props.address)]||null:null};
+    const auditFor=function(row){if(!state.audit||!state.audit.records||!row)return null;const p=row.props||{};const parcel=String(p.parcelNumber||p.parcel_id||p.parcel||'');return state.audit.records[parcel]||state.audit.records[normalizeAddress(p.address||p.propertyAddress1)]||null};
     const isApproved=function(audit){return /^approved\s+application$/i.test(String(audit&&audit.portal_status||'').trim())};
     const isFresh=function(){return !!(state.audit&&state.audit.checked_at&&Date.now()-Date.parse(state.audit.checked_at)<=72*60*60*1000)};
     const rowStatus=function(row){const audit=auditFor(row);if(!audit)return 'unknown';if(isApproved(audit))return 'approved';if(!isFresh())return 'unknown';if(audit.status==='verified')return 'available';return 'unknown'};
     const statusText=function(row){const status=rowStatus(row);if(status==='available')return 'Marked available at last check';if(status==='approved')return 'Application approved · not open for new applications';return 'Availability not confirmed'};
     const statusClass=function(row){return rowStatus(row)};
-    const addressKey=function(row){return normalizeAddress(row.props.address)};
+    const addressKey=function(row){return normalizeAddress(row.props.address||row.props.propertyAddress1)};
+    const recordKey=function(row){return String(row&&row.props&&(row.props.parcelNumber||row.props.parcel_id)||row&&row.id||addressKey(row))};
     const workFor=function(row){const key=addressKey(row);return state.work.filter(function(item){return normalizeAddress(item.props.address)===key&&key})};
     const resolvedFor=function(row){return state.history.get(addressKey(row))||[]};
     const awaitingFor=function(row){return state.awaiting.get(addressKey(row))||[]};
@@ -456,7 +457,7 @@ a{color:#214d76}
 
     const packetItems=['I reviewed the selected property listing and every attached document.','I prepared the Project Outline and Scoring Criteria form.','I prepared site and building plans, if required for this property.','I prepared the project budget and timeline.','I gathered proof of project funds or financing.','I checked the deed restrictions, deadlines, and what happens if I do not meet them.'];
     let packetChecks=new Set(),downloaded=false,wizardStep=0;let jStep=0,jSupport=false,jPlan=false,jMounted=false,jBounds=null,jFitted=false;const journeyAnswers=new Map();
-    function selectedRow(){return state.rows.find(row=>addressKey(row)===state.selected)}
+    function selectedRow(){return state.rows.find(row=>recordKey(row)===state.selected)}
     function resetPacket(){packetChecks.clear();downloaded=false;document.querySelectorAll('[data-budget],#project-plan,#project-timeline').forEach(e=>e.value='');document.getElementById('project-worker').selectedIndex=0;document.getElementById('budget-reserve').value='15';if(wizardStep>1)wizardStep=1;jSupport=false;jPlan=false;state.quest.briefing=false;}
     function questScore(){return (state.selectedPath?1:0)+(state.quest.property?1:0)+(state.quest.briefing?1:0)+(downloaded?1:0)}
     function updateQuest(){
@@ -576,7 +577,7 @@ function renderJourneyPacket(m,Doc){
   function notice(title,body){const ls=wrap(body,170,10.5);const h=ls.length*4.8+12;ensure(h);fill(14,y,182,h,[248,241,223]);text(title,18,y+5.3,11,true);ls.forEach((l,i)=>text(l,18,y+10.5+i*4.8,10.5,false,ink));y+=h+3}
   function checklist(){pairHead('Required document / task','What does it mean?');documentMeanings.forEach(([t,v],i)=>pair((m.personal?(m.checks.includes(i)?'[x] ':'[ ] '):'[ ] ')+t,v,'',i%2===0))}
   newPage(0);heading(0,'Choose your goal');sub(m.program.name);para(m.program.description);para(m.program.timeline,10.5,ink);
-  heading(1,'Find a property');if(m.property.length){pairHead('Property information','What we know');m.property.filter(([k])=>['Address','Neighborhood','ZIP code','Parcel','Listing status','Open work orders','Closed work orders','Liens waiting for payment'].includes(k)).forEach(([k,v],i)=>fact(k,v,i%2===0));if(m.property.some(([k,v])=>k==='Liens waiting for payment'&&Number(v)>0))para('Some liens may qualify for forgiveness. Contact LBA to learn more.');if(m.listing)para('See Resource 04 in the official resource index.');para('Availability was checked against the current City listing; it can change. Confirm the official listing before applying.')}else para('Choose an available property on the map when you are ready.');
+  heading(1,'Find a property');if(m.property.length){pairHead('Property information','What we know');m.property.filter(([k])=>['Address','Neighborhood','ZIP code','Parcel','Listing status','Open work orders','Closed work orders','Liens waiting for payment'].includes(k)).forEach(([k,v],i)=>fact(k,v,i%2===0));if(m.property.some(([k,v])=>k==='Liens waiting for payment'&&Number(v)>0))para('Some liens may qualify for forgiveness. Contact LBA to learn more.');if(m.listing)para('See Resource 04 in the official resource index.');para('Availability was checked against the current LBA website listing; it can change. Confirm the official listing before applying.')}else para('Choose an available property on the map when you are ready.');
   heading(2,'Connect with LBA');notice('Before you spend money or apply','Ask LBA about the property, program rules, paperwork and costs. They can help you work out your next step. Formal approval is made by the Landbank Board.');para('This packet is a planning aid, not an official application or approval.');
   newPage(3);heading(3,'Make your plan');sub('What you need to know');para(m.program.notice);m.program.checks.forEach(t=>para('• '+t));notice('Important: property return rules','If you do not meet the deed restrictions, the Landbank may require the property to be returned. You could lose money you spent. Ask LBA to help you understand the actual listing, deed and Program Agreement before committing money.');
   pairHead();[['Deed restrictions / Program Agreement',meaningOf('deed restrictions')],['Owner-occupant',meaningOf('owner-occupant')],['Proof of funds',meaningOf('proof of funds')],['Site and building plans',meaningOf('site and building plans')]].forEach(([a,b],i)=>pair(a,b,'',i%2===0));
@@ -645,8 +646,8 @@ function downloadPacket(){makeGuide(true)}
       addText(wrapper,'strong','popup-address',row.props.address||'Address unavailable');
       addText(wrapper,'div','popup-area',(row.region?row.region+' Louisville · ':'')+(row.neighborhood||'Louisville Metro')+(row.props.ZIPCODE?' · '+row.props.ZIPCODE:''));
       addText(wrapper,'div','popup-status '+statusClass(row),statusText(row));
-      if(rowStatus(row)==='unknown')addText(wrapper,'p','popup-note','We couldn’t match this address to a current City listing. Ask LBA for help confirming availability.');
-      if(rowStatus(row)==='approved')addText(wrapper,'p','popup-note','The City’s page shows an application has already been approved. This property is not open for new applications.');
+      if(rowStatus(row)==='unknown')addText(wrapper,'p','popup-note','This property is not shown as available in the latest LBA scrape. Ask LBA to confirm its current status.');
+      if(rowStatus(row)==='approved')addText(wrapper,'p','popup-note','The LBA listing shows an application has already been approved. This property is not open for new applications.');
       const work=workFor(row),history=resolvedFor(row),waiting=waitingLienCount(row);
       renderHistoryTallies(wrapper,row);
       if(waiting>0)addText(wrapper,'p','popup-note','Some liens may qualify for forgiveness. Contact LBA to learn more.');
@@ -661,7 +662,7 @@ function downloadPacket(){makeGuide(true)}
       wrapper.append(details);
       addText(wrapper,'p','popup-note','Prepare your packet here before applying.');
       const guideButton=document.createElement('button');guideButton.type='button';guideButton.className='popup-education';guideButton.textContent='Choose this property →';
-      guideButton.addEventListener('click',function(event){event.preventDefault();L.DomEvent.stopPropagation(event);if(state.selected!==addressKey(row))resetPacket();state.selected=addressKey(row);state.quest.property=true;renderInAppApplication();map.closePopup();updateQuest();jGo(2)});if(rowStatus(row)==='available')wrapper.append(guideButton);const help=document.createElement('button');help.className='popup-education';help.textContent=rowStatus(row)==='unknown'?'Ask LBA about this property':'Need help? LBA';help.onclick=showHelp;wrapper.append(help);
+      guideButton.addEventListener('click',function(event){event.preventDefault();L.DomEvent.stopPropagation(event);if(state.selected!==recordKey(row))resetPacket();state.selected=recordKey(row);state.quest.property=true;renderInAppApplication();map.closePopup();updateQuest();jGo(2)});if(rowStatus(row)==='available')wrapper.append(guideButton);const help=document.createElement('button');help.className='popup-education';help.textContent=rowStatus(row)==='unknown'?'Ask LBA about this property':'Need help? LBA';help.onclick=showHelp;wrapper.append(help);
       return wrapper;
     }
     const regionNames=['North','South','East','West'];
@@ -737,20 +738,20 @@ function downloadPacket(){makeGuide(true)}
       updateRegionFilters();updateNeighborhoodFilters();updateZipSearchStatus();
       if(!state.ready)return;
       const rows=visibleRows();
-      const unique=new Map();rows.forEach(function(row){const key=addressKey(row)||row.id;if(!unique.has(key))unique.set(key,row)});
+      const unique=new Map();rows.forEach(function(row){const key=recordKey(row);if(!unique.has(key))unique.set(key,row)});
       const grouped=Array.from(unique.values());
       document.getElementById('result-count').textContent=grouped.length.toLocaleString()+' shown';
       document.getElementById('map-count').innerHTML='<strong>'+grouped.length.toLocaleString()+' green available properties shown</strong>';
       
       const fresh=document.querySelector('#freshness span');
-      if(state.audit&&state.audit.checked_at){fresh.textContent=(isFresh()?'City listings checked ':'Last checked ')+new Date(state.audit.checked_at).toLocaleString()+(isFresh()?'':' · availability not confirmed');document.querySelector('.fresh-dot').style.background=isFresh()?'#23865b':'#b1782e'}else{fresh.textContent='Could not check City listings';document.querySelector('.fresh-dot').style.background='#8b999c'}
-      statusEl.textContent='Only recent listings marked available are shown in green. Other statuses are excluded. Check the official listing before you apply.';
+      if(state.audit&&state.audit.checked_at){fresh.textContent=(isFresh()?'LBA website checked ':'Last checked ')+new Date(state.audit.checked_at).toLocaleString()+(state.audit.lba_published_total?' · '+Number(state.audit.lba_published_total).toLocaleString()+' LBA properties':'')+(isFresh()?'':' · availability not confirmed');document.querySelector('.fresh-dot').style.background=isFresh()?'#23865b':'#b1782e'}else{fresh.textContent='Could not check LBA website';document.querySelector('.fresh-dot').style.background='#8b999c'}
+      statusEl.textContent='Green pins show properties the official LBA website listed as Available at the latest nightly scrape. Confirm the listing before you apply.';
       listEl.replaceChildren();markerLayer.clearLayers();
       if(!grouped.length){const zip=isZipQuery(state.query);const message=zip&&state.zipState==='loading'?'Checking ZIP-code boundaries…':zip&&state.zipState==='error'?'ZIP lookup is temporarily unavailable. Try an address or neighborhood.':'No recently checked available properties match your search, region, or neighborhood filters. Try another search or clear a filter.';addText(listEl,'div','no-results',message);if(!preserveView)searchRegion(grouped);return}
       const fragment=document.createDocumentFragment();
       grouped.forEach(function(row){
-        const key=addressKey(row),pillStatus=rowStatus(row),waiting=waitingLienCount(row);
-        const button=document.createElement('button');button.type='button';button.className='property-row'+(state.selected===key?' selected':'');button.setAttribute('role','option');button.setAttribute('aria-selected',state.selected===key?'true':'false');
+        const key=recordKey(row),pillStatus=rowStatus(row),waiting=waitingLienCount(row);
+        const button=document.createElement('button');button.type='button';button.dataset.recordKey=key;button.className='property-row'+(state.selected===key?' selected':'');button.setAttribute('role','option');button.setAttribute('aria-selected',state.selected===key?'true':'false');
         const top=document.createElement('div');top.className='row-top';
         const titlebox=document.createElement('div');addText(titlebox,'div','row-address',row.props.address||'Address unavailable');addText(titlebox,'div','row-neighborhood',(row.region?row.region+' Louisville · ':'')+(row.neighborhood||'Louisville Metro')+(row.props.ZIPCODE?' · '+row.props.ZIPCODE:''));top.append(titlebox);
         addText(top,'span','status-pill '+pillStatus,statusText(row));button.append(top);
@@ -758,13 +759,13 @@ function downloadPacket(){makeGuide(true)}
         button.addEventListener('click',function(){selectRow(row,true)});fragment.append(button);
         const marker=L.circleMarker([row.lat,row.lng],{radius:8,color:'#ffffff',weight:2,fillColor:mapColor(row),fillOpacity:1}).addTo(markerLayer);
         marker.bindPopup(buildPopup(row),{maxWidth:370,minWidth:285,maxHeight:Math.min(window.innerHeight*.68,620)});
-        marker.on('click',function(){if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest();listEl.querySelectorAll('.property-row').forEach(function(item){const selected=item.querySelector('.row-address')&&normalizeAddress(item.querySelector('.row-address').textContent)===key;item.classList.toggle('selected',!!selected);item.setAttribute('aria-selected',selected?'true':'false');if(selected)item.scrollIntoView({block:'nearest'})})});
+        marker.on('click',function(){if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest();listEl.querySelectorAll('.property-row').forEach(function(item){const selected=item.dataset.recordKey===key;item.classList.toggle('selected',selected);item.setAttribute('aria-selected',selected?'true':'false');if(selected)item.scrollIntoView({block:'nearest'})})});
       });
       listEl.append(fragment);
       if(!preserveView)searchRegion(grouped);
     }
     function selectRow(row,open){
-      const key=addressKey(row);if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest();render();
+      const key=recordKey(row);if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest();render();
       map.setView([row.lat,row.lng],16,{animate:true});
       if(open){const marker=markerLayer.getLayers().find(function(item){const ll=item.getLatLng();return Math.abs(ll.lat-row.lat)<1e-8&&Math.abs(ll.lng-row.lng)<1e-8});if(marker)marker.openPopup()}
     }
@@ -784,19 +785,33 @@ function downloadPacket(){makeGuide(true)}
     }
     async function loadMapData(){
       try{
-        statusEl.textContent='Loading Louisville Metro properties…';
-        const response=await fetch('../citywide-base.html',{cache:'no-store'});if(!response.ok)throw new Error('Map source HTTP '+response.status);const html=await response.text();
+        statusEl.textContent='Loading the official LBA inventory…';
+        const response=await fetch('../citywide-base.html',{cache:'no-store'});if(!response.ok)throw new Error('Map context HTTP '+response.status);const html=await response.text();
         const raw={work:sourceData(html,'DATA_WORK'),metro:sourceData(html,'DATA_METRO')};const neighborhoods=sourceData(html,'DATA_NEIGHBORHOODS');
         state.polys=neighborhoods.features.filter(f=>f.geometry);configureRegionGroups(state.polys);neighborhoodNames.push(...new Set(state.polys.map(f=>String(f.properties.name||'').trim().toUpperCase()).filter(Boolean)));
         borderLayer.addData({type:'FeatureCollection',features:state.polys});
-        ['work','metro'].forEach(function(kind){state[kind]=raw[kind].features.filter(function(feature){return feature.geometry&&feature.geometry.type==='Point'&&Array.isArray(feature.geometry.coordinates)}).map(function(feature,index){const [lng,lat]=feature.geometry.coordinates;const area=state.polys.find(function(poly){return pointInGeometry([lng,lat],poly.geometry)});let neighborhood=String(area&&area.properties.name||feature.properties&&feature.properties.neighborhood||'').trim().toUpperCase();if(/^(?:N\/A|UNKNOWN)$/.test(neighborhood))neighborhood='';return {id:kind+'-'+index,kind:kind,lng:lng,lat:lat,neighborhood:neighborhood,region:regionAssignments.get(neighborhood)||regionForLocation(lat,lng),props:feature.properties||{}}}).filter(function(row){return Number.isFinite(row.lat)&&Number.isFinite(row.lng)})});
+        const gisByAddress=new Map();
+        raw.metro.features.filter(function(feature){return feature.geometry&&feature.geometry.type==='Point'&&Array.isArray(feature.geometry.coordinates)}).forEach(function(feature){const [lng,lat]=feature.geometry.coordinates;const p=feature.properties||{};const key=normalizeAddress(p.address||'');if(key&&Number.isFinite(lat)&&Number.isFinite(lng)&&!gisByAddress.has(key))gisByAddress.set(key,{lat:lat,lng:lng})});
+        state.work=raw.work.features.filter(function(feature){return feature.geometry&&feature.geometry.type==='Point'&&Array.isArray(feature.geometry.coordinates)}).map(function(feature,index){const [lng,lat]=feature.geometry.coordinates;const area=state.polys.find(function(poly){return pointInGeometry([lng,lat],poly.geometry)});let neighborhood=String(area&&area.properties.name||feature.properties&&feature.properties.neighborhood||'').trim().toUpperCase();if(/^(?:N\/A|UNKNOWN)$/.test(neighborhood))neighborhood='';return {id:'work-'+index,kind:'work',lng:lng,lat:lat,neighborhood:neighborhood,region:regionAssignments.get(neighborhood)||regionForLocation(lat,lng),props:feature.properties||{}}}).filter(function(row){return Number.isFinite(row.lat)&&Number.isFinite(row.lng)});
+        await loadAudit();
+        if(!state.audit||!state.audit.records||!Object.keys(state.audit.records).length||!String(state.audit.source||'').includes('live published inventory')||!Number.isFinite(Number(state.audit.lba_published_total)))throw new Error('The current nightly LBA portal snapshot is not available');
+        state.metro=Object.values(state.audit.records).map(function(item){
+          let lat=item.latitude===null||item.latitude===undefined?NaN:Number(item.latitude),lng=item.longitude===null||item.longitude===undefined?NaN:Number(item.longitude);
+          if(!Number.isFinite(lat)||!Number.isFinite(lng)){const fallback=gisByAddress.get(normalizeAddress(item.address));if(fallback){lat=fallback.lat;lng=fallback.lng}}
+          if(!Number.isFinite(lat)||!Number.isFinite(lng))return null;
+          const area=state.polys.find(function(poly){return pointInGeometry([lng,lat],poly.geometry)});
+          let neighborhood=String(item.neighborhood||area&&area.properties.name||'').trim().toUpperCase();
+          if(/^(?:N\/A|UNKNOWN|NOT APPLICABLE)$/.test(neighborhood))neighborhood=String(area&&area.properties.name||'').trim().toUpperCase();
+          const props={address:item.address,parcelNumber:item.parcel_id,owner:item.owner,neighborhood:item.neighborhood,ZIPCODE:item.postal_code,currentStatus:item.portal_status,propertyClass:item.property_class,inventoryType:item.inventory_type,parcel_type:item.inventory_type,zone:item.zoning,building_sqft:item.building_square_feet,lot_sqft:item.parcel_square_feet,year_built:item.year_built,askingPrice:item.asking_price,currentAssessment:item.current_assessment};
+          return {id:String(item.parcel_id),kind:'metro',lng:lng,lat:lat,neighborhood:neighborhood,region:regionAssignments.get(neighborhood)||regionForLocation(lat,lng),props:props};
+        }).filter(Boolean);
         state.metro.forEach(function(row){if(row.neighborhood&&!neighborhoodNames.includes(row.neighborhood))neighborhoodNames.push(row.neighborhood);if(row.neighborhood&&!regionAssignments.has(row.neighborhood)&&row.region){const names=regionNeighborhoodLists.get(row.region);if(names&&!names.includes(row.neighborhood))names.push(row.neighborhood)}});
         regionNeighborhoodLists.forEach(function(names){names.sort()});neighborhoodNames.sort();mountRegionFilters();mountNeighborhoodFilters();
-        const byAddress=new Map();state.metro.forEach(function(row){const key=addressKey(row);if(key&&!byAddress.has(key))byAddress.set(key,row)});state.rows=Array.from(byAddress.values());
-        await loadAudit();state.ready=true;render();
+        const byParcel=new Map();state.metro.forEach(function(row){const key=recordKey(row);if(key&&!byParcel.has(key))byParcel.set(key,row)});state.rows=Array.from(byParcel.values());
+        state.ready=true;render();
         const available=visibleRows();jBounds=available.length?L.latLngBounds(available.map(row=>[row.lat,row.lng])):L.geoJSON({type:'FeatureCollection',features:state.polys}).getBounds();if(jStep===1)jResize();
         loadHistory();loadResidentZipCodes();
-      }catch(error){console.error('Resident map failed to load',error);statusEl.textContent='The map could not load. Please refresh or ask LBA for help.';listEl.innerHTML='';addText(listEl,'div','no-results','Louisville Metro properties are temporarily unavailable.');document.getElementById('map-count').innerHTML='<strong>Property map unavailable</strong>';document.querySelector('#freshness span').textContent='Could not load listing details'}
+      }catch(error){console.error('Resident map failed to load',error);statusEl.textContent='The LBA inventory could not load. Please refresh or ask LBA for help.';listEl.innerHTML='';addText(listEl,'div','no-results','The official LBA property inventory is temporarily unavailable.');document.getElementById('map-count').innerHTML='<strong>Property map unavailable</strong>';document.querySelector('#freshness span').textContent='Could not load LBA listings'}
     }
     document.querySelectorAll('[data-path]').forEach(function(button){button.addEventListener('click',function(){choosePath(button.dataset.path)})});
     document.querySelectorAll('[data-guide-path]').forEach(function(button){button.addEventListener('click',function(){choosePath(button.dataset.guidePath)})});

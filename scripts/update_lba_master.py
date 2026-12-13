@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate Metro LBA and West End master CSVs from the citywide map source."""
+"""Regenerate the legacy West End map CSV from the citywide map source."""
 import csv
 import json
 import re
@@ -38,7 +38,7 @@ def contains(pt, geometry):
 
 fields = ["address","owner","neighborhood","zoning","parcel_type","latitude","longitude","link_label","property_link","link_type","source_snapshot"]
 portal = "https://public-lky.epropertyplus.com/landmgmtpub/app/base/propertySearch"
-lba, west = [], []
+west = []
 for f in features:
     p = f.get("properties") or {}
     xy = (f.get("geometry") or {}).get("coordinates")
@@ -50,8 +50,6 @@ for f in features:
                parcel_type=p.get("parcel_type", ""), latitude=xy[1], longitude=xy[0],
                link_label="VIEW Property", property_link=portal, link_type="portal_search",
                source_snapshot="2026 Citywide Metro map snapshot")
-    if p.get("owner") == "Landbank Authority":
-        lba.append(row)
     if hood:
         west.append(row)
 
@@ -62,8 +60,7 @@ def write(path, rows):
         writer.writeheader()
         writer.writerows(rows)
 
-write("data/lba-master.csv", lba)
 write("data/metro-landbank-west-master.csv", west)
-print(f"Metro LBA: {len(lba)}; West End combined: {len(west)}")
-if len(lba) < 200 or len(west) < 250:
-    raise SystemExit("Unexpectedly low source counts; review before committing")
+print(f"West End combined: {len(west)}")
+if len(west) < 250:
+    raise SystemExit("Unexpectedly low West End source count; review before committing")
