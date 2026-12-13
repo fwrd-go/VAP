@@ -791,16 +791,15 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
         const layer=(id,type,src,paint,extra={})=>({id,type,source,'source-layer':src,paint,...extra});
         const name=['coalesce',['get','name:en'],['get','name'],''];
         const roads=['match',['get','class'],'motorway',5,'trunk',4,'primary',3,'secondary',2.4,'tertiary',1.8,'minor',1.2,'service',.8,1];
-        const roadWidth=['interpolate',['exponential',1.4],['zoom'],6,.25,11,1.2,14,3.6,17,15,20,38];
-        const width=['*',roadWidth,roads];
+        const widthFor=(factor,extra=0)=>['interpolate',['exponential',1.4],['zoom'],...[[6,.25],[11,1.2],[14,3.6],[17,15],[20,38]].flatMap(([zoom,width])=>[zoom,['+',['*',width*factor,roads],extra]])];
         const major=['match',['get','class'],['motorway','trunk','primary','secondary','tertiary','minor','service','residential','unclassified'],true,false];
         return {version:8,name:'FWRD Civic Cutout — Architectural Dashes',sources:{[source]:base.sources[source]},glyphs:base.glyphs,layers:[
           {id:'civic-paper',type:'background',paint:{'background-color':'#ffffff'}},
           layer('civic-water','fill','water',{'fill-color':'#216a91'}),
           layer('civic-waterways','line','waterway',{'line-color':'#216a91','line-width':['interpolate',['linear'],['zoom'],9,.4,17,2.5]}),
           layer('civic-buildings','fill','building',{'fill-color':'#171717','fill-outline-color':'#ffffff'},{minzoom:14}),
-          layer('civic-road-casing','line','transportation',{'line-color':'#171717','line-width':['+',['*',width,.72],1.1]},{filter:major,layout:{'line-cap':'round','line-join':'round'}}),
-          layer('civic-road-paper','line','transportation',{'line-color':'#ffffff','line-width':['*',width,.72]},{filter:major,layout:{'line-cap':'round','line-join':'round'}}),
+          layer('civic-road-casing','line','transportation',{'line-color':'#171717','line-width':widthFor(.72,1.1)},{filter:major,layout:{'line-cap':'round','line-join':'round'}}),
+          layer('civic-road-paper','line','transportation',{'line-color':'#ffffff','line-width':widthFor(.72)},{filter:major,layout:{'line-cap':'round','line-join':'round'}}),
           layer('civic-river-label','symbol','water_name',{'text-color':'#ffffff','text-halo-color':'#216a91','text-halo-width':1},{minzoom:10,filter:['!=',name,''],layout:{'symbol-placement':'point','text-field':name,'text-font':font,'text-size':12,'text-letter-spacing':.12,'text-max-width':9}}),
           layer('civic-street-name','symbol','transportation_name',{'text-color':'#171717','text-halo-color':'#ffffff','text-halo-width':1.5},{minzoom:12,filter:['!=',name,''],layout:{'symbol-placement':'line','symbol-spacing':220,'text-field':['concat','—  ',name,'  —'],'text-font':font,'text-size':['interpolate',['linear'],['zoom'],12,10,16,12,19,14],'text-letter-spacing':.035,'text-keep-upright':true,'text-max-angle':35,'text-padding':8}})
         ]};
