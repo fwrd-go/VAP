@@ -605,6 +605,22 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
 .j-reference-stack #j-program-indicator .j-program-label{margin-bottom:11px!important}
 .j-reference-stack #j-program-name{margin-top:2px!important}
 #goal-rules .j-commitment-note{border-top:1px solid #ccc;padding-top:10px;margin-top:12px}
+</style><style id="fwrd-square-property-popups">
+/* Match the resident guide's monochromatic grounding components. */
+.leaflet-popup-content-wrapper{border-radius:0!important;border:1px solid #171717}
+.leaflet-popup-content{font-family:Arial,Helvetica,sans-serif}
+.leaflet-popup-content .popup-address{font-size:18px;font-weight:600;line-height:1.35;color:#171717}
+.leaflet-popup-content .popup-area{font-size:13px;font-weight:400;line-height:1.4;color:#555}
+.property-tally,.property-tallies.compact .property-tally,.property-tally.pending{border:1px solid #171717!important;border-top:1px solid #171717!important;background:#fff!important;border-radius:0!important}
+.property-tally .tally-number{font-family:Arial,Helvetica,sans-serif;font-weight:700;text-shadow:none!important}
+.property-tally .tally-label{font-family:Arial,Helvetica,sans-serif;font-weight:500;text-shadow:none!important}
+.popup-lba-contact{display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;min-height:44px;margin:14px 0 10px;padding:9px 12px;border:1px solid #171717;border-radius:0;background:#171717;color:#fff;font:600 13px/1.4 Arial,Helvetica,sans-serif;cursor:pointer;text-align:left}
+.popup-lba-contact svg{flex:none}
+.popup-help-arrow{margin-left:auto}
+.popup-lba-contact:hover{background:#fff;color:#171717}
+.popup-lba-contact:focus-visible{outline:2px solid #171717;outline-offset:3px}
+.leaflet-popup-content .popup-details{border-top:1px solid #171717;margin-top:14px;padding-top:10px}
+.leaflet-popup-content .popup-details summary{color:#171717;font:600 14px/1.4 Arial,Helvetica,sans-serif;min-height:32px}
 </style></head>
 <body>
   <header class="site-header">
@@ -988,10 +1004,8 @@ function downloadPacket(){makeGuide(true)}
       if(!total&&state.historyState==='ready')addText(details,'p','popup-note','No city records were found for this address in the files shown here. That does not mean no work was done.');
       if(state.historyState==='loading')addText(details,'p','popup-note','Loading city records…');
       if(state.historyState==='error')addText(details,'p','popup-note','City records could not be loaded.');
+      const help=document.createElement('button');help.type='button';help.className='popup-lba-contact';help.setAttribute('aria-label','Contact Louisville Landbank Authority for help with this property');help.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg><span>LBA Contact &amp; Help</span><span class="popup-help-arrow" aria-hidden="true">↗</span>';help.addEventListener('click',function(event){event.preventDefault();L.DomEvent.stopPropagation(event);showHelp()});wrapper.append(help);
       wrapper.append(details);
-      addText(wrapper,'p','popup-note','Prepare your packet here before applying.');
-      const guideButton=document.createElement('button');guideButton.type='button';guideButton.className='popup-education';guideButton.textContent='Choose this property →';
-      guideButton.addEventListener('click',function(event){event.preventDefault();L.DomEvent.stopPropagation(event);if(state.selected!==recordKey(row))resetPacket();state.selected=recordKey(row);state.quest.property=true;renderInAppApplication();map.closePopup();updateQuest();jGo(2)});if(rowStatus(row)==='available')wrapper.append(guideButton);const help=document.createElement('button');help.className='popup-education';help.textContent=rowStatus(row)==='unknown'?'Ask LBA about this property':'Need help? LBA';help.onclick=showHelp;wrapper.append(help);
       return wrapper;
     }
     const regionNames=['North','South','East','West'];
