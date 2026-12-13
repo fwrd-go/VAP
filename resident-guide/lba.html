@@ -718,7 +718,31 @@ function downloadPacket(){makeGuide(true)}
     const neighborhoodCounts=new Map();
     function mountNeighborhoodFilters(){neighborhoodOptions.replaceChildren();neighborhoodCounts.clear();neighborhoodNames.forEach(function(name){const label=document.createElement('label');label.className='neighborhood-option';const input=document.createElement('input');input.type='checkbox';input.value=name;const title=document.createElement('span');title.textContent=name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());const count=document.createElement('span');count.className='neighborhood-count';count.textContent='—';count.setAttribute('aria-hidden','true');neighborhoodCounts.set(name,count);label.append(input,title,count);neighborhoodOptions.append(label);input.addEventListener('change',function(){if(input.checked)state.neighborhoods.add(name);else state.neighborhoods.delete(name);render({preserveView:true})})});}
     neighborhoodClear.addEventListener('click',function(){state.neighborhoods.clear();neighborhoodOptions.querySelectorAll('input').forEach(input=>input.checked=false);render({preserveView:true})});
-    function updateNeighborhoodFilters(){const counts=new Map();if(state.ready){state.rows.forEach(row=>{if(rowStatus(row)==='available'){const n=String(row.neighborhood||'').trim().toUpperCase();counts.set(n,(counts.get(n)||0)+1)}});neighborhoodCounts.forEach((el,name)=>el.textContent=String(counts.get(name)||0))}const size=state.neighborhoods.size;document.getElementById('neighborhood-summary').textContent=size?size+' selected':'All neighborhoods';neighborhoodClear.disabled=!size}
+    function updateNeighborhoodFilters(){
+      const allowed=state.regions.size
+        ?new Set(Array.from(state.regions).flatMap(region=>regionNeighborhoodLists.get(region)||[]))
+        :new Set(neighborhoodNames);
+      state.neighborhoods.forEach(function(name){if(!allowed.has(name))state.neighborhoods.delete(name)});
+      neighborhoodOptions.querySelectorAll('input').forEach(function(input){
+        const included=allowed.has(input.value);
+        input.closest('.neighborhood-option').hidden=!included;
+        input.disabled=!included;
+        input.checked=state.neighborhoods.has(input.value);
+      });
+      const counts=new Map();
+      if(state.ready){
+        state.rows.forEach(function(row){
+          if(rowStatus(row)==='available'&&(!state.regions.size||state.regions.has(row.region))){
+            const name=String(row.neighborhood||'').trim().toUpperCase();
+            counts.set(name,(counts.get(name)||0)+1);
+          }
+        });
+        neighborhoodCounts.forEach((el,name)=>el.textContent=String(counts.get(name)||0));
+      }
+      const size=state.neighborhoods.size;
+      document.getElementById('neighborhood-summary').textContent=size?size+' selected':state.regions.size?'All in selected regions':'All neighborhoods';
+      neighborhoodClear.disabled=!size;
+    }
     const isZipQuery=query=>/^\d{5}$/.test(query.trim());
     function matchesResidentSearch(row,query){const q=query.trim().toUpperCase();if(!q)return true;if(isZipQuery(q))return String(row.props.ZIPCODE||'')===q;const address=String(row.props.address||'').toUpperCase(),area=(String(row.region||'')+' '+String(row.neighborhood||'')).toUpperCase();const normalized=normalizeAddress(q);return address.includes(q)||area.includes(q)||(normalized.length>0&&normalizeAddress(address).includes(normalized))}
     function visibleRows(){
