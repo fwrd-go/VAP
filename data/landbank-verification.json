@@ -1,9 +1,9 @@
 {
-  "checked_at": "2026-12-12T06:04:32.967314+00:00",
+  "checked_at": "2026-12-13T00:05:11.022695+00:00",
   "source": "Louisville ePropertyPlus published inventory, exact property details and canonical listing pages",
   "inventory_endpoint": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedProperties",
-  "source_rows": 332,
-  "unique_source_addresses": 331,
+  "source_rows": 281,
+  "unique_source_addresses": 280,
   "duplicate_source_rows": 1,
   "published_total": 549,
   "published_status_counts": {
@@ -15,13 +15,13 @@
     "REVERT": 2
   },
   "counts": {
-    "verified": 100,
-    "pending": 229,
+    "verified": 83,
+    "pending": 195,
     "program": 2
   },
   "row_counts": {
-    "verified": 100,
-    "pending": 230,
+    "verified": 83,
+    "pending": 196,
     "program": 2
   },
   "records": {
@@ -109,15 +109,6 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "1039SALEMAVE": {
-      "address": "1039 SALEM AVE",
-      "owner": "Metro Government",
-      "neighborhood": "CALIFORNIA",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "1041DIXIEHWY": {
       "address": "1041 DIXIE HWY",
       "owner": "Landbank Authority",
@@ -127,36 +118,9 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "1041SALEMAVE": {
-      "address": "1041 SALEM AVE",
-      "owner": "Metro Government",
-      "neighborhood": "CALIFORNIA",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "1043DIXIEHWY": {
       "address": "1043 DIXIE HWY",
       "owner": "Landbank Authority",
-      "neighborhood": "CALIFORNIA",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "1045DIXIEHWY": {
-      "address": "1045 DIXIE HWY",
-      "owner": "Metro Government",
-      "neighborhood": "CALIFORNIA",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "1047DIXIEHWY": {
-      "address": "1047 DIXIE HWY",
-      "owner": "Metro Government",
       "neighborhood": "CALIFORNIA",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
@@ -217,15 +181,6 @@
     "112N19THST": {
       "address": "112 N 19TH ST",
       "owner": "Landbank Authority",
-      "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "112N25THST": {
-      "address": "112 N 25TH ST",
-      "owner": "Metro Government",
       "neighborhood": "PORTLAND",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
@@ -322,15 +277,6 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "1206LOUISCOLEMANJRDR": {
-      "address": "1206 LOUIS COLEMAN JR DR",
-      "owner": "Metro Government",
-      "neighborhood": "CHICKASAW",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "1209S26THST": {
       "address": "1209 S 26TH ST",
       "owner": "Landbank Authority",
@@ -358,20 +304,14 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "1215S17THST": {
-      "address": "1215 S 17TH ST",
-      "owner": "Metro Government",
-      "neighborhood": "PARK HILL",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "039B01890000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=039B01890000",
-      "portal_status": "Available",
-      "property_id": 1069344,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/039B01890000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=039B01890000",
-      "link_verified": true
+    "1225HUNTINGTONLN": {
+      "address": "1225 HUNTINGTON LN",
+      "owner": "Landbank Authority",
+      "neighborhood": "PRESTON - OUTER LOOP",
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
     },
     "1232S15THST": {
       "address": "1232 S 15TH ST",
@@ -484,21 +424,6 @@
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=039C00890000",
       "link_verified": true
     },
-    "1319DIXIEHWY": {
-      "address": "1319 DIXIE HWY",
-      "owner": "Metro Government",
-      "neighborhood": "PARK HILL",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "039C00880000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=039C00880000",
-      "portal_status": "Available",
-      "property_id": 1069350,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/039C00880000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=039C00880000",
-      "link_verified": true
-    },
     "1324OLIVEST": {
       "address": "1324 OLIVE ST",
       "owner": "Landbank Authority",
@@ -586,15 +511,6 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "1354DIXIEHWY": {
-      "address": "1354 DIXIE HWY",
-      "owner": "Metro Government",
-      "neighborhood": "PARK HILL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "1364S20THST": {
       "address": "1364 S 20TH ST",
       "owner": "Landbank Authority",
@@ -610,10 +526,10 @@
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=041B00980000",
       "link_verified": true
     },
-    "1414RS07THST": {
-      "address": "1414R S 07TH ST",
-      "owner": "Metro Government",
-      "neighborhood": "PARK HILL",
+    "1410SHANCOCKST": {
+      "address": "1410 S HANCOCK ST",
+      "owner": "Landbank Authority",
+      "neighborhood": "MERRIWETHER",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
@@ -632,15 +548,6 @@
       "address": "1415 S 28TH ST",
       "owner": "Landbank Authority",
       "neighborhood": "PARKLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "1416RS07THST": {
-      "address": "1416R S 07TH ST",
-      "owner": "Metro Government",
-      "neighborhood": "PARK HILL",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
@@ -686,6 +593,15 @@
       "address": "1434 S 07TH ST",
       "owner": "Landbank Authority",
       "neighborhood": "PARK HILL",
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
+    },
+    "143638RSBROOKST": {
+      "address": "1436-38R S BROOK ST",
+      "owner": "Landbank Authority",
+      "neighborhood": "OLD LOUISVILLE",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
@@ -760,21 +676,6 @@
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=042B00310000",
       "link_verified": true
     },
-    "1460S12THST": {
-      "address": "1460 S 12TH ST",
-      "owner": "Metro Government",
-      "neighborhood": "PARK HILL",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "042A00650000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=042A00650000",
-      "portal_status": "Available",
-      "property_id": 1069389,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/042A00650000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=042A00650000",
-      "link_verified": true
-    },
     "1462S12THST": {
       "address": "1462 S 12TH ST",
       "owner": "Landbank Authority",
@@ -805,35 +706,14 @@
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=042B00120000",
       "link_verified": true
     },
-    "1515WJEFFERSONST": {
-      "address": "1515 W JEFFERSON ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "014A00620000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=014A00620000",
-      "portal_status": "Available",
-      "property_id": 1069549,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/014A00620000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=014A00620000",
-      "link_verified": true
-    },
-    "1516CONGRESSST": {
-      "address": "1516 CONGRESS ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "014A00660000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=014A00660000",
-      "portal_status": "Available",
-      "property_id": 1069550,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/014A00660000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=014A00660000",
-      "link_verified": true
+    "1501BICKNELLAVE": {
+      "address": "1501 BICKNELL AVE",
+      "owner": "Landbank Authority",
+      "neighborhood": "SOUTH LOUISVILLE",
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
     },
     "1522HALEAVE": {
       "address": "1522 HALE AVE",
@@ -849,6 +729,15 @@
       "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=037G01350000",
       "link_verified": true
+    },
+    "1524HEMLOCKST": {
+      "address": "1524 HEMLOCK ST",
+      "owner": "Landbank Authority",
+      "neighborhood": "PARK DUVALL",
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
     },
     "1608WKENTUCKYST": {
       "address": "1608 W KENTUCKY ST",
@@ -887,15 +776,6 @@
       "address": "1634 DUMESNIL ST",
       "owner": "Landbank Authority",
       "neighborhood": "PARK HILL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "1634NELLIGANAVE": {
-      "address": "1634 NELLIGAN AVE",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
@@ -1117,24 +997,6 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "1752STLOUISAVE": {
-      "address": "1752 ST LOUIS AVE",
-      "owner": "Metro Government",
-      "neighborhood": "PARK HILL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "1753RSTLOUISAVE": {
-      "address": "1753R ST LOUIS AVE",
-      "owner": "Metro Government",
-      "neighborhood": "PARK HILL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "1765WILSONAVE": {
       "address": "1765 WILSON AVE",
       "owner": "Landbank Authority",
@@ -1177,10 +1039,10 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "18195OWENST": {
-      "address": "1819.5 OWEN ST",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
+    "1820S40THST": {
+      "address": "1820 S 40TH ST",
+      "owner": "Landbank Authority",
+      "neighborhood": "REMAINDER OF THE CITY",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
@@ -1190,24 +1052,6 @@
       "address": "1821-23 W MARKET ST",
       "owner": "Landbank Authority",
       "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "1828CONGRESSST": {
-      "address": "1828 CONGRESS ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "1830CONGRESSST": {
-      "address": "1830 CONGRESS ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
@@ -1245,15 +1089,6 @@
       "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=015G00800000",
       "link_verified": true
-    },
-    "1900BANKST": {
-      "address": "1900 BANK ST",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
     },
     "1908PORTLANDAVE": {
       "address": "1908 PORTLAND AVE",
@@ -1306,10 +1141,37 @@
       "parcel_id": "",
       "listing_url": ""
     },
+    "2000S40THST": {
+      "address": "2000 S 40TH ST",
+      "owner": "Landbank Authority",
+      "neighborhood": "REMAINDER OF THE CITY",
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
+    },
+    "2001S41STST": {
+      "address": "2001 S 41ST ST",
+      "owner": "Landbank Authority",
+      "neighborhood": "REMAINDER OF THE CITY",
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
+    },
     "2001STLOUISAVE": {
       "address": "2001 ST LOUIS AVE",
       "owner": "Landbank Authority",
       "neighborhood": "PARK HILL",
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
+    },
+    "2003S41STST": {
+      "address": "2003 S 41ST ST",
+      "owner": "Landbank Authority",
+      "neighborhood": "REMAINDER OF THE CITY",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
@@ -1345,15 +1207,6 @@
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=003M00150000",
       "link_verified": true
     },
-    "2008WMUHAMMADALIBLVD": {
-      "address": "2008 W MUHAMMAD ALI BLVD",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "2009LYTLEST": {
       "address": "2009 LYTLE ST",
       "owner": "Landbank Authority",
@@ -1363,59 +1216,20 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "201N26THST": {
-      "address": "201 N 26TH ST",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "2010WCHESTNUTST": {
-      "address": "2010 W CHESTNUT ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "2010WMUHAMMADALIBLVD": {
-      "address": "2010 W MUHAMMAD ALI BLVD",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "2012WCHESTNUTST": {
-      "address": "2012 W CHESTNUT ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "2012WMUHAMMADALIBLVD": {
-      "address": "2012 W MUHAMMAD ALI BLVD",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "2014WMUHAMMADALIBLVD": {
-      "address": "2014 W MUHAMMAD ALI BLVD",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
+    "2014S40THST": {
+      "address": "2014 S 40TH ST",
+      "owner": "Landbank Authority",
+      "neighborhood": "REMAINDER OF THE CITY",
+      "status": "verified",
+      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
+      "parcel_id": "047D00510000",
+      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=047D00510000",
+      "portal_status": "Available",
+      "property_id": 1069462,
+      "current_property_url": "https://public-lky.epropertyplus.com/property/047D00510000",
+      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
+      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=047D00510000",
+      "link_verified": true
     },
     "2018STANDARDAVE": {
       "address": "2018 STANDARD AVE",
@@ -1445,6 +1259,15 @@
       "address": "2022 STANDARD AVE",
       "owner": "Landbank Authority",
       "neighborhood": "PARK HILL",
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
+    },
+    "2026S40THST": {
+      "address": "2026 S 40TH ST",
+      "owner": "Landbank Authority",
+      "neighborhood": "REMAINDER OF THE CITY",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
@@ -1497,15 +1320,6 @@
       "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=002K01400000",
       "link_verified": true
-    },
-    "2114ANDERSONST": {
-      "address": "2114 ANDERSON ST",
-      "owner": "Metro Government",
-      "neighborhood": "CALIFORNIA",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
     },
     "2116PIRTLEST": {
       "address": "2116 PIRTLE ST",
@@ -1576,15 +1390,6 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "213DRWJHODGEST": {
-      "address": "213 DR W J HODGE ST",
-      "owner": "Metro Government",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "214N18THST": {
       "address": "214 N 18TH ST",
       "owner": "Landbank Authority",
@@ -1613,15 +1418,6 @@
       "address": "215 N 26TH ST",
       "owner": "Landbank Authority",
       "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "217DRWJHODGEST": {
-      "address": "217 DR W J HODGE ST",
-      "owner": "Metro Government",
-      "neighborhood": "RUSSELL",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
@@ -1660,28 +1456,10 @@
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=003F02140000",
       "link_verified": true
     },
-    "221S19THST": {
-      "address": "221 S 19TH ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "2210WMAINST": {
       "address": "2210 W MAIN ST",
       "owner": "Landbank Authority",
       "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "2211MAPLEST": {
-      "address": "2211 MAPLE ST",
-      "owner": "Metro Government",
-      "neighborhood": "CALIFORNIA",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
@@ -1716,15 +1494,6 @@
       "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=003F02160000",
       "link_verified": true
-    },
-    "2217WORMSBYAVE": {
-      "address": "2217 W ORMSBY AVE",
-      "owner": "Metro Government",
-      "neighborhood": "PARK HILL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
     },
     "2219CONGRESSST": {
       "address": "2219 CONGRESS ST",
@@ -1787,21 +1556,6 @@
       "current_property_url": "https://public-lky.epropertyplus.com/property/036G00010000",
       "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=036G00010000",
-      "link_verified": true
-    },
-    "2225PIRTLEST": {
-      "address": "2225 PIRTLE ST",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "003L00430000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=003L00430000",
-      "portal_status": "Available",
-      "property_id": 1069143,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/003L00430000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=003L00430000",
       "link_verified": true
     },
     "2226OWENST": {
@@ -1909,6 +1663,15 @@
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=036F02200000",
       "link_verified": true
     },
+    "231SJANEST": {
+      "address": "231 S JANE ST",
+      "owner": "Landbank Authority",
+      "neighborhood": "CLIFTON",
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
+    },
     "2334ACKERMANCT": {
       "address": "2334 ACKERMAN CT",
       "owner": "Landbank Authority",
@@ -1917,21 +1680,6 @@
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
       "listing_url": ""
-    },
-    "2344EDDYST": {
-      "address": "2344 EDDY ST",
-      "owner": "Metro Government",
-      "neighborhood": "RUSSELL",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "002J00830000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=002J00830000",
-      "portal_status": "Available",
-      "property_id": 1069077,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/002J00830000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=002J00830000",
-      "link_verified": true
     },
     "2403RGRIFFITHSAVE": {
       "address": "2403R GRIFFITHS AVE",
@@ -2002,36 +1750,6 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "2418RMONTGOMERYST": {
-      "address": "2418R MONTGOMERY ST",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "005F00840000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=005F00840000",
-      "portal_status": "Available",
-      "property_id": 1069181,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/005F00840000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=005F00840000",
-      "link_verified": true
-    },
-    "2420GARFIELDAVE": {
-      "address": "2420 GARFIELD AVE",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "003B00830000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=003B00830000",
-      "portal_status": "Available",
-      "property_id": 1069090,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/003B00830000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=003B00830000",
-      "link_verified": true
-    },
     "2421OWENST": {
       "address": "2421 OWEN ST",
       "owner": "Landbank Authority",
@@ -2046,15 +1764,6 @@
       "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=003E01500000",
       "link_verified": true
-    },
-    "2435CLEVELANDAVE": {
-      "address": "2435 CLEVELAND AVE",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
     },
     "2503BANKST": {
       "address": "2503 BANK ST",
@@ -2121,15 +1830,6 @@
       "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=040J00210000",
       "link_verified": true
-    },
-    "2522STCECILIAST": {
-      "address": "2522 ST. CECILIA ST",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
     },
     "2522WOODLANDAVE": {
       "address": "2522 WOODLAND AVE",
@@ -2368,15 +2068,6 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "2709LYTLEST": {
-      "address": "2709 LYTLE ST",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "2712SLEVINST": {
       "address": "2712 SLEVIN ST",
       "owner": "Landbank Authority",
@@ -2473,6 +2164,15 @@
       "parcel_id": "",
       "listing_url": ""
     },
+    "2816S06THST": {
+      "address": "2816 S 06TH ST",
+      "owner": "Landbank Authority",
+      "neighborhood": "SOUTH LOUISVILLE",
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
+    },
     "2819VIRGINIAAVE": {
       "address": "2819 VIRGINIA AVE",
       "owner": "Landbank Authority",
@@ -2530,30 +2230,6 @@
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=004F00260000",
       "link_verified": true
     },
-    "2918PORTLANDAVE": {
-      "address": "2918 PORTLAND AVE",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "004A00610000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=004A00610000",
-      "portal_status": "Available",
-      "property_id": 1069155,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/004A00610000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=004A00610000",
-      "link_verified": true
-    },
-    "2932PORTLANDAVE": {
-      "address": "2932 PORTLAND AVE",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "2933VIRGINIAAVE": {
       "address": "2933 VIRGINIA AVE",
       "owner": "Landbank Authority",
@@ -2568,15 +2244,6 @@
       "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=046J00490000",
       "link_verified": true
-    },
-    "300N17THST": {
-      "address": "300 N 17TH ST",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
     },
     "3014GREENWOODAVE": {
       "address": "3014 GREENWOOD AVE",
@@ -2616,24 +2283,6 @@
       "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=046E00780000",
       "link_verified": true
-    },
-    "309N22NDST": {
-      "address": "309 N 22ND ST",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "309S20THST": {
-      "address": "309 S 20TH ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
     },
     "310204WJEFFERSONST": {
       "address": "3102-04 W JEFFERSON ST",
@@ -2725,30 +2374,6 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "315DRWJHODGEST": {
-      "address": "315 DR W J HODGE ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "002E00480000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=002E00480000",
-      "portal_status": "Available",
-      "property_id": 1069030,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/002E00480000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=002E00480000",
-      "link_verified": true
-    },
-    "315S20THST": {
-      "address": "315 S 20TH ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "3200RUDDAVE": {
       "address": "3200 RUDD AVE",
       "owner": "Landbank Authority",
@@ -2824,15 +2449,6 @@
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=008H00210000",
       "link_verified": true
     },
-    "3235ROLEANDAAVE": {
-      "address": "3235R OLEANDA AVE",
-      "owner": "Metro Government",
-      "neighborhood": "TAYLOR BERRY",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "3315RWKENTUCKYST": {
       "address": "3315R W KENTUCKY ST",
       "owner": "Landbank Authority",
@@ -2863,6 +2479,15 @@
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=045C00530000",
       "link_verified": true
     },
+    "336EORMSBYAVE": {
+      "address": "336 E ORMSBY AVE",
+      "owner": "Landbank Authority",
+      "neighborhood": "SHELBY PARK",
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
+    },
     "3415GRANDAVE": {
       "address": "3415 GRAND AVE",
       "owner": "Landbank Authority",
@@ -2871,21 +2496,6 @@
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
       "listing_url": ""
-    },
-    "3421GRANDAVE": {
-      "address": "3421 GRAND AVE",
-      "owner": "Metro Government",
-      "neighborhood": "CHICKASAW",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "045E00720000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=045E00720000",
-      "portal_status": "Available",
-      "property_id": 1069427,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/045E00720000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=045E00720000",
-      "link_verified": true
     },
     "3518VIRGINIAAVE": {
       "address": "3518 VIRGINIA AVE",
@@ -2970,6 +2580,15 @@
       "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=044F01620000",
       "link_verified": true
+    },
+    "3959CRAIGAVE": {
+      "address": "3959 CRAIG AVE",
+      "owner": "Landbank Authority",
+      "neighborhood": "HAZELWOOD",
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
     },
     "4024LARKWOODAVE": {
       "address": "4024 LARKWOOD AVE",
@@ -3073,54 +2692,6 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "431S20THST": {
-      "address": "431 S 20TH ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "433S20THST": {
-      "address": "433 S 20TH ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "438S18THST": {
-      "address": "438 S 18TH ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "002L01830000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=002L01830000",
-      "portal_status": "Available",
-      "property_id": 1070468,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/002L01830000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=002L01830000",
-      "link_verified": true
-    },
-    "440S18THST": {
-      "address": "440 S 18TH ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "002L01820000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=002L01820000",
-      "portal_status": "Available",
-      "property_id": 1071305,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/002L01820000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=002L01820000",
-      "link_verified": true
-    },
     "441RN42NDST": {
       "address": "441R N 42ND ST",
       "owner": "Landbank Authority",
@@ -3172,37 +2743,10 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "509S27THST": {
-      "address": "509 S 27TH ST",
-      "owner": "Metro Government",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "510S18THST": {
-      "address": "510 S 18TH ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "511N18THST": {
       "address": "511 N 18TH ST",
       "owner": "Landbank Authority",
       "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "511S27THST": {
-      "address": "511 S 27TH ST",
-      "owner": "Metro Government",
-      "neighborhood": "RUSSELL",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
@@ -3226,15 +2770,6 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "519N31STST": {
-      "address": "519 N 31ST ST",
-      "owner": "Metro Government",
-      "neighborhood": "PORTLAND",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "525N31STST": {
       "address": "525 N 31ST ST",
       "owner": "Landbank Authority",
@@ -3243,21 +2778,6 @@
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
       "listing_url": ""
-    },
-    "533S18THST": {
-      "address": "533 S 18TH ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "013A00170000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=013A00170000",
-      "portal_status": "Available",
-      "property_id": 1069219,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/013A00170000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=013A00170000",
-      "link_verified": true
     },
     "534LOCHERALY": {
       "address": "534 LOCHER ALY",
@@ -3307,21 +2827,6 @@
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=007K00290000",
       "link_verified": true
     },
-    "609S19THST": {
-      "address": "609 S 19TH ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "001E00750000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=001E00750000",
-      "portal_status": "Available",
-      "property_id": 1069540,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/001E00750000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=001E00750000",
-      "link_verified": true
-    },
     "610S31STST": {
       "address": "610 S 31ST ST",
       "owner": "Landbank Authority",
@@ -3345,21 +2850,6 @@
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
       "listing_url": ""
-    },
-    "613S19THST": {
-      "address": "613 S 19TH ST",
-      "owner": "Urban Renewal",
-      "neighborhood": "RUSSELL",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "001E01690000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=001E01690000",
-      "portal_status": "Available",
-      "property_id": 1069541,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/001E01690000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=001E01690000",
-      "link_verified": true
     },
     "616N27THST": {
       "address": "616 N 27TH ST",
@@ -3385,21 +2875,6 @@
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=001D00200000",
       "link_verified": true
     },
-    "618S31STST": {
-      "address": "618 S 31ST ST",
-      "owner": "Metro Government",
-      "neighborhood": "RUSSELL",
-      "status": "verified",
-      "reason": "Published inventory and exact property detail confirm Available; canonical listing page verified",
-      "parcel_id": "007K00240000",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=007K00240000",
-      "portal_status": "Available",
-      "property_id": 1069193,
-      "current_property_url": "https://public-lky.epropertyplus.com/property/007K00240000",
-      "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
-      "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=007K00240000",
-      "link_verified": true
-    },
     "621S28THST": {
       "address": "621 S 28TH ST",
       "owner": "Landbank Authority",
@@ -3423,15 +2898,6 @@
       "current_property_url_check": "Current portal detail route pattern confirmed in a live browser; parcel ID matched from published inventory.",
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=006J01150000",
       "link_verified": true
-    },
-    "625S28THST": {
-      "address": "625 S 28th ST",
-      "owner": "Metro Government",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
     },
     "634S18THST": {
       "address": "634 S 18TH ST",
@@ -3466,33 +2932,6 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "644HCT": {
-      "address": "644 H CT",
-      "owner": "Metro Government",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "646GRUNDERAVE": {
-      "address": "646 GRUNDER AVE",
-      "owner": "Metro Government",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
-    "648HCT": {
-      "address": "648 H CT",
-      "owner": "Metro Government",
-      "neighborhood": "RUSSELL",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "650HCT": {
       "address": "650 H CT",
       "owner": "Landbank Authority",
@@ -3511,10 +2950,10 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "671CURRYCT": {
-      "address": "671 CURRY CT",
-      "owner": "Metro Government",
-      "neighborhood": "SHAWNEE",
+    "702MST": {
+      "address": "702 M ST",
+      "owner": "Landbank Authority",
+      "neighborhood": "SOUTH LOUISVILLE",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
@@ -3535,10 +2974,10 @@
       "detail_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedPropertyByParcelNumber?parcelNumber=043H00580000",
       "link_verified": true
     },
-    "738RDRWJHODGEST": {
-      "address": "738R DR W J HODGE ST",
-      "owner": "Metro Government",
-      "neighborhood": "CALIFORNIA",
+    "736ZANEST": {
+      "address": "736 ZANE ST",
+      "owner": "Landbank Authority",
+      "neighborhood": "LIMERICK",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
@@ -3580,15 +3019,6 @@
       "parcel_id": "",
       "listing_url": ""
     },
-    "841S26THST": {
-      "address": "841 S 26TH ST",
-      "owner": "Metro Government",
-      "neighborhood": "CALIFORNIA",
-      "status": "pending",
-      "reason": "No exact address match in published inventory; availability unknown",
-      "parcel_id": "",
-      "listing_url": ""
-    },
     "91113S17THST": {
       "address": "911-13 S 17TH ST",
       "owner": "Landbank Authority",
@@ -3611,6 +3041,15 @@
       "address": "953 DIXIE HWY",
       "owner": "Landbank Authority",
       "neighborhood": "CALIFORNIA",
+      "status": "pending",
+      "reason": "No exact address match in published inventory; availability unknown",
+      "parcel_id": "",
+      "listing_url": ""
+    },
+    "KROCCANERUNRD": {
+      "address": "KROC CANE RUN RD",
+      "owner": "Landbank Authority",
+      "neighborhood": "GREATER CANE RUN AREA",
       "status": "pending",
       "reason": "No exact address match in published inventory; availability unknown",
       "parcel_id": "",
