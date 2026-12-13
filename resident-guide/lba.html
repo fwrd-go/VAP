@@ -678,6 +678,16 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
 .fwrd-history-dialog-footer button{width:100%;min-height:44px;background:#171717;color:#fff;border:1px solid #171717;border-radius:0;font:600 14px Arial,Helvetica,sans-serif;cursor:pointer}
 .j-zone-footer{align-items:flex-start!important}
 #j-zone-description{font-size:11px!important;line-height:1.4!important;overflow-wrap:break-word}
+</style><style id="fwrd-history-three-boxes">
+.fwrd-history-type{border:1px solid #171717;margin:0 0 7px;background:#fff}
+.fwrd-history-type>summary{display:flex;align-items:center;gap:8px;padding:12px;cursor:pointer;font:600 14px/1.35 Arial,Helvetica,sans-serif;list-style:none;min-height:44px}
+.fwrd-history-type>summary::-webkit-details-marker{display:none}
+.fwrd-history-type>summary>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.fwrd-history-type>summary:after{content:'+';font-size:19px;line-height:1;margin-left:6px}
+.fwrd-history-type[open]>summary{background:#171717;color:white}
+.fwrd-history-type[open]>summary:after{content:'−'}
+.fwrd-history-type .history-list{padding:8px 10px}
+.fwrd-history-button:after{content:'+';font-size:13px;line-height:1;color:inherit}
 </style></head>
 <body>
   <header class="site-header">
@@ -999,13 +1009,19 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
       body.replaceChildren();
       for(const [records,heading,kind] of [[open,'Open work orders','work'],[closed,'Closed work orders','resolved'],[pending,'Liens awaiting payment','resolved']]){
         if(!records.length)continue;
-        addText(body,'h3','fwrd-history-group-title',heading+' · '+records.length.toLocaleString());
-        addRecordGroup(body,'',records,kind);
+        const groups=new Map();
+        for(const record of records){const type=historyRecordType(record),key=type.toLowerCase().replace(/\s+/g,' ');if(!groups.has(key))groups.set(key,{label:type,records:[]});groups.get(key).records.push(record)}
+        for(const group of [...groups.values()].sort((a,b)=>b.records.length-a.records.length||a.label.localeCompare(b.label))){
+          const details=document.createElement('details');details.className='fwrd-history-type';
+          const summary=document.createElement('summary');addText(summary,'span','',group.label);addText(summary,'strong','',group.records.length.toLocaleString());details.append(summary);
+          addRecordGroup(details,'',group.records,kind);body.append(details);
+        }
       }
       if(!open.length&&!closed.length&&!pending.length)addText(body,'p','','No matching records were found in the available city data.');
       if(state.historyState!=='ready')addText(body,'p','popup-note','Historical data is not fully available yet.');
       if(!dialog.open)dialog.showModal();
       document.getElementById('fwrd-history-close').focus({preventScroll:true});
+      dialog.scrollTop=0;
     }
     function historyButton(row,label,value,kind,reference=false){
       const b=document.createElement('button');b.type='button';b.className=(reference?'j-reference-tally':'property-tally')+' fwrd-history-button';
@@ -1029,7 +1045,6 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
         const cell=document.createElement('div');cell.className='property-tally'+(label.startsWith('Liens')&&value>0?' pending':'');addText(cell,'strong','tally-number',value.toLocaleString());addText(cell,'span','tally-label',label);grid.append(cell);
       });
       if(grid.children.length)parent.append(grid);
-      if(!compact)renderWorkCategories(parent,row);
       if(state.historyState==='loading')addText(parent,'p','tally-status','Checking city history…');if(!compact&&state.historyState==='error')addText(parent,'p','tally-status','Historical counts could not be loaded.');
     }
     const recordDate=function(record){return record.STATUS_DATE||record.DATE_OPENED||record.DATE_CREATED||record.OPEN_DATE||record.DATE||''};
@@ -1235,23 +1250,14 @@ function downloadPacket(){makeGuide(true)}
       if(rowStatus(row)!=='available')addText(wrapper,'div','popup-status '+statusClass(row),statusText(row));
       if(rowStatus(row)==='unknown')addText(wrapper,'p','popup-note','This property is not shown as available in the latest LBA scrape. Ask LBA to confirm its current status.');
       if(rowStatus(row)==='approved')addText(wrapper,'p','popup-note','The LBA listing shows an application has already been approved. This property is not open for new applications.');
-      const work=workFor(row),history=resolvedFor(row),waiting=waitingLienCount(row);
+      const waiting=waitingLienCount(row);
       const p=row.props||{},a=auditFor(row)||{},type=a.inventory_type||p.parcel_type,lot=Number(a.parcel_square_feet??p.lot_sqft),zone=a.zoning||p.zone;
       const summary=[type==='Lot'?'Vacant lot':type,Number.isFinite(lot)&&lot>0?lot.toLocaleString()+' ft² lot':null,zone?'Zoning '+zone:null].filter(Boolean).join(' · ');
       if(summary){const identity=document.createElement('div');identity.className='popup-parcel-summary';addText(identity,'strong','','Selected parcel');addText(identity,'div','',summary);wrapper.append(identity)}
       if(type==='Lot'){const hint=document.createElement('div');hint.className='popup-parcel-hint';addText(hint,'span','','Confirm whether the lot fits your selected program.');const info=makeLbaInfo('rules','Official LBA program requirements');hint.append(info);wrapper.append(hint)}
       renderHistoryTallies(wrapper,row);
       if(waiting>0)addText(wrapper,'p','popup-note','Ask LBA which liens must be resolved. Metro’s separate lien forgiveness pilot excludes Landbank disposition programs.');
-      const details=document.createElement('details');details.className='popup-details';
-      const total=work.length+history.length;
-      const summaryEl=document.createElement('summary');summaryEl.textContent=total?'View work-order history ('+total+')':'View work-order history';details.append(summaryEl);
-      if(work.length){addText(details,'strong','','Open work orders');addRecordGroup(details,'',work,'work')}
-      if(history.length){addText(details,'strong','','Historical work orders');addRecordGroup(details,'',history,'resolved')}
-      if(!total&&state.historyState==='ready')addText(details,'p','popup-note','No city records were found for this address in the files shown here. That does not mean no work was done.');
-      if(state.historyState==='loading')addText(details,'p','popup-note','Loading city records…');
-      if(state.historyState==='error')addText(details,'p','popup-note','City records could not be loaded.');
       const help=document.createElement('button');help.type='button';help.className='popup-lba-contact';help.setAttribute('aria-label','Contact Louisville Landbank Authority for help with this property');help.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg><span>LBA Contact &amp; Help</span><span class="popup-help-arrow" aria-hidden="true">↗</span>';help.addEventListener('click',function(event){event.preventDefault();L.DomEvent.stopPropagation(event);showHelp()});wrapper.append(help);
-      wrapper.append(details);
       return wrapper;
     }
     const regionNames=['North','South','East','West'];
@@ -1591,7 +1597,6 @@ function downloadPacket(){makeGuide(true)}
       if(quote){const item=document.createElement('div');addText(item,'dt','',quote.source==='Official listing price'?'Official Listing Price':'Estimated Program Price');addText(item,'dd','',quote.price.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:quote.price%1?2:0}));facts.append(item)}
       else{const item=document.createElement('div');addText(item,'dt','','Purchase Price');addText(item,'dd','','Confirm with LBA');facts.append(item)}
       [['Open Work Orders',openWorkOrderCount(row)],['Closed Work Orders',closedWorkOrderCount(row)],['Liens Awaiting Payment',waitingLienCount(row)]].forEach(([label,value],i)=>{if(value!=null)history.append(historyButton(row,label,value,i,true))});
-      renderWorkCategories(history,row);
       if(state.historyState==='loading'||state.historyState==='error'){const note=document.createElement('small');note.className='j-reference-history-note';note.textContent=state.historyState==='loading'?'Checking city history…':'Some city history could not be loaded.';history.append(note)}
       const officialUrl=audit.current_property_url||audit.listing_url;try{const u=new URL(officialUrl);if(u.protocol!=='https:'||u.hostname!=='public-lky.epropertyplus.com')throw Error('Non-official listing');listing.href=u.href;listing.hidden=false}catch(e){listing.hidden=true;listing.removeAttribute('href')}
       let approved='';if(audit.photo_display_authorized===true&&typeof audit.photo_url==='string'){try{const u=new URL(audit.photo_url);if(u.protocol==='https:')approved=u.href}catch(e){}}
