@@ -1162,34 +1162,72 @@ function renderJourneyPacket(m,Doc){
   const wrap=(t,w,size=10.5,bold=false)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);return doc.splitTextToSize(String(t??'—').replace(/Not entered/gi,'—'),w)};
   const fill=(x,yy,w,h,color,r=2)=>{doc.setFillColor(...color);doc.roundedRect(x,yy,w,h,r,r,'F')};
   function inlineLink(label,url,x,yy,size=9){text(label,x,yy,size,true,green);doc.link(x,yy-3.7,doc.getTextWidth(label)+1,5.2,{url})}
-  function footer(){text('FWRD / WEB • MEDIA • GIS',15,292,9,true,ink);text('PAGE '+page,180,292,8,true,muted)}
-  function pageStart(){if(page)doc.addPage();page++;doc.setFillColor(...paper);doc.rect(0,0,210,page===1?43:21,'F');doc.setFillColor(...ink);doc.rect(0,0,210,2.5,'F');for(let i=0;i<6;i++){doc.setFillColor(...palette[i]);doc.rect(i*35,2.5,35,1.8,"F")}text('LOUISVILLE / PROPERTY ACCESS',14,11,10,true,ink);text('FWRD',168,13,19,true,ink);text(m.personal?'PERSONALIZED PREPARATION PACKET':'PROGRAM GUIDE',14,17,8.5,true,muted);
-    if(page===1){const xs=[24,56,88,120,152,184],ys=[26,29,26,29,26,29];doc.setDrawColor(...ink);doc.setLineWidth(3);for(let i=0;i<5;i++)doc.line(xs[i],ys[i],xs[i+1],ys[i+1]);
-    for(let i=0;i<6;i++){doc.setFillColor(...white);doc.circle(xs[i],ys[i],5.4,"F");doc.setFillColor(...palette[i]);doc.setDrawColor(...ink);doc.setLineWidth(.45);doc.circle(xs[i],ys[i],4.2,'FD');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...ink);doc.text(String(i+1),xs[i],ys[i]+1.4,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(7.3);doc.setTextColor(...ink);doc.text(journeyLabels[i],xs[i],39,{align:'center'})}
-    }footer();y=page===1?52:27;if(continued){text(continued+' / continued',14,y,10,true,green);y+=8}}
-  function ensure(h){if(y+h>282)pageStart()}
-  function newPage(step){active=step;continued='';if(!page)pageStart();else ensure(22)}
-  function heading(step,title){active=step;continued='';ensure(24);doc.setFillColor(...palette[step]);doc.rect(10,y-1,3,12,'F');doc.setDrawColor(...ink);doc.circle(20,y+4,5,'FD');text(String(step+1),18.8,y+5.6,12,true,ink);text(journeyLabels[step]+' / '+title,28,y+6,14,true);y+=15;continued=title}
-  function sub(t){ensure(18);text(t,14,y+5,12,true);y+=9;continued=t}
-  function para(t,size=10.5,color=muted){const ls=wrap(t,180,size);for(const l of ls){ensure(5.5);text(l,14,y+3.8,size,false,color);y+=4.8}y+=1.6}
-  function link(t,url){const ls=wrap(t,178,10,true);for(const l of ls){ensure(6.5);inlineLink(l,url,15,y+3.8,10);y+=6.2}y+=2}
-  function pairHead(a='Official term / requirement',b='What does it mean?'){ensure(12);fill(14,y,182,8,ink,1.5);text(a,18,y+5.5,9.5,true,white);text(b,91,y+5.5,9.5,true,white);y+=10}
-  function pair(term,meaning,answer='',shade=false){let l=wrap(term,66,10,true),rr=wrap(meaning,100,10);if(answer!=='')rr=rr.concat(wrap('Your answer: '+answer,100,10,true).map(v=>({v,b:true})));while(l.length||rr.length){const rowH=Math.max(l.length,rr.length,1)*4.3+3;if(y+Math.min(rowH,30)>256){pageStart();pairHead()}const max=Math.max(1,Math.floor((256-y-4)/4.3));const left=l.splice(0,max),right=rr.splice(0,max),h=Math.max(left.length,right.length,1)*4.3+3;if(shade)fill(14,y,182,h,paper,1.5);left.forEach((v,i)=>text(v,18,y+3.7+i*4.3,10,true));right.forEach((v,i)=>text(typeof v==='string'?v:v.v,91,y+3.7+i*4.3,10,typeof v!=='string',typeof v==='string'?muted:ink));y+=h+.7}}
+  const edge=278;let tableLabels=['Official term / requirement','What does it mean?'];
+  function block(x,yy,w,h,color,stroke=ink){doc.setFillColor(...color);doc.setDrawColor(...stroke);doc.setLineWidth(.35);doc.rect(x,yy,w,h,'FD')}
+  function footer(){doc.setDrawColor(...ink);doc.setLineWidth(.6);doc.line(14,285,196,285);text('FWRD.GO / WEB • MEDIA • GIS',14,290,8,true,ink);inlineLink('fwrd-go.github.io','https://fwrd-go.github.io/',111,290,8);text('PAGE '+page,180,290,8,true,muted)}
+  function pageStart(){
+    if(page)doc.addPage();page++;
+    block(14,9,137,14,white);block(151,9,45,14,ink);
+    text('LOUISVILLE / PROPERTY ACCESS',18,14.5,10,true,ink);
+    text(m.personal?'PERSONALIZED PREPARATION PACKET':'PROGRAM GUIDE',18,19.5,8.5,true,muted);
+    text('FWRD.GO',155,18,15,true,white);
+    if(page===1){
+      const w=182/6;
+      for(let i=0;i<6;i++){
+        const x=14+i*w;
+        block(x,23,w,7,palette[i]);
+        block(x,30,w,9,white);
+        text('0'+(i+1),x+3,28,10,true,ink);
+        text(journeyLabels[i],x+3,36,9,true,ink);
+      }
+    }
+    footer();y=page===1?44:29;
+    if(continued){text(continued+' / continued',14,y+3.5,9,true,muted);y+=8}
+  }
+  function ensure(h){if(y+h>edge)pageStart()}
+  function newPage(step){active=step;continued='';if(!page)pageStart()}
+  function heading(step,title){
+    active=step;continued='';
+    const ls=wrap(journeyLabels[step]+' / '+title,155,13,true),h=Math.max(11,ls.length*5.2+4);
+    ensure(h+15);
+    block(14,y,14,h,palette[step]);block(28,y,168,h,ink);
+    text('0'+(step+1),17,y+7,12,true,ink);
+    ls.forEach((v,i)=>text(v,32,y+5.5+i*5.2,13,true,white));
+    y+=h+3;continued=title;
+  }
+  function sub(t){const ls=wrap(t,182,12,true);ensure(ls.length*5+14);ls.forEach((v,i)=>text(v,14,y+4.5+i*5,12,true));y+=ls.length*5+3;continued=t}
+  function para(t,size=10.5,color=muted){const ls=wrap(t,180,size);for(const l of ls){ensure(5.3);text(l,14,y+3.8,size,false,color);y+=4.8}y+=1.4}
+  function link(t,url){const ls=wrap(t,178,10,true);for(const l of ls){ensure(6.5);inlineLink(l,url,15,y+3.8,10);y+=6.2}y+=1}
+  function pairHead(a='Official term / requirement',b='What does it mean?'){tableLabels=[a,b];ensure(23);block(14,y,73,8,ink);block(87,y,109,8,ink);text(a,18,y+5.5,9.5,true,white);text(b,91,y+5.5,9.5,true,white);y+=8}
+  function pair(term,meaning,answer='',shade=false){
+    let l=wrap(term,65,10,true),rr=wrap(meaning,100,10);
+    if(answer!=='')rr=rr.concat(wrap('Your answer: '+answer,100,10,true).map(v=>({v,b:true})));
+    while(l.length||rr.length){
+      const rowH=Math.max(l.length,rr.length,1)*4.3+4;
+      if(y+Math.min(rowH,22)>edge){pageStart();pairHead(...tableLabels)}
+      const max=Math.max(1,Math.floor((edge-y-4)/4.3));
+      const left=l.splice(0,max),right=rr.splice(0,max),h=Math.max(left.length,right.length,1)*4.3+4;
+      block(14,y,73,h,shade?paper:white,light);block(87,y,109,h,shade?paper:white,light);
+      left.forEach((v,i)=>text(v,18,y+4+i*4.3,10,true));
+      right.forEach((v,i)=>text(typeof v==='string'?v:v.v,91,y+4+i*4.3,10,typeof v!=='string',typeof v==='string'?muted:ink));
+      y+=h;
+    }
+  }
   function fact(term,value,shade=false){pair(term,String(value??'Not entered'),'',shade)}
-  function notice(title,body){const ls=wrap(body,170,10.5);const h=ls.length*4.8+12;ensure(h);fill(14,y,182,h,white,0);doc.setFillColor(...palette[active]);doc.rect(14,y,2,h,"F");text(title,18,y+5.3,11,true);ls.forEach((l,i)=>text(l,18,y+10.5+i*4.8,10.5,false,ink));y+=h+3}
-  function checklist(){for(let i=0;i<documentMeanings.length;i+=2){const cells=documentMeanings.slice(i,i+2).map(([t,v],j)=>wrap((m.personal&&m.readiness.items[i+j].ok?'[x] ':'[ ] ')+t+' — '+(m.personal&&!m.readiness.items[i+j].ok?m.readiness.items[i+j].why:v),82,9.5));const h=Math.max(...cells.map(c=>c.length))*4.2+5;ensure(h);cells.forEach((c,j)=>{fill(14+j*92,y,89,h,paper);c.forEach((v,k)=>text(v,17+j*92,y+4+k*4.2,9.5,false,ink))});y+=h+2}}
+  function notice(title,body){const ts=wrap(title,168,11,true),ls=wrap(body,168,10.5);const h=ts.length*5+ls.length*4.8+7;ensure(h);block(14,y,182,h,white);block(14,y,3,h,palette[active]);ts.forEach((l,i)=>text(l,21,y+5+i*5,11,true));ls.forEach((l,i)=>text(l,21,y+5+ts.length*5+i*4.8,10.5,false,ink));y+=h+3}
+  function checklist(){for(let i=0;i<documentMeanings.length;i++){const [t,v]=documentMeanings[i],ok=m.personal&&m.readiness.items[i].ok;const ls=wrap(t+' — '+(m.personal&&!ok?m.readiness.items[i].why:v),160,9.5);const h=Math.max(9,ls.length*4.3+5);ensure(h);block(14,y,12,h,ok?palette[4]:white);block(26,y,170,h,white);text(ok?'[x]':'[ ]',17,y+5.5,9,true);ls.forEach((s,j)=>text(s,30,y+4.5+j*4.3,9.5,false,ink));y+=h}}
   newPage(0);if(m.personal){sub('Plan & Prepare');const done=m.readiness.items.filter(x=>x.ok).length;ensure(22);text(m.readiness.status,14,y+4,11,true);text(done+' of 6',177,y+4,10,true);fill(14,y+8,182,3,light);for(let i=0;i<done;i++)fill(14+i*182/6,y+8,182/6-0.5,3,palette[i],0);y+=16;if(done<6){sub('Still to do');m.readiness.items.forEach(x=>{if(!x.ok)para('• '+x.why,9.5)})}para('Resident confirmations are not independently verified. A dash means information is still needed.',9)}heading(0,'Choose your goal');sub(m.program.name);para(m.program.description);para(m.program.timeline,10.5,ink);
   heading(1,'Find a property');if(m.property.length){pairHead('Property information','What we know');m.property.filter(([k])=>['Address','Neighborhood','ZIP code','Parcel','Listing status','Open work orders','Closed work orders','Liens waiting for payment'].includes(k)).forEach(([k,v],i)=>fact(k,v,i%2===0));if(m.property.some(([k,v])=>k==='Liens waiting for payment'&&Number(v)>0))para('Ask LBA which liens must be resolved. Metro’s separate lien forgiveness pilot excludes Landbank disposition programs.');if(m.listing)para('See Resource 04 in the official resource index.');para('Availability was checked against the current LBA website listing; it can change. Confirm the official listing before applying.')}else para('Choose an available property on the map when you are ready.');
   heading(2,'Connect with LBA');notice('Before you spend money or apply','Ask LBA about the property, program rules, paperwork and costs. They can help you work out your next step. Formal approval is made by the Landbank Board.');para('This packet is a planning aid, not an official application or approval.');
   newPage(3);heading(3,'Make your plan');sub('What you need to know');para(m.program.notice);m.program.checks.forEach(t=>para('• '+t));notice('Important: property return rules','If you do not meet the deed restrictions, the Landbank may require the property to be returned. You could lose money you spent. Ask LBA to help you understand the actual listing, deed and Program Agreement before committing money.');
   pairHead();[['Deed restrictions / Program Agreement',meaningOf('deed restrictions')],['Owner-occupant',meaningOf('owner-occupant')],['Proof of funds',meaningOf('proof of funds')],['Site and building plans',meaningOf('site and building plans')]].forEach(([a,b],i)=>pair(a,b,'',i%2===0));
   if(m.personal){const extras=m.property.filter(([k])=>!['Address','Neighborhood','ZIP code','Parcel','Listing status','Open work orders','Closed work orders','Liens waiting for payment'].includes(k));if(extras.length){sub('Know your property');pairHead('Property information','What we know');extras.forEach(([k,v],i)=>pair(k,String(v)+' — '+meaningOf(k),'',i%2===0));para('City records may be incomplete.')}
-    sub('Work out your budget');para('Purchase price uses the listing or published program estimate when available. Confirm the final price with LBA. Other costs are your estimates. Blank amounts are unknown, not zero.');pairHead('Cost item','Your estimate');m.budgetLabels.forEach((k,i)=>fact(k,m.budget.values[i]===null?'—':money(m.budget.values[i]),i%2===0));fact('Purchase price source',m.purchaseSource||'Resident estimate');fact('Extra for unexpected costs',m.budget.reserve+'% of entered work costs');notice('Estimated project total: '+money(m.budget.total)+(m.budget.partial?' (partial)':''),'Remaining funding needed: '+(m.budget.values[9]===null?'Unknown':money(Math.max(0,m.budget.total-m.budget.values[9])))+(m.budget.partial?' (partial estimate).':'.'));ensure(35);sub('Your project plan');para('Work to do: '+m.plan.work,10.5,ink);para('Planned dates: '+m.plan.timeline);para('Who will do the work: '+m.plan.worker);
+    sub('Work out your budget');para('Purchase price uses the listing or published program estimate when available. Confirm the final price with LBA. Other costs are your estimates. Blank amounts are unknown, not zero.');pairHead('Cost item','Your estimate');m.budgetLabels.forEach((k,i)=>fact(k,m.budget.values[i]===null?'—':money(m.budget.values[i]),i%2===0));fact('Purchase price source',m.purchaseSource||'Resident estimate');fact('Extra for unexpected costs',m.budget.reserve+'% of entered work costs');notice('Estimated project total: '+money(m.budget.total)+(m.budget.partial?' (partial)':''),'Remaining funding needed: '+(m.budget.values[9]===null?'Unknown':money(Math.max(0,m.budget.total-m.budget.values[9])))+(m.budget.partial?' (partial estimate).':'.'));ensure(18);sub('Your project plan');para('Work to do: '+m.plan.work,10.5,ink);para('Planned dates: '+m.plan.timeline);para('Who will do the work: '+m.plan.worker);
     sub('Fill out your project information');para('These answers help you prepare the official application. They have not been submitted.');pairHead();m.answers.forEach(([k,v],i)=>pair(k,meaningOf(k),v,i%2===0));
     sub('See how your plan may be scored');para('The Landbank may compare applications using its official scoring worksheet. This is an estimated self-score, not a decision or guarantee.');sub('Estimated worksheet score: '+m.score+' points');pairHead('Official scoring item','What does it mean?');m.scoreItems.forEach(([id,t,points],i)=>pair((m.selectedScores.includes(id)?'[x] ':'[ ] ')+t+' ('+(points>0?'+':'')+points+' pts)',scoreMeanings[i],'',i%2===0));para('See Resource 03 in the official resource index.');
   }
   heading(4,'Get your packet together');para(m.personal?'Use this list to review what you have prepared. Checked items reflect your answers, not verification by the Landbank.':'Use this list as you prepare your documents.');checklist();para('See Resources 01 and 02 in the official resource index.');heading(5,m.personal&&!m.readiness.ready?'Next steps before applying':'Ready for LBA review?');para('Review your documents and questions with LBA first. When ready, log in to the official Landbank portal, complete its application and upload the required documents as PDFs. The Landbank makes the official eligibility and approval decisions.');para('See Resources 04 and 05 in the official resource index.');para('If you run into a problem, contact LBA first. This guide never submits an application on your behalf.');
-  ensure(80);sub('Official Louisville Landbank Resources');para('Louisville Landbank Authority / Reference index');link('01  Single-Parcel Purchaser Packet',officialPacket);link('02  Development Program Rules',officialPolicy);link('03  Project Outline and Scoring Criteria',officialScoreSheet);if(m.listing)link('04  Official Property Listing',m.listing);else para('04  Official Property Listing - select a property first.');link('05  Application Portal',officialPortal);sub('Questions? Start with LBA.');link('Email: VAPStat@louisvilleky.gov','mailto:VAPStat@louisvilleky.gov');link('Call: 502-574-4200','tel:+15025744200');link('Visit LBA online','https://louisvillelandbank.org/');
+  ensure(24);sub('Official Louisville Landbank Resources');para('Louisville Landbank Authority / Reference index');link('01  Single-Parcel Purchaser Packet',officialPacket);link('02  Development Program Rules',officialPolicy);link('03  Project Outline and Scoring Criteria',officialScoreSheet);if(m.listing)link('04  Official Property Listing',m.listing);else para('04  Official Property Listing - select a property first.');link('05  Application Portal',officialPortal);sub('Questions? Start with LBA.');link('Email: VAPStat@louisvilleky.gov','mailto:VAPStat@louisvilleky.gov');link('Call: 502-574-4200','tel:+15025744200');link('Visit LBA online','https://louisvillelandbank.org/');
   return doc;
 }
 function makeGuide(personal){const row=selectedRow(),program=pathCopy[state.selectedPath];if(personal&&!row)return alert('Choose a property first.');if(!program||!window.jspdf)return alert('PDF generator unavailable.');const a=row&&auditFor(row);const model={personal,program,property:propertyFacts(row),listing:a&&(a.current_property_url||a.listing_url),budget:budgetData(),purchaseSource:document.getElementById("purchase-source").textContent,budgetLabels,plan:{work:document.getElementById('project-plan').value||'Not entered',timeline:document.getElementById('project-timeline').value||'Not entered',worker:document.getElementById('project-worker').value},answers:applicationAnswers(),score:selectedScore(),scoreItems,selectedScores:scoreItems.filter(([id])=>document.querySelector('[data-score="'+id+'"]')?.checked).map(([id])=>id),checks:[...packetChecks],readiness:readiness()};const doc=renderJourneyPacket(model,window.jspdf.jsPDF);doc.save('louisville-'+(personal&&row?addressKey(row).replace(/[^a-z0-9]/gi,'-'):state.selectedPath)+'-guide.pdf');if(personal){downloaded=true;updateQuest()}}
