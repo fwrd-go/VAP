@@ -642,6 +642,12 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
 .popup-parcel-summary{font:600 12px/1.4 Arial,Helvetica,sans-serif;color:#171717;margin:8px 0!important;border-top:1px solid #171717;border-bottom:1px solid #171717;padding:7px 0}
 .popup-parcel-hint{display:flex;align-items:center;justify-content:space-between;gap:5px;font:400 11px/1.4 Arial,Helvetica,sans-serif;color:#555;margin:6px 0}
 .popup-parcel-hint .lba-ref{flex:none}
+</style><style id="fwrd-solid-parcel-selection">
+.fwrd-parcel-tooltip.leaflet-tooltip{background:#171717!important;color:#fff!important;border:1px solid #fff!important;border-radius:0!important;box-shadow:none!important;padding:7px 10px;pointer-events:none}
+.fwrd-parcel-tooltip.leaflet-tooltip-bottom::before{border-bottom-color:#171717}
+.fwrd-parcel-callout{display:flex;flex-direction:column;gap:3px;font:12px/1.3 Arial,Helvetica,sans-serif;text-align:center}
+.fwrd-parcel-callout strong{font-size:10px;letter-spacing:.06em;font-weight:600}
+.popup-parcel-summary strong{display:block;margin-bottom:3px;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
 </style></head>
 <body>
   <header class="site-header">
@@ -864,8 +870,8 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
     const parcelCache=new Map(),parcelViews=new WeakMap();
     function getParcelView(target){
       let view=parcelViews.get(target);if(view)return view;
-      const pane=target.createPane('fwrdParcelPane');pane.style.zIndex='390';pane.style.pointerEvents='none';
-      view={layer:L.layerGroup().addTo(target),key:'',sequence:0,status:'',label:null};parcelViews.set(target,view);return view;
+      const pane=target.createPane('fwrdParcelPane');pane.style.zIndex='390';pane.style.pointerEvents='auto';
+      view={layer:L.layerGroup().addTo(target),key:'',sequence:0,status:'',label:null,ready:false};parcelViews.set(target,view);return view;
     }
     async function fetchParcelGeometry(key){
       if(parcelCache.has(key))return parcelCache.get(key);
@@ -883,11 +889,23 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
       const el=target===map?document.getElementById('j-parcel-boundary-status'):document.getElementById('j-mini-parcel-status');
       if(el)el.textContent=message;
     }
+    function refreshParcelMarkers(target){
+      const view=parcelViews.get(target),key=view?.ready?view.key:'';
+      if(target===map){markerLayer.eachLayer(marker=>{const hidden=!!key&&String(marker.options.fwrdRecordKey).toUpperCase()===key;marker.setStyle({opacity:hidden?0:1,fillOpacity:hidden?0:1})})}
+      else if(target===jMiniMap&&jMiniMarker){jMiniMarker.setStyle({opacity:key?0:1,fillOpacity:key?0:1})}
+    }
+    function showParcelCallout(target){
+      const view=parcelViews.get(target);if(!view?.ready||!view.label)return;
+      if(target===map&&target._popup&&target.hasLayer(target._popup)){if(target.hasLayer(view.label))target.removeLayer(view.label);return}
+      if(!target.hasLayer(view.label))view.label.addTo(target);
+    }
+    map.on('popupopen',()=>{const v=parcelViews.get(map);if(v?.label&&map.hasLayer(v.label))map.removeLayer(v.label)});
+    map.on('popupclose',()=>requestAnimationFrame(()=>showParcelCallout(map)));
     function syncParcelBoundary(target,row){
       if(!target)return;
       const view=getParcelView(target),key=String(row?.props?.parcelNumber||row?.props?.parcel_id||'').trim().toUpperCase();
-      if(view.key===key&&view.status!=='Parcel boundary unavailable')return;
-      view.sequence++;const sequence=view.sequence;view.key=key;view.layer.clearLayers();
+      if(view.key===key&&view.status!=='Parcel boundary unavailable'){refreshParcelMarkers(target);return}
+      view.sequence++;const sequence=view.sequence;view.key=key;view.ready=false;view.layer.clearLayers();if(view.label&&target.hasLayer(view.label))target.removeLayer(view.label);view.label=null;refreshParcelMarkers(target);
       if(!row||!key){setParcelStatus(target,view,'');return}
       if(!/^[A-Z0-9]{12}$/.test(key)){setParcelStatus(target,view,'Parcel boundary unavailable');return}
       setParcelStatus(target,view,'Checking parcel boundary…');
@@ -895,7 +913,13 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
         if(view.sequence!==sequence||view.key!==key)return;
         if(!geo.features.length){setParcelStatus(target,view,'Parcel boundary not found');return}
         L.geoJSON(geo,{pane:'fwrdParcelPane',interactive:false,style:{color:'#ffffff',weight:5,opacity:1,fill:false,lineJoin:'round'}}).addTo(view.layer);
-        L.geoJSON(geo,{pane:'fwrdParcelPane',interactive:false,style:{color:'#23865b',weight:2.5,opacity:1,fillColor:'#23865b',fillOpacity:.15,lineJoin:'round'}}).addTo(view.layer);
+        const highlight=L.geoJSON(geo,{pane:'fwrdParcelPane',interactive:target===map,style:{color:'#171717',weight:1.6,opacity:1,fillColor:'#23865b',fillOpacity:1,lineJoin:'round'}}).addTo(view.layer);
+        if(target===map)highlight.on('click',event=>{if(event.originalEvent)L.DomEvent.stopPropagation(event.originalEvent);openSelectedPropertyPopup(row,Math.max(17,map.getZoom()))});
+        const p=row.props||{},a=auditFor(row)||{},type=a.inventory_type||p.parcel_type,lot=Number(a.parcel_square_feet??p.lot_sqft);
+        const label=document.createElement('div');label.className='fwrd-parcel-callout';addText(label,'strong','','SELECTED PARCEL');addText(label,'span','',[type==='Lot'?'Vacant lot':type,Number.isFinite(lot)&&lot>0?lot.toLocaleString()+' ft²':null].filter(Boolean).join(' · ')||p.address||'');
+        const bounds=highlight.getBounds(),anchor=bounds.getCenter();
+        view.label=L.tooltip({permanent:true,direction:'bottom',offset:[0,8],className:'fwrd-parcel-tooltip',opacity:1,interactive:false}).setLatLng(anchor).setContent(label);
+        view.ready=true;refreshParcelMarkers(target);showParcelCallout(target);
         setParcelStatus(target,view,'Selected parcel · LOJIC / PVA (approximate)');
         target.attributionControl?.addAttribution('Parcel boundaries: LOJIC / PVA');
       }).catch(error=>{if(view.sequence===sequence){setParcelStatus(target,view,'Parcel boundary unavailable');console.warn('Parcel boundary lookup',error)}});
@@ -1127,7 +1151,7 @@ function downloadPacket(){makeGuide(true)}
       const work=workFor(row),history=resolvedFor(row),waiting=waitingLienCount(row);
       const p=row.props||{},a=auditFor(row)||{},type=a.inventory_type||p.parcel_type,lot=Number(a.parcel_square_feet??p.lot_sqft),zone=a.zoning||p.zone;
       const summary=[type==='Lot'?'Vacant lot':type,Number.isFinite(lot)&&lot>0?lot.toLocaleString()+' ft² lot':null,zone?'Zoning '+zone:null].filter(Boolean).join(' · ');
-      if(summary)addText(wrapper,'p','popup-parcel-summary',summary);
+      if(summary){const identity=document.createElement('div');identity.className='popup-parcel-summary';addText(identity,'strong','','Selected parcel');addText(identity,'div','',summary);wrapper.append(identity)}
       if(type==='Lot'){const hint=document.createElement('div');hint.className='popup-parcel-hint';addText(hint,'span','','Confirm whether the lot fits your selected program.');const info=makeLbaInfo('rules','Official LBA program requirements');hint.append(info);wrapper.append(hint)}
       renderHistoryTallies(wrapper,row);
       if(waiting>0)addText(wrapper,'p','popup-note','Ask LBA which liens must be resolved. Metro’s separate lien forgiveness pilot excludes Landbank disposition programs.');
@@ -1312,6 +1336,7 @@ function downloadPacket(){makeGuide(true)}
         marker.on('click',function(){if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest();listEl.querySelectorAll('.property-row').forEach(function(item){const selected=item.dataset.recordKey===key;item.classList.toggle('selected',selected);item.setAttribute('aria-selected',selected?'true':'false');if(selected)scrollSelectedListItem(key)})});
       });
       listEl.append(fragment);
+      if(mapShown)refreshParcelMarkers(map);
       if(!preserveView)searchRegion(grouped);
     }
     let jMiniMap=null,jMiniMarker=null,jMiniKey=null;
