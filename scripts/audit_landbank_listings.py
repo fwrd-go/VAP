@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://public-lky.epropertyplus.com"
 API = BASE + "/landmgmtpub/remote/public/property/"
 PAGE_SIZE = 250
+LOJIC_ADDRESSES = "https://gis.lojic.org/maps/rest/services/LojicSolutions/OpenDataAddresses/MapServer/0/query"
 
 
 def get_json(url, params=None):
@@ -60,6 +61,38 @@ def published_inventory():
     if len(rows) != expected_total or not all(parcels) or len(set(parcels)) != len(parcels):
         raise RuntimeError("Incomplete or duplicate LBA portal inventory; preserving previous snapshot")
     return rows
+
+
+def address_points_by_parcel(parcel_ids):
+    """Resolve missing portal coordinates from LOJIC by exact parcel ID."""
+    parcel_ids = sorted({
+        re.sub(r"[^A-Z0-9]", "", str(parcel or "").upper())
+        for parcel in parcel_ids
+    })
+    coordinates = {}
+    for start in range(0, len(parcel_ids), 100):
+        batch = parcel_ids[start:start + 100]
+        where = "PARCELID IN (" + ",".join("'" + parcel + "'" for parcel in batch) + ")"
+        response = get_json(
+            LOJIC_ADDRESSES,
+            {
+                "where": where,
+                "outFields": "PARCELID,LONGITUDE,LATITUDE",
+                "returnGeometry": "false",
+                "outSR": "4326",
+                "f": "json",
+            },
+        )
+        if response.get("error"):
+            raise RuntimeError("LOJIC address-point lookup failed")
+        for feature in response.get("features") or []:
+            attributes = feature.get("attributes") or {}
+            parcel = str(attributes.get("PARCELID") or "").strip().upper()
+            latitude = number_or_none(attributes.get("LATITUDE"))
+            longitude = number_or_none(attributes.get("LONGITUDE"))
+            if parcel in batch and latitude is not None and longitude is not None:
+                coordinates[parcel] = (latitude, longitude)
+    return coordinates
 
 
 def address_key(value):
@@ -123,6 +156,7 @@ def main():
             "latitude": latitude,
             "longitude": longitude,
             "has_portal_coordinates": has_location,
+            "coordinate_source": "LBA ePropertyPlus portal" if has_location else None,
             "portal_status": portal_status,
             "status": status,
             "reason": "The live LBA portal lists this property as Available" if status == "verified" else "The live LBA portal currently lists " + portal_status,
@@ -138,6 +172,26 @@ def main():
             "current_assessment": row.get("currentAssessment"),
         }
 
+    missing_coordinates = [
+        parcel for parcel, record in records.items()
+        if record["latitude"] is None or record["longitude"] is None
+    ]
+    fallback_coordinates = {}
+    if missing_coordinates:
+        try:
+            fallback_coordinates = address_points_by_parcel(missing_coordinates)
+        except Exception as error:
+            print("LOJIC coordinate fallback unavailable: " + str(error), flush=True)
+    for parcel, (latitude, longitude) in fallback_coordinates.items():
+        records[parcel]["latitude"] = latitude
+        records[parcel]["longitude"] = longitude
+        records[parcel]["coordinate_source"] = "LOJIC public address point matched by parcel ID"
+
+    resolved_count = sum(
+        record["latitude"] is not None and record["longitude"] is not None
+        for record in records.values()
+    )
+
     result = {
         "checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "source": "Louisville & Jefferson County Landbank Authority ePropertyPlus live published inventory",
@@ -150,6 +204,8 @@ def main():
         "duplicate_lba_address_rows": len(lba_rows) - len(address_keys),
         "lba_with_portal_coordinates": located_count,
         "lba_without_portal_coordinates": len(lba_rows) - located_count,
+        "lba_with_resolved_coordinates": resolved_count,
+        "lba_without_resolved_coordinates": len(lba_rows) - resolved_count,
         "published_status_counts": dict(Counter(str(row.get("currentStatus") or "Unspecified") for row in published)),
         "counts": dict(status_counts),
         "source_rows": len(lba_rows),
