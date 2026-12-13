@@ -688,6 +688,11 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
 .fwrd-history-type[open]>summary:after{content:'−'}
 .fwrd-history-type .history-list{padding:8px 10px}
 .fwrd-history-button:after{content:'+';font-size:13px;line-height:1;color:inherit}
+</style><style id="fwrd-parcel-no-caret">
+#map .resident-property-popup .leaflet-popup-tip-container{display:none!important}
+#map .resident-property-popup{margin-bottom:0}
+.fwrd-parcel-tooltip{display:none!important}
+.j-parcel-boundary-status{font-weight:600;line-height:1.4;overflow-wrap:anywhere}
 </style></head>
 <body>
   <header class="site-header">
@@ -911,7 +916,7 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
     function getParcelView(target){
       let view=parcelViews.get(target);if(view)return view;
       const pane=target.createPane('fwrdParcelPane');pane.style.zIndex='390';pane.style.pointerEvents='auto';
-      view={layer:L.layerGroup().addTo(target),key:'',sequence:0,status:'',label:null,ready:false};parcelViews.set(target,view);return view;
+      view={layer:L.layerGroup().addTo(target),key:'',sequence:0,status:'',center:null,focusZoom:null,ready:false};parcelViews.set(target,view);return view;
     }
     async function fetchParcelGeometry(key){
       if(parcelCache.has(key))return parcelCache.get(key);
@@ -927,25 +932,25 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
     function setParcelStatus(target,view,message){
       view.status=message;
       const el=target===map?document.getElementById('j-parcel-boundary-status'):document.getElementById('j-mini-parcel-status');
-      if(el)el.textContent=message;
+      if(el){const row=selectedRow(),address=row&&String(row.props.address||'').trim();el.textContent=message&&address?address+' · '+message:message;}
     }
     function refreshParcelMarkers(target){
       const view=parcelViews.get(target),key=view?.ready?view.key:'';
-      if(target===map){markerLayer.eachLayer(marker=>{const hidden=!!key&&String(marker.options.fwrdRecordKey).toUpperCase()===key;marker.setStyle({opacity:hidden?0:1,fillOpacity:hidden?0:1})})}
+      if(target===map){markerLayer.eachLayer(marker=>{const hidden=!!key&&String(marker.options.fwrdRecordKey).toUpperCase()===key;marker.setStyle({opacity:hidden?0:1,fillOpacity:hidden?0:1});const el=marker.getElement();if(el)el.style.pointerEvents=hidden?'none':''})}
       else if(target===jMiniMap&&jMiniMarker){jMiniMarker.setStyle({opacity:key?0:1,fillOpacity:key?0:1})}
     }
-    function showParcelCallout(target){
-      const view=parcelViews.get(target);if(!view?.ready||!view.label)return;
-      if(target===map&&target._popup&&target.hasLayer(target._popup)){if(target.hasLayer(view.label))target.removeLayer(view.label);return}
-      if(!target.hasLayer(view.label))view.label.addTo(target);
+    function focusParcelMap(target,row,zoom=18){
+      if(!row)return;
+      const view=getParcelView(target),key=String(row.props.parcelNumber||row.props.parcel_id||'').trim().toUpperCase();
+      const center=view.key===key&&view.ready&&view.center?view.center:L.latLng(Number(row.lat),Number(row.lng));
+      target.stop();target.invalidateSize({pan:false,animate:false});target.setView(center,zoom,{animate:false});
+      if(view.key===key&&!view.ready&&view.status==='Checking parcel boundary…')view.focusZoom=zoom;
     }
-    map.on('popupopen',()=>{const v=parcelViews.get(map);if(v?.label&&map.hasLayer(v.label))map.removeLayer(v.label)});
-    map.on('popupclose',()=>requestAnimationFrame(()=>showParcelCallout(map)));
     function syncParcelBoundary(target,row){
       if(!target)return;
       const view=getParcelView(target),key=String(row?.props?.parcelNumber||row?.props?.parcel_id||'').trim().toUpperCase();
       if(view.key===key&&view.status!=='Parcel boundary unavailable'){refreshParcelMarkers(target);return}
-      view.sequence++;const sequence=view.sequence;view.key=key;view.ready=false;view.layer.clearLayers();if(view.label&&target.hasLayer(view.label))target.removeLayer(view.label);view.label=null;refreshParcelMarkers(target);
+      view.sequence++;const sequence=view.sequence;view.key=key;view.ready=false;view.center=null;view.focusZoom=null;view.layer.clearLayers();refreshParcelMarkers(target);
       if(!row||!key){setParcelStatus(target,view,'');return}
       if(!/^[A-Z0-9]{12}$/.test(key)){setParcelStatus(target,view,'Parcel boundary unavailable');return}
       setParcelStatus(target,view,'Checking parcel boundary…');
@@ -955,12 +960,11 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
         L.geoJSON(geo,{pane:'fwrdParcelPane',interactive:false,style:{color:'#ffffff',weight:5,opacity:1,fill:false,lineJoin:'round'}}).addTo(view.layer);
         const highlight=L.geoJSON(geo,{pane:'fwrdParcelPane',interactive:target===map,style:{color:'#171717',weight:1.6,opacity:1,fillColor:'#23865b',fillOpacity:1,lineJoin:'round'}}).addTo(view.layer);
         if(target===map)highlight.on('click',event=>{if(event.originalEvent)L.DomEvent.stopPropagation(event.originalEvent);openSelectedPropertyPopup(row,Math.max(17,map.getZoom()))});
-        const p=row.props||{},a=auditFor(row)||{},type=a.inventory_type||p.parcel_type,lot=Number(a.parcel_square_feet??p.lot_sqft);
-        const label=document.createElement('div');label.className='fwrd-parcel-callout';addText(label,'strong','','SELECTED PARCEL');addText(label,'span','',[type==='Lot'?'Vacant lot':type,Number.isFinite(lot)&&lot>0?lot.toLocaleString()+' ft²':null].filter(Boolean).join(' · ')||p.address||'');
-        const bounds=highlight.getBounds(),anchor=bounds.getCenter();
-        view.label=L.tooltip({permanent:true,direction:'bottom',offset:[0,8],className:'fwrd-parcel-tooltip',opacity:1,interactive:false}).setLatLng(anchor).setContent(label);
-        view.ready=true;refreshParcelMarkers(target);showParcelCallout(target);
-        setParcelStatus(target,view,'Selected parcel · LOJIC / PVA (approximate)');
+        const bounds=highlight.getBounds();
+        if(!bounds.isValid())throw Error('Invalid parcel bounds');
+        view.center=bounds.getCenter();view.ready=true;refreshParcelMarkers(target);
+        if(view.focusZoom!==null){const zoom=view.focusZoom;view.focusZoom=null;if(target!==map||mapShown){target.stop();target.setView(view.center,zoom,{animate:false})}}
+        setParcelStatus(target,view,'Green boundary · LOJIC / PVA (approximate)');
         target.attributionControl?.addAttribution('Parcel boundaries: LOJIC / PVA');
       }).catch(error=>{if(view.sequence===sequence){setParcelStatus(target,view,'Parcel boundary unavailable');console.warn('Parcel boundary lookup',error)}});
     }
@@ -1291,7 +1295,7 @@ function downloadPacket(){makeGuide(true)}
       const waiting=waitingLienCount(row);
       const p=row.props||{},a=auditFor(row)||{},type=a.inventory_type||p.parcel_type,lot=Number(a.parcel_square_feet??p.lot_sqft),zone=a.zoning||p.zone;
       const summary=[type==='Lot'?'Vacant lot':type,Number.isFinite(lot)&&lot>0?lot.toLocaleString()+' ft² lot':null,zone?'Zoning '+zone:null].filter(Boolean).join(' · ');
-      if(summary){const identity=document.createElement('div');identity.className='popup-parcel-summary';addText(identity,'strong','','Selected parcel');addText(identity,'div','',summary);wrapper.append(identity)}
+      if(summary){const identity=document.createElement('div');identity.className='popup-parcel-summary';addText(identity,'div','',summary);wrapper.append(identity)}
       if(type==='Lot'){const hint=document.createElement('div');hint.className='popup-parcel-hint';addText(hint,'span','','Confirm whether the lot fits your selected program.');const info=makeLbaInfo('rules','Official LBA program requirements');hint.append(info);wrapper.append(hint)}
       renderHistoryTallies(wrapper,row);
       if(waiting>0)addText(wrapper,'p','popup-note','Ask LBA which liens must be resolved. Metro’s separate lien forgiveness pilot excludes Landbank disposition programs.');
@@ -1418,10 +1422,9 @@ function downloadPacket(){makeGuide(true)}
     function openSelectedPropertyPopup(row,zoom){
       if(!mapShown||jStep!==1||state.selected!==recordKey(row))return;
       map.stop();map.invalidateSize({pan:false,animate:false});
-      map.setView([Number(row.lat),Number(row.lng)],zoom,{animate:false});
-      const marker=markerLayer.getLayers().find(m=>m.options.fwrdRecordKey===recordKey(row));
-      if(marker){Object.assign(marker.getPopup().options,propertyPopupOptions());marker.openPopup()}
-      else L.popup(propertyPopupOptions()).setLatLng([Number(row.lat),Number(row.lng)]).setContent(buildPopup(row)).openOn(map);
+      const view=parcelViews.get(map),key=String(row.props.parcelNumber||row.props.parcel_id||'').trim().toUpperCase(),center=view?.ready&&view.key===key&&view.center?view.center:L.latLng(Number(row.lat),Number(row.lng));
+      map.setView(center,zoom,{animate:false});
+      L.popup(propertyPopupOptions()).setLatLng(center).setContent(buildPopup(row)).openOn(map);
     }
     function scrollSelectedListItem(key){
       const item=Array.from(listEl.querySelectorAll('.property-row')).find(el=>el.dataset.recordKey===key);
@@ -1495,7 +1498,7 @@ function downloadPacket(){makeGuide(true)}
         jMiniMap.setView(center,17,{animate:false});
         jMiniMarker=L.circleMarker(center,{radius:8,color:'#171717',weight:2,fillColor:'#27964f',fillOpacity:1}).addTo(jMiniMap);
       }else{jMiniMarker.setLatLng(center);jMiniMap.setView(center,17,{animate:false})}
-      syncParcelBoundary(jMiniMap,row);requestAnimationFrame(()=>{if(!panel.hidden&&jMiniKey===recordKey(row)){jMiniMap.invalidateSize({pan:false});jMiniMap.setView(center,17,{animate:false})}});
+      syncParcelBoundary(jMiniMap,row);requestAnimationFrame(()=>{if(!panel.hidden&&jMiniKey===recordKey(row))focusParcelMap(jMiniMap,row,18)});
     }
     function showSelectedOnMap(){
       const row=selectedRow();if(!row)return;
@@ -1514,7 +1517,7 @@ function downloadPacket(){makeGuide(true)}
         map.invalidateSize({pan:false});
         const item=Array.from(listEl.querySelectorAll('.property-row')).find(el=>el.dataset.recordKey===key);
         if(item)listEl.scrollTop=Math.max(0,item.getBoundingClientRect().top-listEl.getBoundingClientRect().top+listEl.scrollTop);
-        openSelectedPropertyPopup(row,17);
+        map.closePopup();focusParcelMap(map,row,18);
         document.getElementById('resident-map-canvas').scrollIntoView({block:'start',behavior:matchMedia('(max-width:900px), (prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
       })});
     }
@@ -1661,7 +1664,7 @@ function downloadPacket(){makeGuide(true)}
     function jGo(i,scroll=true){if(i<0||i>5||(i>jMax()&&i>=jStep))return;jStep=i;document.body.dataset.level=String(i);document.getElementById('j-hero-line1').textContent=jHeroes[i][0];document.getElementById('j-hero-line2').textContent=jHeroes[i][1];document.getElementById('j-hero-number').textContent=String(i+1).padStart(2,'0');document.getElementById('j-hero-support').textContent=i===5?'Look how far you’ve come.':'Six simple steps. We’ll walk you through it.';document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=Number(p.dataset.panel)!==i);document.getElementById('j-kicker').textContent='Step '+(i+1)+' of 6'+' · '+['Purpose','Property','Partner','Plan','Prepare','Proceed'][i];document.getElementById('j-heading').textContent=jTitles[i];document.getElementById('j-lede').textContent=jLedes[i];jSync();if(i===3){const rules=document.getElementById('goal-rules'),p=pathCopy[state.selectedPath];if(rules&&p){rules.replaceChildren();const head=document.createElement('div');head.className='lba-ref-heading';addText(head,'h3','','Program Requirements');head.append(makeLbaInfo('rules','Official LBA program rules'));rules.append(head);addText(rules,'p','j-program-context',p.name);addText(rules,'p','program-deadline',p.timeline);const ul=document.createElement('ul');p.checks.forEach(t=>addText(ul,'li','',t));rules.append(ul);addText(rules,'p','j-commitment-note','If deed restrictions are not met, the Landbank may require the property to be returned. Money spent on the project may be lost. Confirm the exact terms in the listing, deed and Program Agreement.');addText(rules,'p','','City history may be incomplete. Ask LBA which liens must be resolved. The separate Metro lien forgiveness pilot excludes Landbank disposition programs.')}}if(i===1)jResize();if(scroll){document.getElementById('j-hero').focus({preventScroll:true});document.getElementById('j-intro').scrollIntoView({block:'start',behavior:matchMedia('(max-width:900px), (prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
     function jDetails(parent,title,nodes,open=false){const d=document.createElement('details');d.className='j-more';d.open=open;const sum=document.createElement('summary');const match=title.match(/^(\d+)\.\s*(.+)$/);if(match){addText(sum,'span','j-section-number',match[1].padStart(2,'0'));addText(sum,'span','j-section-title',match[2]);const toggle=addText(sum,'span','j-section-toggle','');if(toggle)toggle.setAttribute('aria-hidden','true')}else sum.textContent=title;const body=document.createElement('div');body.className='j-more-body';nodes.forEach(n=>{if(n)body.append(n)});d.append(sum,body);parent.append(d);return d}
     function jRange(start,end){const nodes=[];let n=start;while(n&&n!==end){const next=n.nextSibling;nodes.push(n);n=next}return nodes}
-    function jMount(){document.getElementById('j-show-selected-map').onclick=showSelectedOnMap;document.getElementById('show-map').onclick=()=>{mapShown=!mapShown;document.querySelector('.map-canvas').hidden=!mapShown;document.querySelector('.map-layout').classList.toggle('list-first',!mapShown);const b=document.getElementById('show-map');b.querySelector('.fwrd-map-label').textContent=mapShown?'On':'Off';b.setAttribute('aria-expanded',String(mapShown));if(mapShown){tiles.addTo(map);render();syncParcelBoundary(map,selectedRow());jResize()}else{tiles.remove();markerLayer.clearLayers();syncParcelBoundary(map,null)}};for(const id of ['lien-only','open-work-only','closed-work-only'])document.getElementById(id).onchange=()=>render({preserveView:true});
+    function jMount(){document.getElementById('j-show-selected-map').onclick=showSelectedOnMap;document.getElementById('show-map').onclick=()=>{mapShown=!mapShown;document.querySelector('.map-canvas').hidden=!mapShown;document.querySelector('.map-layout').classList.toggle('list-first',!mapShown);const b=document.getElementById('show-map');b.querySelector('.fwrd-map-label').textContent=mapShown?'On':'Off';b.setAttribute('aria-expanded',String(mapShown));if(mapShown){tiles.addTo(map);const row=selectedRow();if(row){jFitted=true;render({preserveView:true,includeSelected:true});syncParcelBoundary(map,row);requestAnimationFrame(()=>{if(mapShown&&state.selected===recordKey(row)){map.closePopup();focusParcelMap(map,row,18)}})}else{render();jResize()}}else{map.closePopup();tiles.remove();markerLayer.clearLayers();syncParcelBoundary(map,null)}};for(const id of ['lien-only','open-work-only','closed-work-only'])document.getElementById(id).onchange=()=>render({preserveView:true});
       const goal=document.querySelector('[data-panel="0"]'),plan=document.querySelector('[data-panel="3"]'),packet=document.querySelector('[data-panel="4"]'),apply=document.querySelector('[data-panel="5"]'),paths=document.querySelector('.paths'),learn=document.querySelector('[data-stage="0"]'),prep=document.querySelector('[data-stage="2"]'),download=document.querySelector('[data-stage="3"]');
       goal.append(paths);document.getElementById('j-map-slot').append(document.querySelector('section[aria-labelledby="map-title"]'));
       const plain=[['Build a new home','Build Back Our Blocks · Start with an empty lot.'],['Fix up a home and live in it','Homeowners First · Renovate and live there.'],['Save an existing building','Save Our Structures · Take on a major renovation.'],['Remove an unsafe building','Demo for Deed · Work with a licensed demolition contractor.']];
