@@ -666,6 +666,7 @@ function downloadPacket(){makeGuide(true)}
     }
     const regionNames=['North','South','East','West'];
     const regionAssignments=new Map(),regionNeighborhoodLists=new Map(regionNames.map(name=>[name,[]]));
+    let regionCenter={lat:38.2187,lng:-85.7361};
     function configureRegionGroups(features){
       const boundsByName=new Map();
       features.forEach(function(feature){
@@ -678,13 +679,14 @@ function downloadPacket(){makeGuide(true)}
       if(!centers.length)return;
       const centerLat=centers.reduce((sum,point)=>sum+point.lat,0)/centers.length;
       const centerLng=centers.reduce((sum,point)=>sum+point.lng,0)/centers.length;
+      regionCenter={lat:centerLat,lng:centerLng};
       boundsByName.forEach(function(bounds,name){
-        const point=bounds.getCenter(),eastWest=(point.lng-centerLng)*Math.cos(centerLat*Math.PI/180),northSouth=point.lat-centerLat;
-        const region=Math.abs(eastWest)>Math.abs(northSouth)?(eastWest>0?'East':'West'):(northSouth>=0?'North':'South');
+        const point=bounds.getCenter(),region=regionForLocation(point.lat,point.lng);
         regionAssignments.set(name,region);regionNeighborhoodLists.get(region).push(name);
       });
       regionNeighborhoodLists.forEach(function(names){names.sort()});
     }
+    function regionForLocation(lat,lng){const eastWest=(lng-regionCenter.lng)*Math.cos(regionCenter.lat*Math.PI/180),northSouth=lat-regionCenter.lat;return Math.abs(eastWest)>Math.abs(northSouth)?(eastWest>0?'East':'West'):(northSouth>=0?'North':'South')}
     const regionOptions=document.getElementById('region-options');
     const regionClear=document.getElementById('region-clear');
     const regionCounts=new Map();
@@ -785,9 +787,11 @@ function downloadPacket(){makeGuide(true)}
         statusEl.textContent='Loading Louisville Metro properties…';
         const response=await fetch('../citywide-base.html',{cache:'no-store'});if(!response.ok)throw new Error('Map source HTTP '+response.status);const html=await response.text();
         const raw={work:sourceData(html,'DATA_WORK'),metro:sourceData(html,'DATA_METRO')};const neighborhoods=sourceData(html,'DATA_NEIGHBORHOODS');
-        state.polys=neighborhoods.features.filter(f=>f.geometry);configureRegionGroups(state.polys);neighborhoodNames.push(...new Set(state.polys.map(f=>String(f.properties.name||'').toUpperCase()).filter(Boolean)));neighborhoodNames.sort();mountRegionFilters();mountNeighborhoodFilters();
+        state.polys=neighborhoods.features.filter(f=>f.geometry);configureRegionGroups(state.polys);neighborhoodNames.push(...new Set(state.polys.map(f=>String(f.properties.name||'').trim().toUpperCase()).filter(Boolean)));
         borderLayer.addData({type:'FeatureCollection',features:state.polys});
-        ['work','metro'].forEach(function(kind){state[kind]=raw[kind].features.filter(function(feature){return feature.geometry&&feature.geometry.type==='Point'&&Array.isArray(feature.geometry.coordinates)}).map(function(feature,index){const [lng,lat]=feature.geometry.coordinates;const area=state.polys.find(function(poly){return pointInGeometry([lng,lat],poly.geometry)});const neighborhood=String(area&&area.properties.name||'').trim().toUpperCase();return {id:kind+'-'+index,kind:kind,lng:lng,lat:lat,neighborhood:neighborhood,region:regionAssignments.get(neighborhood)||'',props:feature.properties||{}}}).filter(function(row){return Number.isFinite(row.lat)&&Number.isFinite(row.lng)})});
+        ['work','metro'].forEach(function(kind){state[kind]=raw[kind].features.filter(function(feature){return feature.geometry&&feature.geometry.type==='Point'&&Array.isArray(feature.geometry.coordinates)}).map(function(feature,index){const [lng,lat]=feature.geometry.coordinates;const area=state.polys.find(function(poly){return pointInGeometry([lng,lat],poly.geometry)});let neighborhood=String(area&&area.properties.name||feature.properties&&feature.properties.neighborhood||'').trim().toUpperCase();if(/^(?:N\/A|UNKNOWN)$/.test(neighborhood))neighborhood='';return {id:kind+'-'+index,kind:kind,lng:lng,lat:lat,neighborhood:neighborhood,region:regionAssignments.get(neighborhood)||regionForLocation(lat,lng),props:feature.properties||{}}}).filter(function(row){return Number.isFinite(row.lat)&&Number.isFinite(row.lng)})});
+        state.metro.forEach(function(row){if(row.neighborhood&&!neighborhoodNames.includes(row.neighborhood))neighborhoodNames.push(row.neighborhood);if(row.neighborhood&&!regionAssignments.has(row.neighborhood)&&row.region){const names=regionNeighborhoodLists.get(row.region);if(names&&!names.includes(row.neighborhood))names.push(row.neighborhood)}});
+        regionNeighborhoodLists.forEach(function(names){names.sort()});neighborhoodNames.sort();mountRegionFilters();mountNeighborhoodFilters();
         const byAddress=new Map();state.metro.forEach(function(row){const key=addressKey(row);if(key&&!byAddress.has(key))byAddress.set(key,row)});state.rows=Array.from(byAddress.values());
         await loadAudit();state.ready=true;render();
         const available=visibleRows();jBounds=available.length?L.latLngBounds(available.map(row=>[row.lat,row.lng])):L.geoJSON({type:'FeatureCollection',features:state.polys}).getBounds();if(jStep===1)jResize();
