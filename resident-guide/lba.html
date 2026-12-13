@@ -621,6 +621,11 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
 .popup-lba-contact:focus-visible{outline:2px solid #171717;outline-offset:3px}
 .leaflet-popup-content .popup-details{border-top:1px solid #171717;margin-top:14px;padding-top:10px}
 .leaflet-popup-content .popup-details summary{color:#171717;font:600 14px/1.4 Arial,Helvetica,sans-serif;min-height:32px}
+</style><style id="fwrd-popup-fit-map">
+#map .resident-property-popup .leaflet-popup-content{min-width:0!important;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#map .resident-property-popup .leaflet-popup-content.leaflet-popup-scrolled{overflow-y:auto}
+#map .resident-property-popup .leaflet-popup-content-wrapper{box-sizing:border-box}
+#map .resident-property-popup .property-tally{min-width:0;overflow-wrap:anywhere}
 </style></head>
 <body>
   <header class="site-header">
@@ -1109,6 +1114,44 @@ function downloadPacket(){makeGuide(true)}
     function searchRegion(grouped){if(!mapShown)return;const q=state.query.trim().toUpperCase();if(!q||jStep!==1)return;if(isZipQuery(q)){const shapes=state.zipPolys.filter(f=>String(f.properties.ZIPCODE)===q);if(shapes.length){const bounds=L.geoJSON({type:'FeatureCollection',features:shapes}).getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[20,20],maxZoom:15,animate:false});return}}const areas=state.polys.filter(f=>String(f.properties.name||'').toUpperCase()===q);if(areas.length){const bounds=L.geoJSON({type:'FeatureCollection',features:areas}).getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[20,20],maxZoom:15,animate:false});return}if(grouped.length===1)map.setView([grouped[0].lat,grouped[0].lng],16,{animate:false});else if(grouped.length>1&&q.length>=3){const bounds=L.latLngBounds(grouped.map(row=>[row.lat,row.lng]));if(bounds.isValid())map.fitBounds(bounds,{padding:[20,20],maxZoom:15,animate:false})}}
     function updateZipSearchStatus(){const el=document.getElementById('zip-search-status'),q=state.query.trim();el.textContent=isZipQuery(q)?state.zipState==='loading'?'Checking ZIP-code boundaries…':state.zipState==='error'?'ZIP lookup temporarily unavailable. Search by address or neighborhood.':!state.zipPolys.some(f=>String(f.properties.ZIPCODE)===q)?'ZIP code not found in the available boundary data.':'':'';}
     async function loadResidentZipCodes(){try{const endpoint='https://gis.lojic.org/maps/rest/services/LojicSolutions/OpenDataAddresses/MapServer/3/query';const params=new URLSearchParams({where:'1=1',outFields:'ZIPCODE',outSR:'4326',returnGeometry:'true',f:'geojson'});const response=await fetch(endpoint+'?'+params);if(!response.ok)throw Error('ZIP boundary service HTTP '+response.status);const json=await response.json();if(!Array.isArray(json.features))throw Error('ZIP boundary response unavailable');state.zipPolys=json.features.filter(f=>f.geometry&&f.properties?.ZIPCODE);if(!state.zipPolys.length)throw Error('Empty ZIP boundary data');for(const row of state.rows){const area=state.zipPolys.find(f=>pointInGeometry([row.lng,row.lat],f.geometry));if(area)row.props.ZIPCODE=String(area.properties.ZIPCODE)}state.zipState='ready'}catch(e){console.warn('ZIP code lookup unavailable',e);state.zipState='error'}render({preserveView:!isZipQuery(state.query)});renderPropertyFacts(selectedRow())}
+    function propertyPopupOptions(){
+      const el=map.getContainer(),w=el.clientWidth||320,h=el.clientHeight||320;
+      return {maxWidth:Math.max(120,Math.min(370,w-76)),minWidth:Math.max(100,Math.min(230,w-76)),maxHeight:Math.max(90,h-92),autoPan:true,autoPanPaddingTopLeft:[48,18],autoPanPaddingBottomRight:[16,26],className:'resident-property-popup'};
+    }
+    function keepPropertyPopupVisible(popup){
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(!mapShown||jStep!==1||!map.hasLayer(popup))return;
+        const el=popup.getElement();if(!el)return;
+        const a=el.getBoundingClientRect(),b=map.getContainer().getBoundingClientRect();
+        const left=b.left+48,right=b.right-16,top=b.top+18,bottom=b.bottom-26;
+        let x=0,y=0;
+        if(a.right>right)x=a.right-right;else if(a.left<left)x=a.left-left;
+        if(a.bottom>bottom)y=a.bottom-bottom;else if(a.top<top)y=a.top-top;
+        if(Math.abs(x)>1||Math.abs(y)>1)map.panBy([Math.round(x),Math.round(y)],{animate:false});
+      }));
+    }
+    function openSelectedPropertyPopup(row,zoom){
+      if(!mapShown||jStep!==1||state.selected!==recordKey(row))return;
+      map.stop();map.invalidateSize({pan:false,animate:false});
+      map.setView([Number(row.lat),Number(row.lng)],zoom,{animate:false});
+      const marker=markerLayer.getLayers().find(m=>m.options.fwrdRecordKey===recordKey(row));
+      if(marker){Object.assign(marker.getPopup().options,propertyPopupOptions());marker.openPopup()}
+      else L.popup(propertyPopupOptions()).setLatLng([Number(row.lat),Number(row.lng)]).setContent(buildPopup(row)).openOn(map);
+    }
+    function scrollSelectedListItem(key){
+      const item=Array.from(listEl.querySelectorAll('.property-row')).find(el=>el.dataset.recordKey===key);
+      if(!item)return;
+      const a=item.getBoundingClientRect(),b=listEl.getBoundingClientRect();
+      if(a.top<b.top)listEl.scrollTop+=a.top-b.top;
+      else if(a.bottom>b.bottom)listEl.scrollTop+=a.bottom-b.bottom;
+    }
+    map.on('popupopen',event=>{
+      const popup=event.popup,el=popup.getElement();if(!el)return;
+      Object.assign(popup.options,propertyPopupOptions());popup.update();
+      keepPropertyPopupVisible(popup);
+      el.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{if(map.hasLayer(popup)){popup.update();keepPropertyPopupVisible(popup)}}));
+    });
+    map.on('resize',()=>{const popup=map._popup;if(popup&&map.hasLayer(popup)){Object.assign(popup.options,propertyPopupOptions());popup.update();keepPropertyPopupVisible(popup)}});
     function render({preserveView=false,includeSelected=false}={}){
       updateRegionFilters();updateNeighborhoodFilters();updateZipSearchStatus();const needsHistory=document.getElementById('lien-only').checked||document.getElementById('closed-work-only').checked,needsOpen=document.getElementById('open-work-only').checked;document.getElementById('lien-filter-note').textContent=(needsHistory&&state.historyState!=='ready')||(needsOpen&&!state.ready)?'Selected history records are not yet available. Results may be incomplete.':'';
       if(!state.ready)return;
@@ -1135,8 +1178,8 @@ function downloadPacket(){makeGuide(true)}
         renderHistoryTallies(button,row,true);
         button.addEventListener('click',function(){selectRow(row,true)});fragment.append(button);
         if(!mapShown)return;const marker=L.circleMarker([row.lat,row.lng],{radius:7,color:'#173653',weight:1,fillColor:mapColor(row),fillOpacity:1}).addTo(markerLayer);
-        marker.options.fwrdRecordKey=key;marker.bindPopup(buildPopup(row),{maxWidth:370,minWidth:285,maxHeight:Math.min(window.innerHeight*.68,620)});
-        marker.on('click',function(){if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest();listEl.querySelectorAll('.property-row').forEach(function(item){const selected=item.dataset.recordKey===key;item.classList.toggle('selected',selected);item.setAttribute('aria-selected',selected?'true':'false');if(selected)item.scrollIntoView({block:'nearest'})})});
+        marker.options.fwrdRecordKey=key;marker.bindPopup(buildPopup(row),propertyPopupOptions());
+        marker.on('click',function(){if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest();listEl.querySelectorAll('.property-row').forEach(function(item){const selected=item.dataset.recordKey===key;item.classList.toggle('selected',selected);item.setAttribute('aria-selected',selected?'true':'false');if(selected)scrollSelectedListItem(key)})});
       });
       listEl.append(fragment);
       if(!preserveView)searchRegion(grouped);
@@ -1185,17 +1228,14 @@ function downloadPacket(){makeGuide(true)}
         map.invalidateSize({pan:false});
         const item=Array.from(listEl.querySelectorAll('.property-row')).find(el=>el.dataset.recordKey===key);
         if(item)listEl.scrollTop=Math.max(0,item.getBoundingClientRect().top-listEl.getBoundingClientRect().top+listEl.scrollTop);
-        map.setView([Number(row.lat),Number(row.lng)],17,{animate:false});
-        const marker=markerLayer.getLayers().find(m=>m.options.fwrdRecordKey===key);
-        if(marker)marker.openPopup();
-        else L.popup({maxWidth:370}).setLatLng([Number(row.lat),Number(row.lng)]).setContent(buildPopup(row)).openOn(map);
+        openSelectedPropertyPopup(row,17);
         document.getElementById('resident-map-canvas').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
       })});
     }
     function selectRow(row,open){
-      const key=recordKey(row);if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest();render();
-      if(!mapShown)return;map.setView([row.lat,row.lng],16,{animate:true});
-      if(open){const marker=markerLayer.getLayers().find(function(item){const ll=item.getLatLng();return Math.abs(ll.lat-row.lat)<1e-8&&Math.abs(ll.lng-row.lng)<1e-8});if(marker)marker.openPopup()}
+      const key=recordKey(row);if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest();render({preserveView:true});
+      if(!mapShown)return;
+      requestAnimationFrame(()=>{if(state.selected!==key||!mapShown||jStep!==1)return;scrollSelectedListItem(key);if(open)openSelectedPropertyPopup(row,16);else map.setView([row.lat,row.lng],16,{animate:false})});
     }
     async function loadAudit(){
       try{const response=await fetch('../data/landbank-verification.json?resident='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('Listing snapshot unavailable');state.audit=await response.json();state.auditState='ready'}catch(error){console.warn('Landbank listing snapshot unavailable',error);state.audit=null;state.auditState='error'}
