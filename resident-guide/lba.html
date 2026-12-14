@@ -796,6 +796,19 @@ body[data-level="1"] .property-tally,body[data-level="1"] .property-tallies.comp
 .j-work details.j-next-move-active>summary>.j-checkpoint-toggle{animation:jNextMoveRing 2.6s ease-in-out infinite}
 @keyframes jNextMoveRing{0%,100%{box-shadow:0 0 0 0 transparent}35%{box-shadow:0 0 0 5px var(--level,#f4c344)}70%{box-shadow:0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){.j-work details.j-next-move-active>summary>.j-checkpoint-toggle{animation:none}}
+</style><style id="fwrd-welcoming-commitment">
+#j-commitment-intro{box-sizing:border-box;background:#eef4fa;color:#172e48;border:1px solid #bccbd9;padding:14px 16px;margin:0 0 16px}
+#j-commitment-intro h3{color:#172e48;font-size:19px;line-height:1.25;margin:0 0 6px;font-weight:800}
+#j-commitment-intro p{color:#172e48;font-size:16px;line-height:1.5;margin:0;max-width:none}
+#j-commitment-intro details{border-top:1px solid #bccbd9;margin-top:12px}
+#j-commitment-intro summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none;color:#172e48;font-size:16px;font-weight:650;padding:4px 0}
+#j-commitment-intro summary::-webkit-details-marker{display:none}
+#j-commitment-intro summary::after{content:"+";font-size:22px;line-height:1;flex:none}
+#j-commitment-intro details[open]>summary::after{content:"−"}
+#j-commitment-intro .j-commitment-body{padding:0 0 4px}
+#j-commitment-intro .j-commitment-body p{color:#42566b}
+#j-commitment-intro .j-commitment-source{background:none;border:0;padding:10px 0;min-height:44px;color:#172e48;font:inherit;text-decoration:underline;cursor:pointer}
+#j-commitment-intro summary:focus-visible,#j-commitment-intro .j-commitment-source:focus-visible{outline:2px solid #172e48;outline-offset:3px}
 </style></head>
 <body>
   <header class="site-header">
@@ -831,7 +844,7 @@ body[data-level="1"] .property-tally,body[data-level="1"] .property-tallies.comp
       </div>
       <div class="intro-note"><strong>Start with your plan</strong>Choose a path, then pick a green property to prepare your packet.</div>
     </section>
-    <div class="policy-warning" role="note"><span class="j-read-first">READ THIS FIRST</span><strong class="lba-title-info">Commitment Requirements<button type="button" class="lba-ref" data-lba-open="rules" aria-label="Official LBA program rules" title="Official LBA program rules"><span aria-hidden="true">i</span></button></strong><p>If you buy a Landbank property and do not meet its deed restrictions, the Landbank can require the property to be returned. You could lose money spent on the project. Exact deadlines and consequences depend on the property’s listing, deed, and Program Agreement.</p></div>
+    <section id="j-commitment-intro" aria-labelledby="j-commitment-title"><h3 id="j-commitment-title">Know Before You Begin</h3><p>Every Landbank property comes with commitments. We’ll help you understand the requirements, plan your project and prepare for the next steps.</p><details><summary>Understanding your commitments</summary><div class="j-commitment-body"><p>If you do not meet the terms of your property agreement, you may be required to return the property and could lose money invested in your project. Exact deadlines and consequences depend on the property’s listing, deed and Program Agreement.</p><button type="button" data-lba-open="rules" class="j-commitment-source">Official Landbank program rules ↗</button></div></details></section>
 
     <section class="paths" aria-labelledby="path-question">
       <div class="path-question-row"><p class="step-label" id="path-question">Choose your mission · What do you want to do?</p><button class="guide-index-button" id="open-all-guides" type="button">Learn about all four options ↗</button></div>
@@ -1927,7 +1940,7 @@ function jFlags(){const row=selectedRow(),p=!!row&&rowStatus(row)==='available'&
       const plain=[['Build a new home','Build Back Our Blocks · Start with an empty lot.'],['Fix up a home and live in it','Homeowners First · Renovate and live there. No listings currently offered.'],['Save an existing building','Save Our Structures · Take on a major renovation.'],['Remove an unsafe building','Demo for Deed · Work with a licensed demolition contractor.']];
       paths.querySelectorAll('.path-card').forEach((b,i)=>{b.querySelector('.path-title').textContent=plain[i][0];b.querySelector('.path-short').textContent=plain[i][1]});
       const summary=document.createElement('div');summary.className='goal-summary';summary.id='goal-summary';summary.hidden=true;goal.append(summary);const before=appendGuidance(summary,'What to Know',lbaGuidance.eligibility,[['Applicant policy and checklist',lbaGuidance.packet],['Development Tiers',lbaGuidance.tiers],['Development Programs',lbaGuidance.programs]]);before.id='j-before-apply';const beforeBody=before.querySelector('.j-policy-body');const beforeIntro=document.createElement('p');beforeIntro.className='j-before-intro';beforeIntro.textContent='You’re exploring, not applying yet. You don’t need all the answers today. These are the rules to keep in mind as you plan.';beforeBody.prepend(beforeIntro);jWatchReview(before,'before');learn.hidden=true;const note=document.createElement('p');note.className='map-availability-note';note.textContent='Green and yellow map marks represent available Landbank listings at the last check. Availability can change. Selection is not a reservation or approval.';document.getElementById('j-map-slot').append(note);mountProximity();
-      const originalWarning=document.querySelector('#j-legacy > .policy-warning');if(originalWarning)originalWarning.hidden=true;const rules=document.createElement('div');rules.id='goal-rules';rules.className='goal-summary';plan.append(rules);plan.append(prep);prep.hidden=false;
+      const commitmentIntro=document.getElementById('j-commitment-intro');if(commitmentIntro)goal.insertBefore(commitmentIntro,paths);const rules=document.createElement('div');rules.id='goal-rules';rules.className='goal-summary';plan.append(rules);plan.append(prep);prep.hidden=false;
       const [first,budget,project,documents]=[...prep.children].filter(n=>n.tagName==='H3');const inline=prep.querySelector('.inline-application');
       if(!first||!budget||!project||!documents||!inline)throw Error('Missing planning components');
       const budgetNodes=jRange(budget,project),projectNodes=jRange(project,inline),docNodes=jRange(documents,null);
