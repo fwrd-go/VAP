@@ -704,6 +704,15 @@ main{--spine-width:24px;position:relative;border-left:0!important;margin:12px au
 .menu-step[data-menu-step="4"].done .menu-step-number,.menu-step[data-menu-step="4"].active .menu-step-number{background:#ad91a5!important;color:#171717!important}.menu-step[data-menu-step="4"].active{background:#ad91a5!important}
 .menu-step[data-menu-step="5"].done .menu-step-number,.menu-step[data-menu-step="5"].active .menu-step-number{background:#84964f!important;color:#171717!important}.menu-step[data-menu-step="5"].active{background:#84964f!important}
 body[data-level="1"] .property-tally,body[data-level="1"] .property-tallies.compact .property-tally{border-top-color:#f4c344!important}
+</style><style id="fwrd-readable-records">
+.popup-record-concern{font:400 12px/1.45 Arial,Helvetica,sans-serif;color:#171717;margin:9px 0 12px;padding:0;overflow-wrap:anywhere}
+.popup-record-concern strong{font-weight:800}
+.popup-concern-source{display:block;color:#555;font-size:11px;margin-top:4px}
+.history-concern{margin:7px 0;font-size:13px;line-height:1.45}
+.history-source-description{margin:7px 0 0;border-top:1px solid #ccc;padding-top:7px}
+.history-source-description>summary{cursor:pointer;font-size:12px;font-weight:700}
+.history-source-description>p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.5;margin:7px 0}
+.history-source-unavailable{font-size:11px;color:#555}
 </style></head>
 <body>
   <header class="site-header">
@@ -1004,6 +1013,30 @@ body[data-level="1"] .property-tally,body[data-level="1"] .property-tallies.comp
       const raw=String(p.record_type||p.RECORD_TYPE||p.WORK_TYPE||p.type||'').trim();
       return raw||'Unspecified type';
     }
+    function recordDescription(record){
+      const p=record.props||record;return String(p.description||p.DESCRIPTION||p.record_description||p.RECORD_DESCRIPTION||'').trim();
+    }
+    function recordConcern(record){
+      const type=historyRecordType(record).toLowerCase(),description=recordDescription(record).toLowerCase();
+      if(type==='cutting and cleaning of private property'){
+        const topics=[];
+        if(/grass|weed|overgrow|overgrown|vegetation/.test(description))topics.push('high grass and weeds');
+        if(/trash|rubbish|debris|garbage|litter/.test(description))topics.push('trash or debris removal');
+        return topics.length?topics.join(' and '):'cutting and cleaning private property';
+      }
+      const meanings={'annual cleaning':'scheduled property cleaning','lot maintenance':'lot maintenance','boarding of private property':'boarding or securing building openings','graffiti abatement':'graffiti removal','impoundment work order':'removal or impoundment of property','towing':'vehicle towing','alley cleaning':'alley cleaning'};
+      return meanings[type]||(type==='unspecified type'?'an unspecified work order':historyRecordType(record));
+    }
+    function renderRecordConcern(parent,row){
+      if(!state.ready)return;
+      const records=workFor(row);if(!records.length)return;
+      const topics=[...new Set(records.map(recordConcern))],visible=topics.slice(0,3),list=visible.length===1?visible[0]:visible.slice(0,-1).join(', ')+' and '+visible[visible.length-1];
+      const line=document.createElement('p');line.className='popup-record-concern';
+      addText(line,'strong','','What the records concern: ');
+      line.append(document.createTextNode((list.charAt(0).toUpperCase()+list.slice(1))+(topics.length>3?' (and '+(topics.length-3)+' more types)':'')+'.'));
+      addText(line,'span','popup-concern-source','Based on open city work orders. Tap Open work orders for dates and source details.');
+      parent.append(line);
+    }
     function historyRecordGroups(row){
       const open=workFor(row),closed=resolvedFor(row).filter(record=>/^closed$/i.test(String(record.RECORD_STATUS||'').trim())),pending=awaitingFor(row);
       return {open,closed,pending};
@@ -1292,7 +1325,15 @@ function downloadPacket(){makeGuide(true)}
           title=niceDate(record.STATUS_DATE||record.DATE_OPENED);
           detail=[record.RECORD_TYPE,record.RECORD_STATUS].filter(Boolean).join(' · ');
         }
-        addHistoryItem(group,title,detail||'City record details unavailable');
+        const item=document.createElement('div');item.className='history-record';
+        addText(item,'strong','',title);addText(item,'div','',detail||'City record details unavailable');
+        if(kind==='work'){
+          const concern=recordConcern(record);addText(item,'p','history-concern','Record concerns: '+concern+'.');
+          const description=recordDescription(record);
+          if(description){const source=document.createElement('details');source.className='history-source-description';addText(source,'summary','','Original city description');addText(source,'p','',description);item.append(source)}
+          else addText(item,'p','history-source-unavailable','No detailed city description supplied.');
+        }
+        group.append(item);
       });
       parent.append(group);
     }
@@ -1309,6 +1350,7 @@ function downloadPacket(){makeGuide(true)}
       if(summary){const identity=document.createElement('div');identity.className='popup-parcel-summary';addText(identity,'div','',summary);wrapper.append(identity)}
       if(type==='Lot'){const hint=document.createElement('div');hint.className='popup-parcel-hint';addText(hint,'span','','Confirm whether the lot fits your selected program.');const info=makeLbaInfo('rules','Official LBA program requirements');hint.append(info);wrapper.append(hint)}
       renderHistoryTallies(wrapper,row);
+      renderRecordConcern(wrapper,row);
       if(waiting>0)addText(wrapper,'p','popup-note','Ask LBA which liens must be resolved. Metro’s separate lien forgiveness pilot excludes Landbank disposition programs.');
       const help=document.createElement('button');help.type='button';help.className='popup-lba-contact';help.setAttribute('aria-label','Contact Louisville Landbank Authority for help with this property');help.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg><span>LBA Contact &amp; Help</span><span class="popup-help-arrow" aria-hidden="true">↗</span>';help.addEventListener('click',function(event){event.preventDefault();L.DomEvent.stopPropagation(event);showHelp()});wrapper.append(help);
       return wrapper;
