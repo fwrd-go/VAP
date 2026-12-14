@@ -1200,12 +1200,12 @@ body .j-work [data-panel="4"] #download-packet{width:100%;min-height:52px;font-s
         if(view.sequence!==sequence||view.key!==key)return;
         if(!geo.features.length){setParcelStatus(target,view,'Parcel boundary not found');return}
         L.geoJSON(geo,{pane:'fwrdParcelPane',interactive:false,style:{color:'#ffffff',weight:5,opacity:1,fill:false,lineJoin:'round'}}).addTo(view.layer);
-        const highlight=L.geoJSON(geo,{pane:'fwrdParcelPane',interactive:target===map,style:{color:'#171717',weight:1.6,opacity:1,fillColor:'#f4c344',fillOpacity:1,lineJoin:'round'}}).addTo(view.layer);
-        if(target===map)highlight.on('click',event=>{if(event.originalEvent)L.DomEvent.stopPropagation(event.originalEvent);openSelectedPropertyPopup(row,Math.max(17,map.getZoom()))});
+        const highlight=L.geoJSON(geo,{pane:'fwrdParcelPane',interactive:true,bubblingMouseEvents:false,style:{color:'#171717',weight:1.6,opacity:1,fillColor:'#f4c344',fillOpacity:1,lineJoin:'round'}}).addTo(view.layer);
+        highlight.on('click dblclick',event=>{if(event.originalEvent)L.DomEvent.stop(event.originalEvent);if(state.selected!==recordKey(row))return;if(target===map)openSelectedPropertyPopup(row,18);else focusParcelMap(target,row,18)});
         const bounds=highlight.getBounds();
         if(!bounds.isValid())throw Error('Invalid parcel bounds');
         view.center=bounds.getCenter();view.ready=true;refreshParcelMarkers(target);
-        if(view.focusZoom!==null){const zoom=view.focusZoom;view.focusZoom=null;if(target!==map||mapShown){target.stop();target.setView(view.center,zoom,{animate:false})}}
+        if(view.focusZoom!==null){const zoom=view.focusZoom;view.focusZoom=null;if(target!==map||mapShown&&jStep===1){target.stop();target.setView(view.center,zoom,{animate:false});if(target===map&&map._popup?.options?.fwrdRecordKey===recordKey(row))map._popup.setLatLng(view.center)}}
         setParcelStatus(target,view,'Selected · LOJIC / PVA boundary (approximate)');
         target.attributionControl?.addAttribution('Parcel boundaries: LOJIC / PVA');
       }).catch(error=>{if(view.sequence===sequence){setParcelStatus(target,view,'Parcel boundary unavailable');console.warn('Parcel boundary lookup',error)}});
@@ -1852,10 +1852,9 @@ function downloadPacket(){
     }
     function openSelectedPropertyPopup(row,zoom){
       if(!mapShown||jStep!==1||state.selected!==recordKey(row))return;
-      map.stop();map.invalidateSize({pan:false,animate:false});
+      focusParcelMap(map,row,zoom||18);
       const view=parcelViews.get(map),key=String(row.props.parcelNumber||row.props.parcel_id||'').trim().toUpperCase(),center=view?.ready&&view.key===key&&view.center?view.center:L.latLng(Number(row.lat),Number(row.lng));
-      map.setView(center,zoom,{animate:false});
-      L.popup(propertyPopupOptions()).setLatLng(center).setContent(buildPopup(row)).openOn(map);
+      L.popup({...propertyPopupOptions(),fwrdRecordKey:recordKey(row)}).setLatLng(center).setContent(buildPopup(row)).openOn(map);
     }
     function scrollSelectedListItem(key){
       const item=Array.from(listEl.querySelectorAll('.property-row')).find(el=>el.dataset.recordKey===key);
@@ -1895,10 +1894,9 @@ function downloadPacket(){
         const titlebox=document.createElement('div');addText(titlebox,'div','row-address',row.props.address||'Address unavailable');addText(titlebox,'div','row-neighborhood',(row.region?row.region+' Louisville · ':'')+(row.neighborhood||'Louisville Metro')+(row.props.ZIPCODE?' · '+row.props.ZIPCODE:''));top.append(titlebox);
         if(pillStatus!=='available')addText(top,'span','status-pill '+pillStatus,statusText(row));button.append(top);if(key===extraKey)addText(button,'p','j-outside-filter','Selected property · outside current results');
         renderHistoryTallies(button,row,true);
-        button.addEventListener('click',function(){selectRow(row,true)});fragment.append(button);
-        if(!mapShown)return;const marker=L.circleMarker([row.lat,row.lng],{radius:7,color:'#171717',weight:1.5,fillColor:mapColor(row),fillOpacity:1}).addTo(markerLayer);
-        marker.options.fwrdRecordKey=key;marker.bindPopup(buildPopup(row),propertyPopupOptions());
-        marker.on('click',function(){if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest();listEl.querySelectorAll('.property-row').forEach(function(item){const selected=item.dataset.recordKey===key;item.classList.toggle('selected',selected);item.setAttribute('aria-selected',selected?'true':'false');if(selected)scrollSelectedListItem(key)})});
+        button.addEventListener('click',function(){selectRow(row,true)});button.addEventListener('dblclick',function(event){event.preventDefault();selectRow(row,true)});fragment.append(button);
+        if(!mapShown)return;const marker=L.circleMarker([row.lat,row.lng],{radius:7,color:'#171717',weight:1.5,fillColor:mapColor(row),fillOpacity:1,bubblingMouseEvents:false}).addTo(markerLayer);
+        marker.options.fwrdRecordKey=key;marker.on('click dblclick',function(event){if(event.originalEvent)L.DomEvent.stop(event.originalEvent);selectRow(row,true)});
       });
       listEl.append(fragment);
       if(mapShown)refreshParcelMarkers(map);
@@ -1954,9 +1952,10 @@ function downloadPacket(){
       })});
     }
     function selectRow(row,open){
-      const key=recordKey(row);if(state.selected!==key)resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest();render({preserveView:true});
+      const key=recordKey(row),changed=state.selected!==key;if(changed){resetPacket();state.selected=key;state.quest.property=true;renderInAppApplication();updateQuest()}else state.quest.property=true;
+      listEl.querySelectorAll('.property-row').forEach(item=>{const selected=item.dataset.recordKey===key;item.classList.toggle('selected',selected);item.setAttribute('aria-selected',String(selected))});
       if(!mapShown)return;
-      requestAnimationFrame(()=>{if(state.selected!==key||!mapShown||jStep!==1)return;scrollSelectedListItem(key);if(open)openSelectedPropertyPopup(row,16);else map.setView([row.lat,row.lng],16,{animate:false})});
+      syncParcelBoundary(map,row);refreshParcelMarkers(map);requestAnimationFrame(()=>{if(state.selected!==key||!mapShown||jStep!==1)return;scrollSelectedListItem(key);if(open)openSelectedPropertyPopup(row,18);else focusParcelMap(map,row,18)});
     }
     async function loadAudit(){
       try{const response=await fetch('../data/landbank-verification.json?resident='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('Listing snapshot unavailable');state.audit=await response.json();state.auditState='ready'}catch(error){console.warn('Landbank listing snapshot unavailable',error);state.audit=null;state.auditState='error'}
