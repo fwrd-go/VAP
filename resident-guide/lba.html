@@ -1021,6 +1021,10 @@ body .j-work [data-panel="1"] .j-filter-pair>#neighborhood-filter{border:1px sol
 body .j-work [data-panel="1"] .j-filter-pair>#region-filter>summary,
 body .j-work [data-panel="1"] .j-filter-pair>#neighborhood-filter>summary{border-left:0!important}
 </style>
+<style id="fwrd-history-direct-view">
+#fwrd-history-body .fwrd-history-visible-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;margin:0;border-bottom:1px solid #171717;color:#171717;background:#fff;font:600 14px/1.35 Arial,Helvetica,sans-serif}
+#fwrd-history-body .fwrd-history-visible>.history-list{margin:0;padding:10px 12px}
+</style>
 </head>
 <body>
   <header class="site-header">
@@ -1376,9 +1380,9 @@ body .j-work [data-panel="1"] .j-filter-pair>#neighborhood-filter>summary{border
         const groups=new Map();
         for(const record of records){const type=historyRecordType(record),key=type.toLowerCase().replace(/\s+/g,' ');if(!groups.has(key))groups.set(key,{label:type,records:[]});groups.get(key).records.push(record)}
         for(const group of [...groups.values()].sort((a,b)=>b.records.length-a.records.length||a.label.localeCompare(b.label))){
-          const details=document.createElement('details');details.className='fwrd-history-type';
-          const summary=document.createElement('summary');addText(summary,'span','',group.label);addText(summary,'strong','',group.records.length.toLocaleString());details.append(summary);
-          addRecordGroup(details,'',group.records,kind);body.append(details);
+          const section=document.createElement('section');section.className='fwrd-history-type fwrd-history-visible';
+          const heading=document.createElement('h4');heading.className='fwrd-history-visible-heading';addText(heading,'span','',group.label);addText(heading,'strong','',group.records.length.toLocaleString());section.append(heading);
+          addRecordGroup(section,'',group.records,kind);body.append(section);
         }
       }
       if(!open.length&&!closed.length&&!pending.length)addText(body,'p','','No matching records were found in the available city data.');
