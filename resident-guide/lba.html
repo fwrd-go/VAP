@@ -1157,6 +1157,71 @@ body #j-work .j-definition{font:inherit!important}
   font-family:Arial,Helvetica,sans-serif!important;font-weight:700!important;
 }
 </style>
+<style id="fwrd-approved-journey-cadence">
+/* Match typography by role without changing the six stage colors or hero treatment. */
+body #j-work .j-support h3,
+body #j-work #goal-summary>details.j-policy-details>summary,
+body #j-work [data-panel="3"]>.j-more>summary,
+body #j-work [data-panel="3"]>.j-more>summary .j-section-title,
+body #j-work [data-panel="3"] .j-policy-details>summary,
+body #j-work [data-panel="3"] .j-plan-group legend,
+body #j-work [data-panel="3"] .j-policy-body h4,
+body #j-work [data-panel="3"] .j-more-body h4,
+body #j-work [data-panel="4"] .j-packet-disclaimer strong{
+  font-family:Arial,Helvetica,sans-serif!important;font-size:16px!important;font-weight:700!important;line-height:1.45!important;
+}
+body #j-work .j-lede,
+body #j-work .j-support p,
+body #j-work [data-panel="3"] .j-more-body p:not(.j-before-intro):not(.j-before-rules-line),
+body #j-work [data-panel="3"] .j-more-body label,
+body #j-work [data-panel="3"] .j-policy-body p,
+body #j-work [data-panel="3"] .j-policy-body li,
+body #j-work [data-panel="4"]>p,
+body #j-work .j-packet-disclaimer p,
+body #j-work [data-panel="4"] #packet-checks label,
+body #j-work [data-panel="4"] #packet-checks label>span{
+  font-family:Arial,Helvetica,sans-serif!important;font-size:16px!important;font-weight:400!important;line-height:1.45!important;
+}
+body #j-work [data-panel="3"] .j-more[data-plan-part] .j-section-title small,
+body #j-work [data-panel="1"] .row-neighborhood{
+  font-family:Arial,Helvetica,sans-serif!important;font-size:13px!important;font-weight:400!important;line-height:1.4!important;
+}
+body #j-work [data-panel="2"] .j-support,body #j-work [data-panel="5"] .j-support{padding:12px!important;margin:0!important}
+body #j-work [data-panel="2"] .j-support h3,body #j-work [data-panel="5"] .j-support h3{margin:0 0 8px!important}
+body #j-work [data-panel="2"] .j-support p,body #j-work [data-panel="5"] .j-support p{margin:0 0 12px!important}
+body #j-work [data-panel="3"]>.j-more,body #j-work [data-panel="3"] #goal-rules>.j-policy-details{margin-bottom:12px!important}
+body #j-work .j-lede{margin:0 0 16px!important}
+/* One results header shared by both views, with equally sized controls. */
+body #j-work [data-panel="1"] .fwrd-results-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #171717;background:#f4c344;color:#171717;padding:10px 12px}
+body #j-work [data-panel="1"] .fwrd-results-heading strong{font:700 16px/1.45 Arial,Helvetica,sans-serif;color:#171717}
+body #j-work [data-panel="1"] .fwrd-results-heading #result-count{font:400 13px/1.4 Arial,Helvetica,sans-serif;color:#171717;white-space:nowrap}
+body #j-work [data-panel="1"] .fwrd-view-switch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:6px 0;border:1px solid #171717;gap:0}
+body #j-work [data-panel="1"] .fwrd-view-switch button,body #j-work [data-panel="1"] .fwrd-view-switch #show-map{
+ display:flex!important;align-items:center!important;justify-content:center!important;position:static!important;box-sizing:border-box!important;
+ min-width:0!important;width:100%!important;max-width:none!important;height:auto!important;min-height:44px!important;margin:0!important;padding:8px!important;
+ border:0!important;border-radius:0!important;background:#fff!important;color:#171717!important;box-shadow:none!important;outline:none!important;
+ font:700 14px/1.35 Arial,Helvetica,sans-serif!important;cursor:pointer;
+}
+body #j-work [data-panel="1"] .fwrd-view-switch #show-map{border-left:1px solid #171717!important}
+body #j-work [data-panel="1"] .fwrd-view-switch button[aria-pressed="true"]{background:#171717!important;color:#fff!important}
+body #j-work [data-panel="1"] .fwrd-view-switch button:focus-visible{outline:2px solid #171717!important;outline-offset:2px!important}
+body #j-work [data-panel="1"] .fwrd-view-switch #show-map .fwrd-map-label{display:none!important}
+body #j-work [data-panel="1"] .map-layout.list-first #resident-map-canvas{display:none!important}
+@media(min-width:901px){
+ body #j-work [data-panel="1"] .map-layout:not(.list-first){display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important;align-items:stretch}
+ body #j-work [data-panel="1"] .map-layout:not(.list-first) .property-panel{min-width:0;min-height:460px}
+ body #j-work [data-panel="1"] .map-layout:not(.list-first) #resident-map-canvas{display:block!important;min-width:0}
+ body #j-work [data-panel="1"] .map-layout:not(.list-first) #map{height:100%!important;min-height:460px!important}
+}
+@media(max-width:900px){
+ body #j-work [data-panel="1"] .map-layout{display:block!important;min-height:0!important}
+ body #j-work [data-panel="1"] .map-layout .property-panel{min-height:0!important;border-right:0!important}
+ body #j-work [data-panel="1"] .map-layout .property-list{height:clamp(280px,44vh,420px)!important;min-height:0!important;max-height:none!important;overflow:auto!important}
+ body #j-work [data-panel="1"] .map-layout:not(.list-first) .property-panel{display:none!important}
+ body #j-work [data-panel="1"] .map-layout:not(.list-first) #resident-map-canvas{display:block!important;height:clamp(280px,44vh,420px)!important;min-height:0!important}
+ body #j-work [data-panel="1"] .map-layout #map{height:100%!important;min-height:0!important}
+}
+</style>
 </head>
 <body>
   <header class="site-header">
@@ -1224,9 +1289,14 @@ body #j-work .j-definition{font:inherit!important}
       <section class="j-location-search fwrd-search-station" aria-labelledby="j-location-search-heading"><h3 id="j-location-search-heading">Find a Property</h3><div class="fwrd-search-body"><div class="search-box"><span class="search-icon" aria-hidden="true">⌕</span><label for="search">Search</label><input id="search" type="search" placeholder="ZIP code, address or neighborhood" autocomplete="off" aria-describedby="zip-search-status"><span id="zip-search-status" role="status" aria-live="polite"></span></div>
       <div class="j-filter-pair"><details class="neighborhood-filter" id="region-filter"><summary><span class="j-location-label">Louisville Region</span><span class="neighborhood-summary" id="region-summary">All regions</span></summary><div class="region-options" id="region-options" role="group" aria-label="Choose one or more Louisville regions"></div><button type="button" class="neighborhood-clear" id="region-clear" disabled>Show all regions</button><details class="j-zero-areas" id="region-zero" hidden><summary id="region-zero-title">Regions without available listings</summary><p id="region-zero-list"></p></details></details>
       <details class="neighborhood-filter" id="neighborhood-filter"><summary><span class="j-location-label">Neighborhood</span><span class="neighborhood-summary" id="neighborhood-summary">All neighborhoods</span></summary><div class="neighborhood-options" id="neighborhood-options" role="group" aria-label="Choose one or more neighborhoods"></div><button type="button" class="neighborhood-clear" id="neighborhood-clear" disabled>Show all neighborhoods</button><details class="j-zero-areas" id="neighborhood-zero" hidden><summary id="neighborhood-zero-title">Neighborhoods without available listings</summary><p id="neighborhood-zero-list"></p></details></details></div><details id="j-radius-search" class="j-policy-details"><summary>Search Near an Address</summary><div class="j-radius-body"><p>Looking near your home, work or another familiar place? Enter a street address to explore nearby Landbank listings.</p><label for="j-radius-address">Starting Address</label><input id="j-radius-address" type="search" autocomplete="off" placeholder="Street address, ZIP code"><div class="j-radius-choices" role="group" aria-label="Search radius"><button type="button" data-radius-miles="1" aria-pressed="false">1 Mile</button><button type="button" data-radius-miles="5" aria-pressed="true">5 Miles</button><button type="button" data-radius-miles="10" aria-pressed="false">10 Miles</button></div><div class="j-radius-actions"><button type="button" id="j-radius-find" class="j-policy-action">Find Nearby Properties</button><button type="button" id="j-radius-clear" class="j-policy-action" hidden>Clear Radius</button></div><small>Straight-line distance. Address lookup uses the public LOJIC address locator. Other selected filters still apply.</small><p id="j-radius-status" role="status" aria-live="polite"></p><div id="j-radius-matches"></div><button type="button" id="j-radius-widen" class="j-policy-action" hidden></button></div></details><details class="j-history-filters neighborhood-filter" id="j-history-filter"><summary id="j-history-title"><span>Advanced Filters</span></summary><div class="j-history-options"><label><input type="checkbox" id="lien-only"> <span>Liens Awaiting Payment</span></label><label><input type="checkbox" id="open-work-only"> <span>Open Work Orders</span></label><label><input type="checkbox" id="closed-work-only"> <span>Closed Work Orders</span></label></div><small id="lien-filter-note" role="status" aria-live="polite"></small></details></div></section>
+      <div class="fwrd-results-heading"><strong>Available Listings</strong><span id="result-count" role="status" aria-live="polite">Loading…</span></div>
+      <div class="fwrd-view-switch" role="group" aria-label="Property display">
+        <button type="button" id="show-list" aria-pressed="true" aria-controls="property-list">List View</button>
+        <button type="button" id="show-map" aria-pressed="false" aria-expanded="false" aria-controls="resident-map-canvas"><span class="j-map-switch-name">Map View</span><span class="fwrd-map-label" hidden>Off</span></button>
+      </div>
       <div class="map-layout list-first">
         <aside class="property-panel" aria-label="Properties Matching Your Selected Program">
-          <div class="panel-head"><strong>Available Listings</strong><span id="result-count" role="status" aria-live="polite">Loading…</span><button type="button" id="show-map" aria-expanded="false" aria-controls="resident-map-canvas" aria-label="Map: off"><span class="j-map-switch-name">Map</span> <span class="fwrd-map-label">Off</span></button></div>
+          
           <div class="property-list" id="property-list" role="listbox" aria-label="Property addresses"><div class="no-results">Loading Louisville Metro property map…</div></div>
         </aside>
         <div id="resident-map-canvas" class="map-canvas" hidden>
@@ -2174,7 +2244,12 @@ function downloadPacket(){
       if(!preserveView)searchRegion(grouped);
     }
     let jMiniMap=null,jMiniMarker=null,jMiniKey=null;
+    function syncPropertyViewControls(){
+      const b=document.getElementById('show-map'),list=document.getElementById('show-list');
+      b.setAttribute('aria-pressed',String(mapShown));b.setAttribute('aria-expanded',String(mapShown));b.setAttribute('aria-label','Map View');list.setAttribute('aria-pressed',String(!mapShown));
+    }
     function closeSelectedMiniMap(){
+      syncPropertyViewControls();
       const panel=document.getElementById('j-property-mini-map'),button=document.getElementById('j-show-selected-map');
       panel.hidden=true;button.querySelector('span').textContent=jStep===1&&mapShown?'Map ON':'Map OFF';
       if(jStep===1){button.setAttribute('aria-expanded',String(mapShown));button.setAttribute('aria-controls','resident-map-canvas')}
@@ -2205,7 +2280,7 @@ function downloadPacket(){
       const key=recordKey(row);
       if(!Number.isFinite(Number(row.lat))||!Number.isFinite(Number(row.lng))){document.getElementById('j-property-location').textContent='Map location unavailable for this property.';return}
       if(jStep!==1){toggleSelectedMiniMap(row);return}
-      if(mapShown){document.getElementById('show-map').click();return}
+      if(mapShown){document.getElementById('show-list').click();return}
       jFitted=true;
       mapShown=true;
       document.querySelector('.map-canvas').hidden=false;
@@ -2472,7 +2547,9 @@ function jFlags(){const row=selectedRow(),p=!!row&&isSelectable(row);return [!!s
         if(action==='clear'){localStorage.removeItem(key);status.textContent='Saved draft deleted from this browser.'}
       }catch(e){status.textContent='Browser storage is unavailable. Download a preparation packet to keep your work.'}syncPlanningWorkspace();
     }
-    function jMount(){const tip=document.createElement('div');tip.id='j-definition-tip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);const dismiss=()=>{if(tip._anchor){tip._anchor.setAttribute('aria-expanded','false');tip._anchor._unpin?.();tip._anchor=null}tip.hidden=true};document.addEventListener('click',e=>{if(!e.target.closest('.j-definition'))dismiss()});document.addEventListener('scroll',dismiss,true);window.addEventListener('resize',dismiss);document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});document.getElementById('j-show-selected-map').onclick=showSelectedOnMap;document.getElementById('show-map').onclick=()=>{mapShown=!mapShown;document.querySelector('.map-canvas').hidden=!mapShown;document.querySelector('.map-layout').classList.toggle('list-first',!mapShown);const b=document.getElementById('show-map');b.querySelector('.fwrd-map-label').textContent=mapShown?'On':'Off';b.setAttribute('aria-label',mapShown?'Map: on':'Map: off');b.setAttribute('aria-expanded',String(mapShown));closeSelectedMiniMap();if(mapShown){tiles.addTo(map);if(radiusCenter){applyRadius();return}const row=selectedRow();if(row){jFitted=true;render({preserveView:true,includeSelected:true});syncParcelBoundary(map,row);requestAnimationFrame(()=>{if(mapShown&&state.selected===recordKey(row)){map.closePopup();focusParcelMap(map,row,18)}})}else{render();jResize()}}else{map.closePopup();tiles.remove();markerLayer.clearLayers();drawRadius(false);syncParcelBoundary(map,null)}};for(const id of ['lien-only','open-work-only','closed-work-only'])document.getElementById(id).onchange=()=>render({preserveView:true});
+    function jMount(){const tip=document.createElement('div');tip.id='j-definition-tip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);const dismiss=()=>{if(tip._anchor){tip._anchor.setAttribute('aria-expanded','false');tip._anchor._unpin?.();tip._anchor=null}tip.hidden=true};document.addEventListener('click',e=>{if(!e.target.closest('.j-definition'))dismiss()});document.addEventListener('scroll',dismiss,true);window.addEventListener('resize',dismiss);document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});document.getElementById('j-show-selected-map').onclick=showSelectedOnMap;const togglePropertyView=()=>{mapShown=!mapShown;document.querySelector('.map-canvas').hidden=!mapShown;document.querySelector('.map-layout').classList.toggle('list-first',!mapShown);const b=document.getElementById('show-map');b.querySelector('.fwrd-map-label').textContent=mapShown?'On':'Off';closeSelectedMiniMap();if(mapShown){if(!map.hasLayer(tiles))tiles.addTo(map);if(radiusCenter){applyRadius();return}const row=selectedRow();if(row){jFitted=true;render({preserveView:true,includeSelected:true});syncParcelBoundary(map,row);requestAnimationFrame(()=>{if(mapShown&&state.selected===recordKey(row)){map.closePopup();focusParcelMap(map,row,18)}})}else{jFitted=false;const matches=visibleRows();jBounds=matches.length?L.latLngBounds(matches.map(r=>[r.lat,r.lng])):null;render();jResize()}}else{map.closePopup();tiles.remove();markerLayer.clearLayers();drawRadius(false);syncParcelBoundary(map,null)}};
+      document.getElementById('show-map').onclick=()=>{if(!mapShown)togglePropertyView()};
+      document.getElementById('show-list').onclick=()=>{if(mapShown)togglePropertyView()};for(const id of ['lien-only','open-work-only','closed-work-only'])document.getElementById(id).onchange=()=>render({preserveView:true});
       const goal=document.querySelector('[data-panel="0"]'),plan=document.querySelector('[data-panel="3"]'),packet=document.querySelector('[data-panel="4"]'),apply=document.querySelector('[data-panel="5"]'),paths=document.querySelector('.paths'),learn=document.querySelector('[data-stage="0"]'),prep=document.querySelector('[data-stage="2"]'),download=document.querySelector('[data-stage="3"]');
       goal.append(paths);document.getElementById('j-map-slot').append(document.querySelector('section[aria-labelledby="map-title"]'));
       const plain=[['Build a new home','Build Back Our Blocks · Start with an empty lot.'],['Fix up a home and live in it','Homeowners First · Renovate and live there. No listings currently offered.'],['Save an existing building','Save Our Structures · Take on a major renovation.'],['Remove an unsafe building','Demo for Deed · Work with a licensed demolition contractor.']];
