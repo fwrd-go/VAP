@@ -44,6 +44,18 @@
   .workspace .scroll{max-height:470px}
   .workspace .detail{max-height:none}
 }
+
+/* Extend the balanced tablet grid to wider iPads. */
+.source-status #search-scope:empty{display:none}
+@media(min-width:851px) and (max-width:1180px){
+ .toolbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+ .toolbar>*{width:100%;min-width:0;max-width:100%}
+ .toolbar #search{grid-column:1/-1}
+ .toolbar #region,.toolbar #area,.toolbar #district{grid-column:span 2}
+ .toolbar #listing,.toolbar #kind,.toolbar #reset,.toolbar #export{grid-column:span 3}
+ .toolbar select{text-overflow:ellipsis}
+ .source-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px}
+}
 </style></head><body>
 <header><div><small>FWRD / VAP</small><h1>Louisville Property Intelligence</h1><div style="font-size:12px">Countywide staff workspace</div></div><div class="flag">PUBLIC DATA · READ ONLY</div></header>
 <section class="stats" aria-label="Source metrics"><div class="stat"><b id="stat-lba">—</b><span>LBA inventory</span></div><div class="stat"><b id="stat-available">—</b><span>Marked available</span></div><div class="stat"><b id="stat-work">—</b><span>Open WO snapshot records</span></div><div class="stat"><b id="stat-history">—</b><span>Historical records loaded</span></div></section>
