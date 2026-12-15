@@ -13,7 +13,38 @@
 .fwrd-civic-neighborhood{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:block;white-space:nowrap;padding:6px 10px;background:#171717;color:#fff;border:1px solid #fff;font:600 11px/1.2 Arial,Helvetica,sans-serif;letter-spacing:.095em;text-align:center;box-shadow:none}
 
 #parcel-status{border-top:1px solid #171717;padding:6px 10px;font:500 11px/1.4 Arial,Helvetica,sans-serif;background:white;color:#171717}#parcel-status:empty{display:none}
-#map .fwrd-mono-raster{filter:grayscale(1) contrast(1.18)}#map .leaflet-tile-pane .maplibregl-map{filter:none}</style></head><body>
+#map .fwrd-mono-raster{filter:grayscale(1) contrast(1.18)}#map .leaflet-tile-pane .maplibregl-map{filter:none}
+/* Keep reset and export aligned, with no unused grid cell on small screens. */
+@media(max-width:620px){
+  .toolbar #kind{grid-column:1/-1}
+  .toolbar #reset,.toolbar #export{grid-column:auto}
+}
+/* iPad portrait: compact controls and a usable side-by-side map and result list. */
+@media(min-width:621px) and (max-width:850px){
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stat:nth-child(-n+2){border-bottom:0}
+  .stat:nth-child(2){border-right:1px solid #171717}
+  .stat{padding:9px 10px}
+  .stat b{font-size:21px}
+  .toolbar{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .toolbar #search{grid-column:1/-1}
+  .toolbar #region,.toolbar #area,.toolbar #district{grid-column:span 2}
+  .toolbar #listing,.toolbar #kind,.toolbar #reset,.toolbar #export{grid-column:span 3}
+  .toolbar select{min-width:0;text-overflow:ellipsis}
+  .checks strong{flex:0 0 auto}
+  .checks{gap:8px 10px}
+  .source-status{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px}
+  .source-status #search-scope:empty{display:none}
+  .workspace{display:grid;grid-template-columns:minmax(210px,34%) minmax(0,1fr);height:auto}
+  .workspace>.panel{width:auto;min-height:420px;border-bottom:1px solid #171717}
+  .workspace>.panel:first-child{border-right:1px solid #171717}
+  .workspace>.panel:nth-child(2){border-right:0}
+  .workspace>.panel:last-child{grid-column:1/-1;min-height:0}
+  .workspace .mapwrap{height:auto;min-height:420px;flex:1}
+  .workspace .scroll{max-height:470px}
+  .workspace .detail{max-height:none}
+}
+</style></head><body>
 <header><div><small>FWRD / VAP</small><h1>Louisville Property Intelligence</h1><div style="font-size:12px">Countywide staff workspace</div></div><div class="flag">PUBLIC DATA · READ ONLY</div></header>
 <section class="stats" aria-label="Source metrics"><div class="stat"><b id="stat-lba">—</b><span>LBA inventory</span></div><div class="stat"><b id="stat-available">—</b><span>Marked available</span></div><div class="stat"><b id="stat-work">—</b><span>Open WO snapshot records</span></div><div class="stat"><b id="stat-history">—</b><span>Historical records loaded</span></div></section>
 <div class="toolbar"><input id="search" type="search" placeholder="Address, parcel ID, ZIP, neighborhood" aria-label="Search property"><select id="region" aria-label="Louisville region"><option value="">All Louisville regions</option><option value="North">North Louisville</option><option value="South">South Louisville</option><option value="East">East Louisville</option><option value="West">West Louisville</option></select><select id="area" aria-label="Neighborhood"><option value="">All neighborhoods</option></select><select id="district" aria-label="Council district" disabled><option value="">All council districts</option></select><select id="listing" aria-label="Listing status"><option value="">Any listing status</option><option value="available">Available</option><option value="program">Specialty program</option><option value="approved">Approved application</option><option value="other">Other / not verified</option></select><select id="kind" aria-label="Property type"><option value="">All property types</option><option value="lot">Vacant lot</option><option value="structure">Structure</option></select><button id="reset">Reset</button><button id="export">Export CSV</button></div>
