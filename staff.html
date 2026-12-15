@@ -13,21 +13,21 @@
 .fwrd-civic-neighborhood{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:block;white-space:nowrap;padding:6px 10px;background:#171717;color:#fff;border:1px solid #fff;font:600 11px/1.2 Arial,Helvetica,sans-serif;letter-spacing:.095em;text-align:center;box-shadow:none}
 
 #parcel-status{border-top:1px solid #171717;padding:6px 10px;font:500 11px/1.4 Arial,Helvetica,sans-serif;background:white;color:#171717}#parcel-status:empty{display:none}
-</style></head><body>
+#map .fwrd-mono-raster{filter:grayscale(1) contrast(1.18)}#map .leaflet-tile-pane .maplibregl-map{filter:none}</style></head><body>
 <header><div><small>FWRD / VAP</small><h1>Louisville Property Intelligence</h1><div style="font-size:12px">Countywide staff workspace</div></div><div class="flag">PUBLIC DATA · READ ONLY</div></header>
 <section class="stats" aria-label="Source metrics"><div class="stat"><b id="stat-lba">—</b><span>LBA inventory</span></div><div class="stat"><b id="stat-available">—</b><span>Marked available</span></div><div class="stat"><b id="stat-work">—</b><span>Open WO snapshot records</span></div><div class="stat"><b id="stat-history">—</b><span>Historical records loaded</span></div></section>
 <div class="toolbar"><input id="search" type="search" placeholder="Address, parcel ID, ZIP, neighborhood" aria-label="Search property"><select id="region" aria-label="Louisville region"><option value="">All Louisville regions</option><option value="North">North Louisville</option><option value="South">South Louisville</option><option value="East">East Louisville</option><option value="West">West Louisville</option></select><select id="area" aria-label="Neighborhood"><option value="">All neighborhoods</option></select><select id="district" aria-label="Council district" disabled><option value="">All council districts</option></select><select id="listing" aria-label="Listing status"><option value="">Any listing status</option><option value="available">Available</option><option value="program">Specialty program</option><option value="approved">Approved application</option><option value="other">Other / not verified</option></select><select id="kind" aria-label="Property type"><option value="">All property types</option><option value="lot">Vacant lot</option><option value="structure">Structure</option></select><button id="reset">Reset</button><button id="export">Export CSV</button></div>
 <div class="checks" aria-label="Property layers"><strong>Records</strong><label><input type="checkbox" data-layer="lba" checked> LBA inventory</label><label><input type="checkbox" data-layer="metro"> Other public property</label><label><input type="checkbox" data-layer="work"> Open work orders</label><label><input type="checkbox" data-layer="annual"> Annual Cut List</label><label><input type="checkbox" data-layer="history"> Historical work orders</label><label><input type="checkbox" id="liens"> Awaiting payment only</label></div>
 <div class="checks" aria-label="Reference layers"><strong>Reference</strong><label><input type="checkbox" data-ref="neighborhood" checked> Neighborhoods</label><label><input type="checkbox" data-ref="council" disabled> Council districts</label><label><input type="checkbox" data-ref="zoning"> Zoning</label><label><input type="checkbox" data-ref="municipality"> Municipalities</label><label><input type="checkbox" data-ref="designated"> Designated places</label><button id="fit" style="margin-left:auto;border:1px solid #171717;background:white;padding:4px 8px">Fit county</button></div>
 <div class="source-status" role="status"><span id="audit-status">LBA inventory: loading…</span><span id="base-status">City snapshot: loading…</span><span id="history-status">Historical records: loading…</span><span id="council-status">Council districts: loading…</span><span id="search-scope"></span></div>
-<main class="workspace"><section class="panel"><div class="panel-heading">Property Results <span id="result-count" aria-live="polite">Loading…</span></div><div id="results" class="scroll"><p class="empty">Loading property data…</p></div></section><section class="panel"><div class="panel-heading">Countywide Map <span>Jefferson County</span></div><div class="mapwrap"><div id="map" aria-label="Interactive countywide property map"></div></div><div id="parcel-status" role="status"></div><div class="legend"><span><i class="dot" style="background:#23865b"></i>Available LBA</span><span><i class="dot" style="background:#e9a03e"></i>Program / Annual list</span><span><i class="dot" style="background:#278fca"></i>Open WO</span><span><i class="dot" style="background:#8256bd"></i>History</span><span><i class="dot" style="background:#84939b"></i>Other / unverified</span></div></section><section class="panel"><div class="panel-heading">Property Intelligence <span id="selected-label">No selection</span></div><div class="scroll detail" id="detail"><p class="empty">Select an address or map marker to review its listing, zoning, work orders, payment records and public inspection or permit data.</p></div></section></main>
+<main class="workspace"><section class="panel"><div class="panel-heading">Property Results <span id="result-count" aria-live="polite">Loading…</span></div><div id="results" class="scroll"><p class="empty">Loading property data…</p></div></section><section class="panel"><div class="panel-heading">Countywide Map <span id="basemap-status">Loading civic map…</span></div><div class="mapwrap"><div id="map" aria-label="Interactive countywide property map"></div></div><div id="parcel-status" role="status"></div><div class="legend"><span><i class="dot" style="background:#23865b"></i>Available LBA</span><span><i class="dot" style="background:#e9a03e"></i>Program / Annual list</span><span><i class="dot" style="background:#278fca"></i>Open WO</span><span><i class="dot" style="background:#8256bd"></i>History</span><span><i class="dot" style="background:#84939b"></i>Other / unverified</span></div></section><section class="panel"><div class="panel-heading">Property Intelligence <span id="selected-label">No selection</span></div><div class="scroll detail" id="detail"><p class="empty">Select an address or map marker to review its listing, zoning, work orders, payment records and public inspection or permit data.</p></div></section></main>
 <footer>FWRD · Public-data staff prototype, not a secure internal system. Address joins are approximate; verify parcel and record details before decisions. City baseline: September 2026; historical extract: Dec 2022–Nov 2026. <a href="https://aca-prod.accela.com/ljcmg/Default.aspx" target="_blank" rel="noopener">Accela</a><a href="https://data.louisvilleky.gov/" target="_blank" rel="noopener">Metro open data</a><a href="https://louisvilleky.gov/government/codes-regulations/code-enforcement-dashboard" target="_blank" rel="noopener">Enforcement dashboard</a><a href="https://louisvilleky.gov/government/construction-review/construction-review-dashboard" target="_blank" rel="noopener">Construction dashboard</a></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script><script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js"></script><script>
 'use strict';
 const $=id=>document.getElementById(id), nodes=(q)=>Array.from(document.querySelectorAll(q)), fmt=n=>Number(n).toLocaleString(), norm=v=>String(v||'').toUpperCase().replace(/\b(SAINT|STREET|AVENUE|ROAD|BOULEVARD|DRIVE|ALLEY|LANE|PLACE|COURT|NORTH|SOUTH|EAST|WEST)\b/g,x=>({SAINT:'ST',STREET:'ST',AVENUE:'AVE',ROAD:'RD',BOULEVARD:'BLVD',DRIVE:'DR',ALLEY:'ALY',LANE:'LN',PLACE:'PL',COURT:'CT',NORTH:'N',SOUTH:'S',EAST:'E',WEST:'W'})[x]).replace(/[^A-Z0-9]/g,'');
 const add=(p,tag,t,cls)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;if(cls)e.className=cls;p.append(e);return e};
 const byAddress=new Map(), inventory=[], other=[], work=[], annual=[], historical=[], refs={}, referenceData={};let historyState='loading',auditState='loading',baseState='loading',auditFresh=false,selected=null,matches=[],limit=120,requestVersion=0,searchTimer;
-const map=L.map('map',{preferCanvas:true}).setView([38.2,-85.72],11), renderer=L.canvas({padding:.4}), markerLayer=L.layerGroup().addTo(map), active=L.layerGroup().addTo(map);
+const map=L.map('map',{preferCanvas:true,maxZoom:19}).setView([38.2,-85.72],11), renderer=L.canvas({padding:.4}), markerLayer=L.layerGroup().addTo(map), active=L.layerGroup().addTo(map);
 let civicStylePromise=null;
     function civicStyle(){
       if(civicStylePromise)return civicStylePromise;
@@ -53,31 +53,36 @@ let civicStylePromise=null;
       }).catch(error=>{civicStylePromise=null;throw error});
       return civicStylePromise;
     }
-    function createCivicBasemap(){
-      const raster=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
-      const group=L.layerGroup([raster]);let generation=0,vector=null,owner=null;
-      group.on('add',function(){
-        const target=group._map,run=++generation;owner=target;
-        if(!target||typeof L.maplibreGL!=='function'||!window.maplibregl)return;
-        civicStyle().then(style=>{
-          if(generation!==run||!target.hasLayer(group))return;
-          try{
-            vector=L.maplibreGL({style,interactive:false,pane:'tilePane',attribution:'© <a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});
-            group.addLayer(vector);
-            const gl=vector.getMaplibreMap();
-            const candidate=vector,canvas=gl.getContainer();canvas.style.visibility='hidden';
-            let ready=false;
-            const fallback=()=>{if(generation!==run||ready||vector!==candidate)return;if(group.hasLayer(candidate))group.removeLayer(candidate);vector=null;canvas.style.visibility='hidden'};
-            gl.once('load',()=>{if(generation!==run||vector!==candidate||!target.hasLayer(group))return;ready=true;canvas.style.visibility='visible';group.removeLayer(raster);target.getContainer().classList.add('fwrd-vector-active')});
-            setTimeout(fallback,15000);
-          }catch(error){if(vector&&group.hasLayer(vector))group.removeLayer(vector);vector=null;console.warn('Civic vector map unavailable; using standard map',error)}
-        }).catch(error=>console.warn('Civic map fallback',error));
-      });
-      group.on('remove',()=>{generation++;if(owner)owner.getContainer().classList.remove('fwrd-vector-active');if(vector&&group.hasLayer(vector))group.removeLayer(vector);vector=null;if(!group.hasLayer(raster))group.addLayer(raster);owner=null});
-      return group;
+    // Mount directly on the already-visible staff map, rather than relying on
+    // the layer-group add lifecycle used by the resident's initially hidden map.
+    const raster=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',className:'fwrd-mono-raster',attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+    let civicVector=null,civicReady=false,civicAttempt=0,civicTimer=null;
+    function setBasemapStatus(message){document.getElementById('basemap-status').textContent=message}
+    function startCivicMap(){
+      if(civicReady||civicVector)return;
+      const attempt=++civicAttempt;
+      if(typeof L.maplibreGL!=='function'||!window.maplibregl){setBasemapStatus('Monochrome map · vector unavailable');return}
+      setBasemapStatus('Loading civic map…');
+      civicStyle().then(style=>{
+        if(attempt!==civicAttempt||civicReady)return;
+        try{
+          const candidate=L.maplibreGL({style,interactive:false,pane:'tilePane',attribution:'© <a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});
+          civicVector=candidate;candidate.addTo(map);
+          const gl=candidate.getMaplibreMap(),canvas=gl.getContainer();
+          canvas.style.visibility='hidden';
+          function ready(){
+            if(attempt!==civicAttempt||civicVector!==candidate||civicReady)return;
+            civicReady=true;clearTimeout(civicTimer);canvas.style.visibility='visible';if(map.hasLayer(raster))map.removeLayer(raster);map.getContainer().classList.add('fwrd-vector-active');setBasemapStatus('Civic map');
+          }
+          gl.once('load',ready);
+          gl.on('render',()=>{if(!civicReady&&gl.isStyleLoaded()&&gl.areTilesLoaded())ready()});
+          gl.on('error',event=>console.warn('Staff civic map:',event.error?.message||event));
+          if(gl.loaded())ready();
+          civicTimer=setTimeout(()=>{if(civicReady||civicVector!==candidate)return;setBasemapStatus('Monochrome map · vector still loading');},15000);
+        }catch(error){if(civicVector&&map.hasLayer(civicVector))map.removeLayer(civicVector);civicVector=null;setBasemapStatus('Monochrome map · vector unavailable');console.warn('Staff civic map fallback:',error)}
+      }).catch(error=>{setBasemapStatus('Monochrome map · vector unavailable');console.warn('Staff civic style:',error)});
     }
-    
-createCivicBasemap().addTo(map);
+    requestAnimationFrame(()=>{map.invalidateSize({pan:false});startCivicMap()});
 const civicNames=L.layerGroup().addTo(map);
 function refreshCivicNames(){
  civicNames.clearLayers();if(map.getZoom()<13||!document.querySelector('[data-ref="neighborhood"]').checked)return;
