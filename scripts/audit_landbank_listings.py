@@ -115,6 +115,25 @@ def number_or_none(value):
         return None
 
 
+def public_photo_url(row):
+    """Return only a public, same-origin listing thumbnail URL; never download images."""
+    raw = row.get("publicThumbImgUrl")
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    try:
+        url = urllib.parse.urlsplit(urllib.parse.urljoin(BASE, raw.strip()))
+        if url.scheme != "https" or url.netloc != "public-lky.epropertyplus.com" or url.query or url.fragment:
+            return None
+        path = urllib.parse.unquote(url.path)
+        if not re.fullmatch(r"/landmgmtpub/remote/public/property/viewImage/[0-9]+/[^/]+", path):
+            return None
+        if path.rsplit("/", 1)[-1] in {".", ".."} or any(ord(c) < 32 or ord(c) == 127 for c in path):
+            return None
+        return BASE + urllib.parse.quote(path, safe="/")
+    except (TypeError, ValueError, UnicodeError):
+        return None
+
+
 def main():
     published = published_inventory()
     owner_counts = Counter(str(row.get("s_custom_0038") or "").strip().upper() or "UNSPECIFIED" for row in published)
@@ -148,6 +167,7 @@ def main():
         records[parcel] = {
             "parcel_id": parcel,
             "property_id": row.get("id"),
+            "public_photo_url": public_photo_url(row),
             "address": address,
             "owner": "Louisville Landbank Authority",
             "owner_code": owner_code,
