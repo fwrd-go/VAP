@@ -1899,28 +1899,28 @@ function mountProximity(){
 function syncProximity(){const section=document.getElementById('j-proximity');if(!section)return;const row=selectedRow(),key=row?recordKey(row):'';section.hidden=!row;if(section.dataset.property!==key){section.dataset.property=key;section.open=false;section._reset();}}
 
 function renderJourneyPacket(m,Doc){
-  const doc=new Doc({unit:'mm',format:'a4'});let y=0,page=0,active=0,continued='';
-  const ink=[23,23,23],muted=[75,75,75],green=[23,23,23],light=[230,230,230],gold=[244,195,68],white=[255,255,255],paper=[246,246,246],palette=[[64,169,218],[244,195,68],[242,154,69],[184,90,82],[173,145,165],[113,143,80]];
+  const doc=new Doc({unit:'mm',format:'a4'});let y=0,page=0,continued='';
+  const ink=[23,23,23],muted=[75,75,75],blue=[53,102,204],navy=[20,38,75],orange=[244,147,47],light=[218,227,244],white=[255,255,255],paper=[237,243,255];
   const text=(t,x,yy,size=10.5,bold=false,color=ink)=>{t=String(t).replace(/Not entered/gi,'—');doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(...color);doc.text(String(t),x,yy)};
   const wrap=(t,w,size=10.5,bold=false)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);return doc.splitTextToSize(String(t??'—').replace(/Not entered/gi,'—'),w)};
   const fill=(x,yy,w,h,color,r=2)=>{doc.setFillColor(...color);doc.roundedRect(x,yy,w,h,r,r,'F')};
-  function inlineLink(label,url,x,yy,size=9){text(label,x,yy,size,true,green);doc.link(x,yy-3.7,doc.getTextWidth(label)+1,5.2,{url})}
+  function inlineLink(label,url,x,yy,size=9){text(label,x,yy,size,true,blue);doc.link(x,yy-3.7,doc.getTextWidth(label)+1,5.2,{url})}
   const edge=278;let tableLabels=['Official term / requirement','What does it mean?'];
-  function block(x,yy,w,h,color,stroke=ink){doc.setFillColor(...color);doc.setDrawColor(...stroke);doc.setLineWidth(.35);doc.rect(x,yy,w,h,'FD')}
-  function footer(){doc.setDrawColor(...ink);doc.setLineWidth(.6);doc.line(14,285,196,285);text('FWRD.GO / WEB • MEDIA • GIS',14,290,8,true,ink);inlineLink('fwrd-go.github.io','https://fwrd-go.github.io/',111,290,8);text('PAGE '+page,180,290,8,true,muted)}
+  function block(x,yy,w,h,color,stroke=navy){doc.setFillColor(...color);doc.setDrawColor(...stroke);doc.setLineWidth(.35);doc.rect(x,yy,w,h,'FD')}
+  function footer(){doc.setDrawColor(...blue);doc.setLineWidth(.6);doc.line(14,285,196,285);text('FWRD.GO / WEB • MEDIA • GIS',14,290,8,true,ink);inlineLink('fwrd-go.github.io','https://fwrd-go.github.io/',111,290,8);text('PAGE '+page,180,290,8,true,muted)}
   function pageStart(){
     if(page)doc.addPage();page++;
-    block(14,9,137,14,white);block(151,9,45,14,ink);
-    text('CTCT / LOUISVILLE PROPERTY ACCESS',18,14.5,10,true,ink);
+    block(14,9,137,14,white);block(151,9,45,14,navy);
+    text('CTCT / LOUISVILLE PROPERTY ACCESS',18,14.5,10,true,blue);
     text(m.personal?'PERSONALIZED PREPARATION PACKET':'PROGRAM GUIDE',18,19.5,8.5,true,muted);
     doc.setFont('helvetica','bold');doc.setFontSize(15);text('FWRD.GO',192-doc.getTextWidth('FWRD.GO'),18,15,true,white);
     if(page===1){
       const w=182/6;
       for(let i=0;i<6;i++){
         const x=14+i*w;
-        block(x,23,w,7,palette[i]);
-        block(x,30,w,9,ink);
-        doc.setFont('helvetica','bold');doc.setFontSize(10);text('0'+(i+1),x+(w-doc.getTextWidth('0'+(i+1)))/2,28,10,true,ink);
+        block(x,23,w,7,blue);
+        block(x,30,w,9,navy);
+        doc.setFont('helvetica','bold');doc.setFontSize(10);text('0'+(i+1),x+(w-doc.getTextWidth('0'+(i+1)))/2,28,10,true,white);
         doc.setFontSize(9);text(journeyLabels[i],x+(w-doc.getTextWidth(journeyLabels[i]))/2,36,9,true,white);
       }
     }
@@ -1928,20 +1928,20 @@ function renderJourneyPacket(m,Doc){
     if(continued){text(continued+' / continued',14,y+3.5,9,true,muted);y+=8}
   }
   function ensure(h){if(y+h>edge)pageStart()}
-  function newPage(step){active=step;continued='';if(!page)pageStart()}
+  function newPage(step){continued='';if(!page)pageStart()}
   function heading(step,title){
-    active=step;continued='';
+    continued='';
     const ls=wrap(journeyLabels[step]+' / '+title,155,13,true),h=Math.max(11,ls.length*5.2+4);
     ensure(h+15);
-    block(14,y,14,h,palette[step]);block(28,y,168,h,ink);
-    text('0'+(step+1),17,y+7,12,true,ink);
+    block(14,y,14,h,navy);block(28,y,168,h,blue);
+    text('0'+(step+1),17,y+7,12,true,white);
     ls.forEach((v,i)=>{doc.setFont('helvetica','bold');doc.setFontSize(13);text(v,28+(168-doc.getTextWidth(v))/2,y+5.5+i*5.2,13,true,white)});
     y+=h+3;continued=title;
   }
   function sub(t){const ls=wrap(t,182,12,true);ensure(ls.length*5+14);ls.forEach((v,i)=>text(v,14,y+4.5+i*5,12,true));y+=ls.length*5+3;continued=t}
   function para(t,size=10.5,color=muted){const ls=wrap(t,180,size);for(const l of ls){ensure(5.3);text(l,14,y+3.8,size,false,color);y+=4.8}y+=1.4}
   function link(t,url){const ls=wrap(t,178,10,true);for(const l of ls){ensure(6.5);inlineLink(l,url,15,y+3.8,10);y+=6.2}y+=1}
-  function pairHead(a='Official term / requirement',b='What does it mean?'){tableLabels=[a,b];ensure(23);block(14,y,73,8,ink);block(87,y,109,8,ink);text(a,18,y+5.5,9.5,true,white);text(b,91,y+5.5,9.5,true,white);y+=8}
+  function pairHead(a='Official term / requirement',b='What does it mean?'){tableLabels=[a,b];ensure(23);block(14,y,73,8,navy);block(87,y,109,8,navy);text(a,18,y+5.5,9.5,true,white);text(b,91,y+5.5,9.5,true,white);y+=8}
   function pair(term,meaning,answer='',shade=false){
     let l=wrap(term,65,10,true),rr=wrap(meaning,100,10);
     if(answer!=='')rr=rr.concat(wrap('Your answer: '+answer,100,10,true).map(v=>({v,b:true})));
@@ -1957,8 +1957,8 @@ function renderJourneyPacket(m,Doc){
     }
   }
   function fact(term,value,shade=false){pair(term,String(value??'Not entered'),'',shade)}
-  function notice(title,body){const ts=wrap(title,168,11,true),ls=wrap(body,168,10.5);const h=ts.length*5+ls.length*4.8+7;ensure(h);block(14,y,182,h,white);block(14,y,3,h,palette[active]);ts.forEach((l,i)=>text(l,21,y+5+i*5,11,true));ls.forEach((l,i)=>text(l,21,y+5+ts.length*5+i*4.8,10.5,false,ink));y+=h+3}
-  function checklist(){for(let i=0;i<documentMeanings.length;i++){const [t,v]=documentMeanings[i],ok=m.personal&&m.readiness.items[i].ok;const ls=wrap((m.personal?(ok?'Complete — ':'To do — '):'')+t+' — '+(m.personal&&!ok?m.readiness.items[i].why:v),160,9.5);const h=Math.max(9,ls.length*4.3+5);ensure(h);block(14,y,12,h,ok?[169,224,196]:m.personal?[244,147,47]:white);block(26,y,170,h,ok?[228,245,236]:white);text(ok?'[x]':'[ ]',17,y+5.5,9,true);ls.forEach((s,j)=>text(s,30,y+4.5+j*4.3,9.5,false,ink));y+=h}}
+  function notice(title,body){const ts=wrap(title,168,11,true),ls=wrap(body,168,10.5);const h=ts.length*5+ls.length*4.8+7;ensure(h);block(14,y,182,h,white);block(14,y,3,h,orange,orange);ts.forEach((l,i)=>text(l,21,y+5+i*5,11,true));ls.forEach((l,i)=>text(l,21,y+5+ts.length*5+i*4.8,10.5,false,ink));y+=h+3}
+  function checklist(){for(let i=0;i<documentMeanings.length;i++){const [t,v]=documentMeanings[i],ok=m.personal&&m.readiness.items[i].ok;const ls=wrap((m.personal?(ok?'Complete — ':'To do — '):'')+t+' — '+(m.personal&&!ok?m.readiness.items[i].why:v),160,9.5);const h=Math.max(9,ls.length*4.3+5);ensure(h);block(14,y,12,h,ok?[169,224,196]:m.personal?orange:white);block(26,y,170,h,ok?[228,245,236]:white);text(ok?'[x]':'[ ]',17,y+5.5,9,true);ls.forEach((s,j)=>text(s,30,y+4.5+j*4.3,9.5,false,ink));y+=h}}
   function readinessMeter(title){const done=m.readiness.items.filter(x=>x.ok).length;ensure(28);sub(title);text(m.readiness.status,14,y+4,11,true);doc.setFont('helvetica','bold');doc.setFontSize(10);const count=done+' of 6 requirements complete';text(count,196-doc.getTextWidth(count),y+4,10,true);for(let i=0;i<6;i++)block(14+i*182/6,y+8,182/6-.8,4,i<done?[20,115,72]:light,light);y+=17}
   newPage(0);if(m.personal){readinessMeter('Application Readiness');if(m.readiness.items.some(x=>!x.ok)){sub('Still to do');m.readiness.items.forEach(x=>{if(!x.ok)para('• '+x.why,9.5)})}para('Resident confirmations are not independently verified. A dash means information is still needed.',9)}heading(0,'Choose your goal');sub(m.program.name);para(m.program.description);notice(m.program.price,m.program.terms);para(m.program.timeline,10.5,ink);sub('Before You Apply');lbaGuidance.eligibility.forEach(([label,copy])=>para(label+': '+copy,9.5,ink));guidanceForProgram(m.program).forEach(copy=>para(copy,9.5,ink));link('Official development programs',lbaGuidance.programs);link('Official purchaser packet and policy',lbaGuidance.packet);
   heading(1,'Find a property');if(m.property.length){pairHead('Property information','What we know');m.property.filter(([k])=>['Address','Neighborhood','ZIP code','Parcel','Listing status','Open Work Orders','Closed Work Orders','Liens Awaiting Payment'].includes(k)).forEach(([k,v],i)=>fact(k,v,i%2===0));if(m.property.some(([k,v])=>k==='Liens Awaiting Payment'&&Number(v)>0))para('Ask LBA which liens must be resolved. Metro’s separate lien forgiveness pilot excludes Landbank disposition programs.');if(m.listing)para('See Resource 04 in the official resource index.');para('Availability was checked against the current LBA website listing; it can change. Confirm the official listing before applying.')}else para('Choose an available property on the map when you are ready.');
