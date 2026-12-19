@@ -923,27 +923,23 @@ body .j-work [data-panel="4"] #download-packet{width:100%;min-height:52px;font-s
 .site-menu .j-overview-open{border:1px solid #171717;margin-bottom:10px}.j-sidebar .j-nav .j-overview-open{border-bottom:1px solid #171717;border-top:0}
 .j-overview-open svg{flex:0 0 21px}.j-overview-open span:last-child{margin-left:auto;font-size:24px;line-height:1}
 .j-overview-open:focus-visible,#j-welcome button:focus-visible{outline:2px solid #171717;outline-offset:3px}
-#j-welcome{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 28px);overflow:auto;box-sizing:border-box;padding:20px;border:2px solid #171717!important;border-left:8px solid #40a9da!important;background:#fff;color:#171717}
-#j-welcome::backdrop{background:rgba(23,23,23,.55)}
+#j-welcome{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 28px);overflow:auto;box-sizing:border-box;padding:20px;border:2px solid var(--ctct-navy)!important;border-left:8px solid var(--ctct-blue)!important;background:#fff;color:var(--ctct-navy)}
+#j-welcome::backdrop{background:rgba(20,38,75,.55)}
 #j-welcome .j-welcome-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 #j-welcome .j-welcome-kicker{font:700 11px/1.4 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.075em;margin:0 0 6px}
-#j-welcome h2{font:800 clamp(24px,5vw,32px)/1.14 Arial,Helvetica,sans-serif;letter-spacing:-.025em;margin:0 0 10px;color:#171717}
-#j-welcome-close{width:44px;height:44px;flex:0 0 44px;border:1px solid #171717;background:#fff;color:#171717;font:400 28px/1 Arial,sans-serif;cursor:pointer}
-#j-welcome-intro{font-size:16px;line-height:1.45;margin:0 0 16px;color:#171717}
+#j-welcome h2{font:800 clamp(24px,5vw,32px)/1.14 Arial,Helvetica,sans-serif;letter-spacing:-.025em;margin:0 0 10px;color:var(--ctct-navy)}
+#j-welcome-close{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--ctct-navy);background:#fff;color:var(--ctct-navy);font:400 28px/1 Arial,sans-serif;cursor:pointer}
+#j-welcome-intro{font-size:16px;line-height:1.45;margin:0 0 16px;color:var(--ctct-navy)}
 .j-welcome-steps{list-style:none;padding:0;margin:0 0 16px;position:relative}
 .j-welcome-steps li{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;padding:0 0 12px}
-.j-welcome-steps li:not(:last-child)::after{content:"";position:absolute;top:30px;bottom:-2px;left:15px;width:2px;background:#171717}
+.j-welcome-steps li:not(:last-child)::after{content:"";position:absolute;top:30px;bottom:-2px;left:15px;width:2px;background:var(--ctct-navy)}
 .j-welcome-steps li:last-child{padding-bottom:0}
-.j-welcome-number{width:32px;height:32px;box-sizing:border-box;border:1px solid #171717;border-radius:50%;display:grid;place-items:center;font:800 16px/1 Arial,sans-serif;background:#f4c344;color:#171717;z-index:1}
-.j-welcome-steps li:nth-child(1) .j-welcome-number{background:#40a9da;color:#171717}
-.j-welcome-steps li:nth-child(2) .j-welcome-number{background:#f4c344;color:#171717}
-.j-welcome-steps li:nth-child(3) .j-welcome-number{background:#f29a45;color:#171717}
-.j-welcome-steps li:nth-child(4) .j-welcome-number{background:#b85a52;color:#171717}
-.j-welcome-steps li:nth-child(5) .j-welcome-number{background:#ad91a5;color:#171717}
-.j-welcome-steps li:nth-child(6) .j-welcome-number{background:#718f50;color:#171717}
+.j-welcome-number{width:32px;height:32px;box-sizing:border-box;border:1px solid var(--ctct-navy);border-radius:50%;display:grid;place-items:center;font:800 16px/1 Arial,sans-serif;z-index:1}
+#j-welcome .j-welcome-number{background:var(--ctct-blue);color:#fff;border-color:var(--ctct-blue)}
+#j-welcome .j-welcome-steps strong,#j-welcome .j-welcome-kicker{color:var(--ctct-navy)}
 .j-welcome-steps strong{display:block;font:750 16px/1.35 Arial,Helvetica,sans-serif;margin:0 0 2px}
 .j-welcome-steps p{font:400 14px/1.4 Arial,Helvetica,sans-serif;margin:0;color:#444}
-#j-welcome-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:10px 16px;background:#f4c344;color:#171717;border:2px solid #171717;font:850 18px/1.2 Arial,Helvetica,sans-serif;cursor:pointer}
+#j-welcome-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;padding:10px 16px;background:var(--ctct-orange);color:var(--ctct-navy);border:2px solid var(--ctct-navy);font:850 18px/1.2 Arial,Helvetica,sans-serif;cursor:pointer}
 #j-welcome .j-welcome-note{font-size:13px;line-height:1.4;margin:10px 0 0;text-align:center;color:#444}
 @media(max-width:480px){#j-welcome{padding:14px}.j-welcome-steps li{gap:10px;padding-bottom:9px}#j-welcome-intro{margin-bottom:12px}}
 </style><style id="fwrd-address-radius">
