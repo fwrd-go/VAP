@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-22T15:16:19.211660+00:00",
+  "checked_at": "2026-12-23T15:09:33.814347+00:00",
   "source": "Louisville & Jefferson County Landbank Authority ePropertyPlus live published inventory",
   "inventory_endpoint": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedProperties",
   "owner_filter": "Portal owner code s_custom_0038 = LBA",
@@ -19,9 +19,9 @@
     "Available": 494,
     "Pending Sale": 3,
     "Community Impact Solicitation": 3,
-    "Demo For Deed": 27,
+    "Demo For Deed": 28,
     "Approved Application": 2,
-    "Save Our Structures": 15,
+    "Save Our Structures": 14,
     "REVERT": 2
   },
   "counts": {
@@ -8388,9 +8388,9 @@
       "longitude": -85.7965605,
       "has_portal_coordinates": true,
       "coordinate_source": "LBA ePropertyPlus portal",
-      "portal_status": "Save Our Structures",
+      "portal_status": "Demo For Deed",
       "status": "program",
-      "reason": "The live LBA portal currently lists Save Our Structures",
+      "reason": "The live LBA portal currently lists Demo For Deed",
       "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=002B00690000",
       "current_property_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=002B00690000",
       "inventory_type": "Structure",
