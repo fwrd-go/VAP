@@ -759,7 +759,9 @@ body[data-level="1"] .property-tally,body[data-level="1"] .property-tallies.comp
 #j-proximity-map{height:240px;width:100%;border:1px solid #171717;margin:8px 0;isolation:isolate}
 #j-proximity-map[hidden],#j-proximity[hidden]{display:none!important}
 </style><style id="fwrd-plain-language-definitions">
-.j-definition{display:inline!important;appearance:none;background:transparent!important;color:inherit!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;font:inherit!important;font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;letter-spacing:inherit!important;text-transform:inherit!important;text-align:left;cursor:help;text-decoration:underline!important;text-underline-offset:.15em;text-decoration-thickness:1px;white-space:normal}
+.j-definition{display:inline!important;appearance:none;background:transparent!important;color:inherit!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;font:inherit!important;font-size:inherit!important;font-weight:750!important;line-height:inherit!important;letter-spacing:inherit!important;text-transform:inherit!important;text-align:left;cursor:help;text-decoration:none!important;text-underline-offset:.15em;text-decoration-thickness:1px;white-space:normal}
+.j-definition:hover,.j-definition:focus-visible,.j-definition[aria-expanded="true"]{text-decoration:underline!important}
+.j-definition::before,.j-definition::after{content:none!important;display:none!important}
 .j-definition:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 #j-definition-tip{position:fixed;z-index:99999;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 16px));padding:10px 12px;background:#171717;color:white;border:1px solid white;box-shadow:0 2px 9px #0004;font:13px/1.5 Arial,Helvetica,sans-serif;pointer-events:none}
 #j-definition-tip[hidden]{display:none!important}
@@ -1154,7 +1156,7 @@ body #j-work [data-panel="3"] .j-more[data-plan-part] .j-section-title small{fon
 body #j-work [data-panel="4"] #packet-checks label,
 body #j-work [data-panel="4"] #packet-checks label>span{font-family:Arial,Helvetica,sans-serif!important;font-weight:600!important}
 body #j-work #j-back,body #j-work #j-next{font-family:Arial,Helvetica,sans-serif!important;font-weight:700!important}
-body #j-work .j-definition{font:inherit!important}
+body #j-work .j-definition{font:inherit!important;font-weight:750!important}
 #fwrd-property-preview .fwrd-popup-history-head,#fwrd-property-preview .fwrd-popup-program,
 #fwrd-history-dialog .fwrd-history-visible-heading,#lba-index .j-bank-glossary summary,#j-bank-definitions dt{
   font-family:Arial,Helvetica,sans-serif!important;font-weight:700!important;
@@ -1842,7 +1844,64 @@ const jGlossary={
  'Licensed Contractor':'A contractor with the required license to do the work.',
  'Program Agreement':'The written agreement with LBA that explains what work you promise to do and by when.'
 };
-function jExplainText(el,copy){el.textContent=String(copy);return el}
+const jGlossaryKeys=Object.keys(jGlossary).sort((a,b)=>b.length-a.length);
+const jGlossaryPattern='\\b(?:'+jGlossaryKeys.map(term=>term.replace(/[.*+?^\x24{}()|[\]\\]/g,'\\$&')).join('|')+')\\b';
+const jGlossaryMatch=new RegExp(jGlossaryPattern,'i');
+const jGlossarySkip='button,a,label,summary,input,select,textarea,option,script,style,svg,canvas,[role="button"],[role="link"],[contenteditable],[aria-hidden="true"],#lba-index,#j-definition-tip,#j-legacy,.leaflet-container,.maplibregl-map';
+function jDismissDefinition(){
+ const tip=document.getElementById('j-definition-tip');if(!tip)return;
+ const anchor=tip._anchor;if(anchor){anchor.setAttribute('aria-expanded','false');anchor.removeAttribute('aria-describedby');anchor._unpin?.();tip._anchor=null}
+ tip.hidden=true;
+}
+function jDefinitionButton(term,key){
+ const b=document.createElement('button');b.type='button';b.className='j-definition';b.textContent=term;b.setAttribute('aria-expanded','false');b.setAttribute('aria-label',term+' — show definition');b.setAttribute('aria-controls','j-definition-tip');
+ let pinned=false;
+ const show=()=>{
+  const tip=document.getElementById('j-definition-tip');if(!tip||!b.isConnected)return;
+  if(tip._anchor&&tip._anchor!==b)jDismissDefinition();
+  const host=b.closest('dialog[open]')||document.body;if(tip.parentElement!==host)host.append(tip);
+  tip._anchor=b;tip.textContent=jGlossary[key];tip.hidden=false;b.setAttribute('aria-expanded','true');b.setAttribute('aria-describedby',tip.id);
+  const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px';
+  tip.style.top=(r.bottom+h+8<=window.innerHeight?r.bottom+6:Math.max(8,r.top-h-6))+'px';
+ };
+ const hide=()=>{const tip=document.getElementById('j-definition-tip');if(tip?._anchor===b)jDismissDefinition();else{b.setAttribute('aria-expanded','false');b.removeAttribute('aria-describedby');pinned=false}};
+ b._unpin=()=>{pinned=false};
+ b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show()});
+ b.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!pinned)hide()});
+ b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))show()});
+ b.addEventListener('blur',hide);
+ b.addEventListener('click',e=>{e.stopPropagation();if(pinned)hide();else{pinned=true;show()}});
+ b.addEventListener('keydown',e=>{if(e.key==='Escape'){hide();e.stopPropagation()}});
+ return b;
+}
+function jWrapDefinitionText(node){
+ const copy=node.nodeValue||'',parent=node.parentElement;
+ if(!parent||parent.closest(jGlossarySkip)||!jGlossaryMatch.test(copy))return;
+ const fragment=document.createDocumentFragment();let from=0;
+ for(const match of copy.matchAll(new RegExp(jGlossaryPattern,'gi'))){
+  const term=match[0],key=jGlossaryKeys.find(k=>k.toLowerCase()===term.toLowerCase());
+  fragment.append(document.createTextNode(copy.slice(from,match.index)),jDefinitionButton(term,key));from=match.index+term.length;
+ }
+ fragment.append(document.createTextNode(copy.slice(from)));node.replaceWith(fragment);
+}
+function jGlossaryScan(root){
+ if(root.nodeType===Node.TEXT_NODE){jWrapDefinitionText(root);return}
+ if(root.nodeType!==Node.ELEMENT_NODE||root.closest(jGlossarySkip))return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),matches=[];
+ for(let node=walker.nextNode();node;node=walker.nextNode()){if(jGlossaryMatch.test(node.nodeValue||''))matches.push(node)}
+ matches.forEach(jWrapDefinitionText);
+}
+function jMountGlossary(){
+ const main=document.querySelector('main');if(!main)return;jGlossaryScan(main);
+ const observer=new MutationObserver(records=>{
+  for(const record of records){if(record.type==='characterData')jGlossaryScan(record.target);else for(const node of record.addedNodes)jGlossaryScan(node)}
+  const tip=document.getElementById('j-definition-tip');if(tip?._anchor&&!tip._anchor.isConnected)jDismissDefinition();
+ });
+ observer.observe(main,{subtree:true,childList:true,characterData:true});
+ document.addEventListener('close',e=>{const tip=document.getElementById('j-definition-tip');if(tip?._anchor&&e.target.contains(tip._anchor))jDismissDefinition()},true);
+}
+function jExplainText(el,copy){el.textContent=String(copy);jGlossaryScan(el);return el}
 function jGloss(parent,tag,cls,copy){return jExplainText(addText(parent,tag,cls,''),copy)}
 function jHelpReminder(parent,copy){const p=document.createElement('p');p.className='j-lba-reminder';p.append(document.createTextNode(copy+' '));const a=document.createElement('a');a.href='https://change-today.org/';a.target='_blank';a.rel='noopener noreferrer';a.textContent='Contact CTCT ↗';p.append(a);parent.append(p);return p}function appendGuidance(parent,title,items,links){const d=document.createElement('details');d.className='j-policy-details';const h=document.createElement('summary');h.textContent=title;if(['Program-Specific Rules','Know Before You Begin','Additional Program Rules'].includes(title)){d.classList.add('j-unified-expander');const toggle=document.createElement('span');toggle.className='j-checkpoint-toggle';toggle.setAttribute('aria-hidden','true');h.append(toggle)}d.append(h);const body=document.createElement('div');body.className='j-policy-body';items.forEach(([label,copy])=>{addText(body,'h4','',label);jGloss(body,'p','',copy)});if(title==='What to Know'||title==='Before You Apply')jHelpReminder(body,'Not sure how a rule applies to you? CTCT can help you understand it.');d.append(body);parent.append(d);return d}
 let jProximityMap=null,jProximityLayers=null,jProximityResult=null,jProximitySeq=0;
@@ -2652,7 +2711,7 @@ function jFlags(){const row=selectedRow(),p=!!row&&isSelectable(row);return [!!s
         if(action==='clear'){localStorage.removeItem(key);status.textContent='Saved draft deleted from this browser.'}
       }catch(e){status.textContent='Browser storage is unavailable. Download a preparation packet to keep your work.'}syncPlanningWorkspace();
     }
-    function jMount(){const tip=document.createElement('div');tip.id='j-definition-tip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);const dismiss=()=>{if(tip._anchor){tip._anchor.setAttribute('aria-expanded','false');tip._anchor._unpin?.();tip._anchor=null}tip.hidden=true};document.addEventListener('click',e=>{if(!e.target.closest('.j-definition'))dismiss()});document.addEventListener('scroll',dismiss,true);window.addEventListener('resize',dismiss);document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});document.getElementById('j-show-selected-map').onclick=showSelectedOnMap;const togglePropertyView=()=>{mapShown=!mapShown;document.querySelector('.map-canvas').hidden=!mapShown;document.querySelector('.map-layout').classList.toggle('list-first',!mapShown);const b=document.getElementById('show-map');b.querySelector('.fwrd-map-label').textContent=mapShown?'On':'Off';closeSelectedMiniMap();if(mapShown){if(!map.hasLayer(tiles))tiles.addTo(map);if(radiusCenter){applyRadius();return}const row=selectedRow();if(row){jFitted=true;render({preserveView:true,includeSelected:true});syncParcelBoundary(map,row);requestAnimationFrame(()=>{if(mapShown&&state.selected===recordKey(row)){map.closePopup();focusParcelMap(map,row,18)}})}else{jFitted=false;const matches=visibleRows();jBounds=matches.length?L.latLngBounds(matches.map(r=>[r.lat,r.lng])):null;render();jResize()}}else{map.closePopup();tiles.remove();markerLayer.clearLayers();drawRadius(false);syncParcelBoundary(map,null)}};
+    function jMount(){const tip=document.createElement('div');tip.id='j-definition-tip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);const dismiss=jDismissDefinition;document.addEventListener('click',e=>{if(!e.target.closest('.j-definition'))dismiss()});document.addEventListener('scroll',dismiss,true);window.addEventListener('resize',dismiss);document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});document.getElementById('j-show-selected-map').onclick=showSelectedOnMap;const togglePropertyView=()=>{mapShown=!mapShown;document.querySelector('.map-canvas').hidden=!mapShown;document.querySelector('.map-layout').classList.toggle('list-first',!mapShown);const b=document.getElementById('show-map');b.querySelector('.fwrd-map-label').textContent=mapShown?'On':'Off';closeSelectedMiniMap();if(mapShown){if(!map.hasLayer(tiles))tiles.addTo(map);if(radiusCenter){applyRadius();return}const row=selectedRow();if(row){jFitted=true;render({preserveView:true,includeSelected:true});syncParcelBoundary(map,row);requestAnimationFrame(()=>{if(mapShown&&state.selected===recordKey(row)){map.closePopup();focusParcelMap(map,row,18)}})}else{jFitted=false;const matches=visibleRows();jBounds=matches.length?L.latLngBounds(matches.map(r=>[r.lat,r.lng])):null;render();jResize()}}else{map.closePopup();tiles.remove();markerLayer.clearLayers();drawRadius(false);syncParcelBoundary(map,null)}};
       document.getElementById('show-map').onclick=()=>{if(!mapShown)togglePropertyView()};
       document.getElementById('show-list').onclick=()=>{if(mapShown)togglePropertyView()};for(const id of ['lien-only','open-work-only','closed-work-only'])document.getElementById(id).onchange=()=>render({preserveView:true});
       const goal=document.querySelector('[data-panel="0"]'),plan=document.querySelector('[data-panel="3"]'),packet=document.querySelector('[data-panel="4"]'),apply=document.querySelector('[data-panel="5"]'),paths=document.querySelector('.paths'),learn=document.querySelector('[data-stage="0"]'),prep=document.querySelector('[data-stage="2"]'),download=document.querySelector('[data-stage="3"]');
@@ -2691,7 +2750,7 @@ function jFlags(){const row=selectedRow(),p=!!row&&isSelectable(row);return [!!s
     document.getElementById('j-welcome-close').onclick=()=>journeyWelcome.close();
     document.getElementById('j-welcome-go').onclick=()=>journeyWelcome.close();
     document.querySelectorAll('[data-journey-overview]').forEach(button=>button.addEventListener('click',()=>{const inMenu=siteMenu.contains(button);if(inMenu)closeGuideMenu(false);openJourneyWelcome(inMenu?menuToggle:button)}));
-    jMount();mountRadiusSearch();updateQuest();renderBriefing();jGo(0,false);
+    jMount();mountRadiusSearch();updateQuest();renderBriefing();jGo(0,false);jMountGlossary();
     if(!hasSeenWelcome())openJourneyWelcome();
     loadMapData();
   </script>
