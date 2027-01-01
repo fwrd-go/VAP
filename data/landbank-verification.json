@@ -1,24 +1,23 @@
 {
-  "checked_at": "2026-12-31T15:41:26.216879+00:00",
+  "checked_at": "2027-01-01T16:00:28.951001+00:00",
   "source": "Louisville & Jefferson County Landbank Authority ePropertyPlus live published inventory",
   "inventory_endpoint": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedProperties",
   "owner_filter": "Portal owner code s_custom_0038 = LBA",
-  "published_total": 544,
+  "published_total": 543,
   "published_owner_counts": {
-    "LBA": 540,
+    "LBA": 539,
     "URC": 4
   },
-  "lba_published_total": 540,
-  "lba_unique_addresses": 539,
+  "lba_published_total": 539,
+  "lba_unique_addresses": 538,
   "duplicate_lba_address_rows": 1,
-  "lba_with_portal_coordinates": 523,
+  "lba_with_portal_coordinates": 522,
   "lba_without_portal_coordinates": 17,
-  "lba_with_resolved_coordinates": 540,
+  "lba_with_resolved_coordinates": 539,
   "lba_without_resolved_coordinates": 0,
   "published_status_counts": {
     "Available": 494,
     "Pending Sale": 3,
-    "Community Impact Solicitation": 1,
     "Demo For Deed": 28,
     "Approved Application": 2,
     "Save Our Structures": 14,
@@ -26,10 +25,10 @@
   },
   "counts": {
     "verified": 490,
-    "program": 50
+    "program": 49
   },
-  "source_rows": 540,
-  "unique_source_addresses": 539,
+  "source_rows": 539,
+  "unique_source_addresses": 538,
   "duplicate_source_rows": 1,
   "records": {
     "003K00980000": {
@@ -463,33 +462,6 @@
       "year_built": null,
       "asking_price": null,
       "current_assessment": 5550.0
-    },
-    "001J01030000": {
-      "parcel_id": "001J01030000",
-      "property_id": 1069002,
-      "public_photo_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewImage/2340567/636%20S%2018th%20St.jpg",
-      "address": "636 S 18TH ST",
-      "owner": "Louisville Landbank Authority",
-      "owner_code": "LBA",
-      "neighborhood": "Russell",
-      "postal_code": "40203",
-      "latitude": 38.249944,
-      "longitude": -85.781638,
-      "has_portal_coordinates": true,
-      "coordinate_source": "LBA ePropertyPlus portal",
-      "portal_status": "Community Impact Solicitation",
-      "status": "program",
-      "reason": "The live LBA portal currently lists Community Impact Solicitation",
-      "listing_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=001J01030000",
-      "current_property_url": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/viewSummary?parcelNumber=001J01030000",
-      "inventory_type": "Structure",
-      "property_class": "Multi-Family Residential District",
-      "zoning": "R6",
-      "building_square_feet": 776,
-      "parcel_square_feet": 9960.0,
-      "year_built": 2020,
-      "asking_price": null,
-      "current_assessment": 97250.0
     },
     "002A00960000": {
       "parcel_id": "002A00960000",
