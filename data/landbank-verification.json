@@ -1,5 +1,5 @@
 {
-  "checked_at": "2027-01-01T16:00:28.951001+00:00",
+  "checked_at": "2027-01-02T14:46:43.898166+00:00",
   "source": "Louisville & Jefferson County Landbank Authority ePropertyPlus live published inventory",
   "inventory_endpoint": "https://public-lky.epropertyplus.com/landmgmtpub/remote/public/property/getPublishedProperties",
   "owner_filter": "Portal owner code s_custom_0038 = LBA",
